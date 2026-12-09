@@ -114,7 +114,7 @@ function card(a, attrs = "") {
       <p class="label"><span>${esc(a.category)}</span><span class="dot">•</span><span>${esc(ownerLabel(a))}</span></p>
       <h3>${esc(a.title)}</h3>
       <p class="loc">${PIN}<span>${esc(locLabel(a) || a.address)}</span></p>
-      <div class="card-foot"><span class="t">${I("clock")}${esc(timeStr(a))}</span><span class="go">Lihat Detail <i aria-hidden="true">${I("arrow-right-bold")}</i></span></div>
+      <div class="card-foot"><span class="t">${I("clock")}${esc(timeStr(a))}</span><span class="go">Lihat Detail <i aria-hidden="true">${I("arrow-up-right-bold")}</i></span></div>
     </div></a>`;
 }
 function ncard(n, cls = "") {
@@ -124,7 +124,7 @@ function ncard(n, cls = "") {
       <div class="meta"><span class="label">${esc(n.category || "Artikel")}</span><span class="label">${fmtDate(n.date)}</span></div>
       <h3>${esc(n.title)}</h3>
       <p>${esc(n.excerpt)}</p>
-      <span class="link">Baca Selengkapnya <span aria-hidden="true">${I("arrow-right-bold")}</span></span>
+      <span class="link">Baca Selengkapnya <span aria-hidden="true">${I("arrow-up-right-bold")}</span></span>
     </div></a>`;
 }
 const marquee = (light = false) => {
@@ -157,10 +157,10 @@ function bento(ns) {
   const [f, b, c, ...rest] = ns;
   const meta = n => `<div class="meta"><span class="label">${esc(n.category || "Artikel")}</span><span class="label">${fmtDate(n.date)}</span></div>`;
   return `<div class="bento">
-    ${f ? `<a class="b-feat" href="#berita-${esc(f.id)}" data-b="left" data-cursor="Baca"><img src="${esc(f.thumb)}" alt="" loading="lazy"><div class="b-ov">${meta(f)}<h3>${esc(f.title)}</h3><p>${esc(f.excerpt)}</p><span class="link">Baca Selengkapnya <span aria-hidden="true">${I("arrow-right-bold")}</span></span></div></a>` : ""}
+    ${f ? `<a class="b-feat" href="#berita-${esc(f.id)}" data-b="left" data-cursor="Baca"><img src="${esc(f.thumb)}" alt="" loading="lazy"><div class="b-ov">${meta(f)}<h3>${esc(f.title)}</h3><p>${esc(f.excerpt)}</p><span class="link">Baca Selengkapnya <span aria-hidden="true">${I("arrow-up-right-bold")}</span></span></div></a>` : ""}
     ${b ? `<a class="b-card" href="#berita-${esc(b.id)}" data-b="up" data-cursor="Baca">${thumb(b)}${meta(b)}<h3>${esc(b.title)}</h3></a>` : ""}
     ${c ? `<a class="b-grad" href="#berita-${esc(c.id)}" data-b="right">${I("star-four-fill", "b-star")}${meta(c)}<h3>${esc(c.title)}</h3><span class="b-go">Baca ${I("arrow-up-right-bold")}</span></a>` : ""}
-    ${rest.length ? `<div class="b-list" data-b="up"><p class="label">Berita lainnya</p>${rest.slice(0, 3).map((n, i) => `<a href="#berita-${esc(n.id)}"><span class="b-n">${pad(i + 1)}</span><span><b>${esc(n.title)}</b><small>${fmtDate(n.date)} · ${esc(n.category || "Artikel")}</small></span>${I("arrow-right-bold")}</a>`).join("")}</div>` : ""}
+    ${rest.length ? `<div class="b-list" data-b="up"><p class="label">Berita lainnya</p>${rest.slice(0, 3).map((n, i) => `<a href="#berita-${esc(n.id)}"><span class="b-n">${pad(i + 1)}</span><span><b>${esc(n.title)}</b><small>${fmtDate(n.date)} · ${esc(n.category || "Artikel")}</small></span>${I("arrow-up-right-bold")}</a>`).join("")}</div>` : ""}
   </div>`;
 }
 function ringCard(a, i) {
@@ -197,7 +197,7 @@ function pageHome() {
               <p class="hx-q">Temukan aset lelang<br>yang Anda cari.</p>
               <small class="hx-hint">Pilih jenis aset atau ketik lokasi</small>
               <div class="hx-chips">${["Semua", "Tanah", "Tanah & Bangunan"].map((c, i) => `<button type="button" data-hxcat="${i ? esc(c) : ""}" aria-pressed="${i === 0}">${esc(c)}</button>`).join("")}</div>
-              <div class="hx-combo"><label class="hx-input">${I("map-pin")}<input id="hxQ" placeholder="Ketik kota, contoh: Semarang" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="hxList" aria-label="Lokasi aset"><button type="submit" aria-label="Cari">${I("arrow-right-bold")}</button></label><ul class="hx-list" id="hxList" role="listbox" hidden></ul></div>
+              <div class="hx-combo"><label class="hx-input">${I("map-pin")}<input id="hxQ" placeholder="Ketik kota, contoh: Semarang" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="hxList" aria-label="Lokasi aset"><button type="submit" aria-label="Cari">${I("arrow-up-right-bold")}</button></label><ul class="hx-list" id="hxList" role="listbox" hidden></ul></div>
             </div>
             ${lr ? `<a class="hx-next" href="#asset-${esc(lr.id)}">Lelang terbaru <b>${esc(lr.city)} ${I("caret-right")}</b></a>` : ""}
           </form>
@@ -222,7 +222,7 @@ function pageHome() {
                 <p>Setiap aset diteliti dokumennya, disurvei, dan dinilai sebelum diumumkan, sehingga penawaran berjalan transparan dan sesuai aturan.</p>
               </div>
               <div class="np-svc"><p class="np-kicker">Layanan kami</p><ul>${C.services.map((x, i) => `<li><b>${pad(i + 1)}</b><strong>${esc(x.t)}</strong><span>${esc(x.d)}</span></li>`).join("")}</ul></div>
-              <a class="np-more" href="#profile">Baca profil perusahaan ${I("arrow-right-bold")}</a>
+              <a class="np-more" href="#profile">Baca profil perusahaan ${I("arrow-up-right-bold")}</a>
             </div>
             <figure class="np-fig">
               <div class="np-ph" data-slot><img src="img/paper.jpg" alt="Patung timbangan keadilan"></div>
@@ -249,7 +249,7 @@ function pageHome() {
         <div class="ps-left">
           <div class="ps-headblk">
             <p class="label br">Berdasarkan PMK No. 122 Tahun 2023</p>
-            <h2 id="proc-h" class="ps-title" data-split>${L("Prosedur")}${L("Lelang.", "mute")}</h2>
+            <h2 id="proc-h" class="ps-title" data-split>${L("Prosedur")}${L("Lelang", "mute")}</h2>
             <p class="ps-lead">Tiga tahap resmi, dari persiapan aset hingga serah terima.</p>
           </div>
           <ol class="ps-tabs" role="list">${proc.map((s, i) => `<li data-pt="${i}"><button type="button" data-pgo="${i}"><span class="pt-n">${s.n}</span><span class="pt-t"><b>${esc(s.title)}</b><small>${esc(s.sub)}</small></span><span class="pt-c">${s.items.length} langkah</span></button><i aria-hidden="true"><em></em></i></li>`).join("")}</ol>
@@ -274,14 +274,14 @@ function pageHome() {
       <div class="nm-l">
         <div>
           <p class="label br">Kompas Jaya dalam angka</p>
-          <h2 id="nums-h" data-split>${L("Berpengalaman")}${L("sejak 1999.", "mute")}</h2>
+          <h2 id="nums-h" data-split>${L("Berpengalaman")}${L("sejak 1999", "mute")}</h2>
           <p class="nm-lead">Manajemen kami telah melayani bank, lembaga keuangan bukan bank, dan perorangan. Setiap aset diverifikasi, disurvei, dan dinilai sebelum diumumkan.</p>
         </div>
         <div class="nm-card">
           <span class="nm-seal">${I("seal-check-fill")}</span>
           <div><small>Izin operasional balai lelang</small><b>${esc(C.license)}</b><span>Kementerian Keuangan RI · ${esc(C.licenseDate)}</span></div>
         </div>
-        <div class="nm-acts"><a class="btn btn-dark" href="#aset">Lihat Katalog Aset ${AR}</a><a class="nm-link" href="#profile">Profil perusahaan ${I("arrow-right-bold")}</a></div>
+        <div class="nm-acts"><a class="btn btn-dark" href="#aset">Lihat Katalog Aset ${AR}</a><a class="nm-link" href="#profile">Profil perusahaan ${I("arrow-up-right-bold")}</a></div>
       </div>
       <ul class="nm-list">
         <li class="nm-hl"><small>01</small><b data-count="2019" data-from="2000">2019</b><span><strong>Tahun berdiri</strong>Berizin resmi ${esc(C.license)}</span></li>
@@ -295,7 +295,7 @@ function pageHome() {
   ${up.length ? `<section class="rs" id="segera" aria-labelledby="ring-h" style="--m2:${Math.min(up.length, 6)}">
     <div class="rs-pin">
       <div class="wrap rs-head">
-        <div><p class="label br">Jadwal Lelang Terdekat</p><h2 id="ring-h" data-split>${L("Segera")}${L("Ditutup.", "mute")}</h2></div>
+        <div><p class="label br">Jadwal Lelang Terdekat</p><h2 id="ring-h" data-split>${L("Segera")}${L("Ditutup", "mute")}</h2></div>
         <div class="rs-side"><p>Aset dengan jadwal lelang paling dekat. Ajukan minat sebelum penawaran ditutup.</p><a class="btn btn-dark" href="#aset">Lihat Semua Aset ${AR}</a></div>
       </div>
       <div class="ring-scene"><div class="ring" style="--n:${slots.length}">${slots.map((a, i) => ringCard(a, i)).join("")}</div></div>
@@ -311,7 +311,7 @@ function pageHome() {
   <section class="sec" id="berita-home" aria-labelledby="news-h">
     <div class="wrap">
       <div class="shead left">
-        <h2 id="news-h" data-split>${L("Berita")}${L("Terbaru.", "mute")}</h2>
+        <h2 id="news-h" data-split>${L("Berita")}${L("Terbaru", "mute")}</h2>
         <div class="side" style="justify-self:end"><p class="label br">Berita Kompas Jaya Lelang</p><p>Kerja sama, kegiatan, dan artikel seputar lelang.</p></div>
       </div>
       ${ns.length ? bento(ns) : `<p class="mute">Belum ada berita.</p>`}
@@ -344,7 +344,7 @@ function ctaSection() {
     <div class="wrap ct-grid">
       <div class="ct-left">
         <p class="label br">Kontak</p>
-        <h2 id="cta-h" data-split>${L("Hubungi")}${L("Kami.", "mute")}</h2>
+        <h2 id="cta-h" data-split>${L("Hubungi")}${L("Kami", "mute")}</h2>
         <p class="lead" data-reveal>Pertanyaan soal aset atau layanan lelang? Tim kami siap membantu.</p>
         <a class="ct-mail" href="mailto:${C.email}" data-reveal><span>${C.email}</span><i aria-hidden="true">${I("arrow-up-right-bold")}</i></a>
         <div class="ct-mini" data-reveal>
@@ -425,7 +425,7 @@ function pageProfile() {
     <img src="img/org-hero.jpg" alt="" data-hero-img>
     <div class="wrap">
       <nav class="crumb" aria-label="Breadcrumb"><a href="#home">Beranda</a><span>/</span><span aria-current="page">Profile</span></nav>
-      <h1 data-split>${L("Profil")}${L("Perusahaan.", "mute")}</h1>
+      <h1 data-split>${L("Profil")}${L("Perusahaan", "mute")}</h1>
       <p class="lead" data-rv>${esc(C.tagline)}. ${esc(C.motto)}.</p>
     </div>
   </section>
@@ -434,7 +434,7 @@ function pageProfile() {
     <div class="wrap pf-grid">
       <div class="pf-l">
         <p class="label br">Tentang Kami</p>
-        <h2 data-split>${L("Kompas Jaya")}${L("Properti.", "mute")}</h2>
+        <h2 data-split>${L("Kompas Jaya")}${L("Properti", "mute")}</h2>
       </div>
       <div class="pf-r">
         ${C.about.map((t, i) => `<p class="${i ? "body" : "pf-first"}" data-rv>${esc(t)}</p>`).join("")}
@@ -457,7 +457,7 @@ function pageProfile() {
 
   <section class="sec gray org2" id="struktur">
     <div class="wrap">
-      <div class="shead"><div class="side"><p class="label br">Struktur Organisasi</p><p>${nPos} posisi dalam ${o.divisions.length} divisi utama, dipimpin Direktur dan diawasi Dewan Komisaris.</p></div><h2 data-split>${L("Struktur")}${L("Organisasi.", "mute")}</h2></div>
+      <div class="shead"><div class="side"><p class="label br">Struktur Organisasi</p><p>${nPos} posisi dalam ${o.divisions.length} divisi utama, dipimpin Direktur dan diawasi Dewan Komisaris.</p></div><h2 data-split>${L("Struktur")}${L("Organisasi", "mute")}</h2></div>
       <div class="otree">
         ${node({ pos: o.board, photo: o.boardPhoto }, "Pengawasan", "on-lv1 top")}
         <span class="ot-v" aria-hidden="true"></span>
@@ -481,7 +481,7 @@ function pageProfile() {
     <div class="wrap legal">
       <div class="lg-left">
         <p class="label br gold">Legalitas</p>
-        <h2 data-split>${L("Berizin &amp;")}${L("Terpercaya.", "mute")}</h2>
+        <h2 data-split>${L("Berizin &amp;")}${L("Terpercaya", "mute")}</h2>
         <p class="lg-lead" data-rv>Kompas Jaya Properti telah memperoleh izin operasional sebagai balai lelang dari Kementerian Keuangan Republik Indonesia, dengan wilayah kerja seluruh Indonesia.</p>
         <div class="lg-seal" data-rv><span class="lg-ring">${I("seal-check-fill")}</span><div><small>Izin operasional</small><b>${esc(C.license)}</b><span>Ditetapkan ${esc(C.licenseDate)}</span></div></div>
       </div>
@@ -491,7 +491,7 @@ function pageProfile() {
 
   <section class="sec office-sec">
     <div class="wrap">
-      <div class="shead"><div class="side"><p class="label br">Kantor Kami</p><p>Lima kantor layanan. Klik nama kantor untuk melihat alamat lengkap.</p></div><h2 data-split>${L("Kantor")}${L("Kami.", "mute")}</h2></div>
+      <div class="shead"><div class="side"><p class="label br">Kantor Kami</p><p>Lima kantor layanan. Klik nama kantor untuk melihat alamat lengkap.</p></div><h2 data-split>${L("Kantor")}${L("Kami", "mute")}</h2></div>
       <div class="ofl" id="ofl">
         ${C.offices.map((x, i) => { const last = x.label ? x.label.replace(/^Kantor\s+/i, "") : x.city; return `<div class="ofl-row" data-oi="${i}">
           <button class="ofl-btn" type="button" aria-expanded="false" aria-controls="ofp-${i}" data-cursor="Lihat alamat"><span class="ofl-n">${pad(i + 1)}</span><span class="ofl-c">Kantor <em>${esc(last)}</em>${i === 0 ? `<span class="ofl-tag">Pusat</span>` : ""}</span><span class="ofl-m"><b>${esc(x.city)}</b>${esc(x.type)}</span><span class="ofl-pl" aria-hidden="true">${I("plus")}</span></button>
@@ -534,7 +534,7 @@ function pageList() {
     <img src="img/list-hero.jpg" alt="" data-hero-img>
     <div class="wrap">
       <nav class="crumb" aria-label="Breadcrumb"><a href="#home">Beranda</a><span>/</span><span aria-current="page">Aset</span></nav>
-      <h1 data-split>${L("Lelang")}${L("Online.", "mute")}</h1>
+      <h1 data-split>${L("Lelang")}${L("Online", "mute")}</h1>
       <p class="lead" data-reveal>Informasi aset lelang dari Bank BRI, Bank KB Bukopin, PT Murni Aldana Manajemen, dan mitra lainnya.</p>
     </div>
   </section>
@@ -588,7 +588,7 @@ function renderResults() {
     let budget = LS.shown;
     const take = arr => { const r = arr.slice(0, Math.max(0, budget)); budget -= r.length; return r; };
     const h1 = take(head), h2 = take(ended);
-    html += `<div class="cat-group"><h2>Jadwal mendatang <small>${head.length} aset</small></h2>${h1.length ? `<div class="cards fadein">${h1.map(a => card(a)).join("")}</div>` : `<p class="mute" style="max-width:60ch">Belum ada jadwal lelang mendatang yang dipublikasikan untuk filter ini. <a class="link" href="${waLink("Halo Balai Lelang Kompas Jaya Properti, saya ingin menanyakan jadwal lelang berikutnya.")}" target="_blank" rel="noopener">Tanya tim kami <span>${I("arrow-right-bold")}</span></a></p>`}</div>`;
+    html += `<div class="cat-group"><h2>Jadwal mendatang <small>${head.length} aset</small></h2>${h1.length ? `<div class="cards fadein">${h1.map(a => card(a)).join("")}</div>` : `<p class="mute" style="max-width:60ch">Belum ada jadwal lelang mendatang yang dipublikasikan untuk filter ini. <a class="link" href="${waLink("Halo Balai Lelang Kompas Jaya Properti, saya ingin menanyakan jadwal lelang berikutnya.")}" target="_blank" rel="noopener">Tanya tim kami <span>${I("arrow-up-right-bold")}</span></a></p>`}</div>`;
     if (ended.length) html += `<div class="cat-group"><h2>Telah berakhir <small>${ended.length} aset · arsip</small></h2>${h2.length ? `<div class="cards c4 fadein">${h2.map(a => card(a)).join("")}</div>` : ""}</div>`;
     html += more(list.length);
   }
@@ -635,8 +635,7 @@ function pageAsset(a) {
         <div><span class="label">Status</span><span class="badge s-${s.k}">${s.label}</span></div>
         <div><span class="label">Kategori</span><b>${esc(a.category)}</b></div>
         <div><span class="label">Bank / PT</span><b>${esc(ownerLabel(a))}</b></div>
-        <div><span class="label">Lokasi</span><b>${esc(locLabel(a))}</b></div>
-        ${a.demo ? `<div><span class="label">Catatan</span><b class="gold">Data contoh</b></div>` : ""}
+        <div><span class="label">Lokasi</span><b>${esc(locLabel(a) || a.address || "—")}</b></div>
       </div>
     </div>
   </section>
@@ -662,12 +661,12 @@ function pageAsset(a) {
   </div></section>
 
   <section class="dsec"><div class="wrap dsec-g">
-    <div><p class="label br">Informasi Aset</p><h2 data-split style="margin-top:14px">${L("Detail")}${L("Aset.")}</h2></div>
+    <div><p class="label br">Informasi Aset</p><h2 data-split style="margin-top:14px">${L("Detail")}${L("Aset")}</h2></div>
     <dl class="specs" data-reveal>${spec.join("")}</dl>
   </div></section>
 
   <section class="dsec"><div class="wrap dsec-g">
-    <div><p class="label br">Lokasi</p><h2 data-split style="margin-top:14px">${L("Lokasi.")}</h2></div>
+    <div><p class="label br">Lokasi</p><h2 data-split style="margin-top:14px">${L("Lokasi")}</h2></div>
     <div class="locbox" data-reveal>
       <div class="specs" style="grid-template-columns:1fr">
         <div><dt>Alamat</dt><dd>${esc(a.address || "—")}</dd></div>
@@ -683,7 +682,7 @@ function pageAsset(a) {
   </div></section>
 
   <section class="dsec"><div class="wrap dsec-g">
-    <div><p class="label br">Dokumen</p><h2 data-split style="margin-top:14px">${L("Dokumen &amp;")}${L("Persyaratan.")}</h2></div>
+    <div><p class="label br">Dokumen</p><h2 data-split style="margin-top:14px">${L("Dokumen &amp;")}${L("Persyaratan")}</h2></div>
     <div data-reveal>
       ${docs.length ? `<div class="docs">${docs.map((d, i) => d.img ? `<button type="button" class="doc" data-doc="${i}"><i>${I("image")}</i><div><b>${esc(d.label)}</b><span>Lihat dokumen resmi yang dipublikasikan</span></div></button>` : `<a class="doc" href="${esc(safeUrl(d.url))}" target="_blank" rel="noopener"><i>${I("file-text")}</i><div><b>${esc(d.label)}</b><span>Buka tautan resmi</span></div></a>`).join("")}</div>`
         : `<p class="body mute">Dokumen belum dipublikasikan. Hubungi tim kami untuk informasinya.</p>`}
@@ -707,7 +706,7 @@ function pageAsset(a) {
   </div></section>
 
   ${rel.length ? `<section class="sec gray"><div class="wrap">
-    <div class="shead"><div class="side"><p class="label br">Aset Terkait</p><p>Dari Bank/PT atau kategori yang sama.</p></div><h2 data-split>${L("Lihat Juga.")}</h2></div>
+    <div class="shead"><div class="side"><p class="label br">Aset Terkait</p><p>Dari Bank/PT atau kategori yang sama.</p></div><h2 data-split>${L("Lihat Juga")}</h2></div>
     <div class="cards c3" data-stagger>${rel.map(x => card(x)).join("")}</div>
     <div class="more-row"><p class="mute">Lihat seluruh aset di katalog</p><a class="btn btn-dark" href="#aset">Kembali ke Aset ${AR}</a></div>
   </div></section>` : ""}`;
@@ -746,7 +745,7 @@ function pageNews() {
     <img src="img/news-hero.jpg" alt="" data-hero-img>
     <div class="wrap">
       <nav class="crumb" aria-label="Breadcrumb"><a href="#home">Beranda</a><span>/</span><span aria-current="page">Berita</span></nav>
-      <h1 data-split>${L("Berita")}${L("Kompas Jaya.", "mute")}</h1>
+      <h1 data-split>${L("Berita")}${L("Kompas Jaya", "mute")}</h1>
       <p class="lead" data-reveal>Kerja sama, kegiatan, dan artikel seputar lelang.</p>
     </div>
   </section>
@@ -770,7 +769,7 @@ function pageArticle(n) {
     <aside class="art-side">
       <div><p class="label">Diterbitkan</p><p>${fmtDate(n.date, true)}</p></div>
       <div><p class="label">Kategori</p><p>${esc(n.category || "Artikel")}</p></div>
-      <a class="link" href="#berita"><span>${I("arrow-left-bold")}</span> Kembali ke Berita</a>
+      <a class="link back" href="#berita"><span>${I("arrow-left-bold")}</span> Kembali ke Berita</a>
     </aside>
     <article class="prose">${String(n.body || n.excerpt || "").split(/\n\s*\n/).map(p => `<p>${esc(p)}</p>`).join("")}
       ${safeUrl(n.source) ? `<p class="src">Ringkasan artikel resmi Kompas Jaya Properti. <a href="${esc(n.source)}" target="_blank" rel="noopener">Baca artikel asli ${UP}</a></p>` : ""}
@@ -778,7 +777,7 @@ function pageArticle(n) {
     <div></div>
   </div></div>
   ${rel.length ? `<section class="sec gray"><div class="wrap">
-    <div class="shead"><div class="side"><p class="label br">Berita Terkait</p></div><h2 data-split>${L("Berita Lainnya.")}</h2></div>
+    <div class="shead"><div class="side"><p class="label br">Berita Terkait</p></div><h2 data-split>${L("Berita Lainnya")}</h2></div>
     <div class="cards c3" data-stagger>${rel.map(x => ncard(x)).join("")}</div>
     <div class="more-row"><p class="mute">${ns.length} artikel</p><a class="btn btn-ghost on-light" href="#berita">Lihat Semua Berita</a></div>
   </div></section>` : ""}
@@ -786,7 +785,7 @@ function pageArticle(n) {
 }
 
 /* ---------- 404 ---------- */
-const page404 = () => `<section class="phero"><div class="wrap"><p class="label br gold">404</p><h1>Halaman tidak ditemukan.</h1><p class="lead">Aset atau halaman ini mungkin sudah dihapus.</p><div style="margin-top:28px;display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn-light" href="#home">Ke Beranda ${AR}</a><a class="btn btn-ghost" href="#aset">Lihat Aset</a></div></div></section>`;
+const page404 = () => `<section class="phero"><div class="wrap"><p class="label br gold">404</p><h1>Halaman tidak ditemukan</h1><p class="lead">Aset atau halaman ini mungkin sudah dihapus.</p><div style="margin-top:28px;display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn-light" href="#home">Ke Beranda ${AR}</a><a class="btn btn-ghost" href="#aset">Lihat Aset</a></div></div></section>`;
 
 /* =========================================================
    DASHBOARD INTERNAL (#internal) — prototipe, data tersimpan di browser ini
@@ -1251,7 +1250,7 @@ function renderFooter() {
       <p class="f-note">Transparansi dalam<br>penawaran harga.</p>
       <div class="f-mid">
         <span class="hero-tag">${esc(C.license)} · Sejak 2019</span>
-        <p class="f-h">Balai Lelang Terdepan<br><span>dan Terpercaya.</span></p>
+        <p class="f-h">Balai Lelang Terdepan<br><span>dan Terpercaya</span></p>
         <div class="f-acts"><a class="btn btn-light" href="#aset">Lihat Semua Aset ${AR}</a><a class="btn btn-ghost" href="#home" data-go="prosedur">Prosedur Lelang</a></div>
       </div>
       <p class="f-note r">Pra lelang, pelaksanaan,<br>dan pasca lelang.</p>

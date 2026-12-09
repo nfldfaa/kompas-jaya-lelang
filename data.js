@@ -22,7 +22,7 @@ window.KJ = {
       "Kontrol internal yang kuat dan patuh aturan."
     ],
     heroL1: "Transparansi dalam",
-    heroL2: "Penawaran Harga.",
+    heroL2: "Penawaran Harga",
     heroSub: "Balai lelang swasta berizin Kementerian Keuangan, siap melayani masyarakat dalam bidang pra lelang, pelaksanaan lelang, dan pasca lelang.",
     about: [
       "PT Kompas Jaya Properti berdiri pada 21 Mei 2019 dan memperoleh izin operasional sebagai balai lelang dari Kementerian Keuangan Republik Indonesia.",
