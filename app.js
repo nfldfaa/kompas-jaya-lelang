@@ -632,10 +632,10 @@ function pageAsset(a) {
       <nav class="crumb" aria-label="Breadcrumb"><a href="#home">Beranda</a><span>/</span><a href="#aset">Aset</a><span>/</span><span aria-current="page">Detail Aset</span></nav>
       <h1 data-reveal>${esc(a.title)}</h1>
       <div class="dmeta" data-reveal>
-        <div><span class="label">Status</span><span class="badge s-${s.k}">${s.label}</span></div>
         <div><span class="label">Kategori</span><b>${esc(a.category)}</b></div>
         <div><span class="label">Bank / PT</span><b>${esc(ownerLabel(a))}</b></div>
         <div><span class="label">Lokasi</span><b>${esc(locLabel(a) || a.address || "—")}</b></div>
+        <div class="dmeta-st"><span class="label">Status</span><span class="badge s-${s.k}">${s.label}</span></div>
       </div>
     </div>
   </section>

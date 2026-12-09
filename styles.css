@@ -354,7 +354,8 @@ main:focus{outline:none}
 .dmeta div{display:flex;flex-direction:column;gap:8px}
 .dmeta .label{color:rgba(247,244,239,.62)}
 .dmeta b{display:flex;align-items:center;min-height:28px;font:600 16px/1.3 var(--fd);letter-spacing:-.01em}
-.dhero .badge{position:static;align-self:flex-start}
+.dmeta-st{margin-left:auto;align-items:flex-end;text-align:right}
+.dhero .badge{position:static}
 .dmain{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(24px,3.4vw,52px);align-items:start}
 .gal-main{position:relative;border-radius:var(--r);overflow:hidden;background:var(--dgray)}
 .gal-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
@@ -584,6 +585,7 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}
   .specs{grid-template-columns:repeat(2,minmax(0,1fr))}
   .locbox,.docs,.req{grid-template-columns:minmax(0,1fr)}
   .dmeta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}
+  .dmeta-st{margin-left:0;align-items:flex-start;text-align:left}
   .kv div{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
   .ogm{grid-template-columns:minmax(0,1fr);justify-items:center;gap:12px}
   .ogm>div:first-child{display:none}
