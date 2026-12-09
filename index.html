@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="id" class="is-loading">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kompas Jaya Properti — Balai Lelang</title>
+<link rel="icon" type="image/svg+xml" href="img/mark.svg">
+<meta name="claude:search" content="Website Balai Lelang Kompas Jaya Properti bergaya editorial premium dengan panggung scroll: foto hero yang berpindah ke halaman koran, prosedur lelang tiga tahap per adegan, dan cincin 3D aset yang segera ditutup lengkap dengan hitung mundur. Ada katalog aset, profil dengan bagan organisasi, berita, serta dashboard internal bento mode terang dan gelap. Nuansa hitam hangat dan krem dengan aksen oranye.">
+<meta name="description" content="Balai Lelang Kompas Jaya Properti — solusi lelang properti dan aset terpercaya dengan proses profesional dan transparan.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/satoshi-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/satoshi-700.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+html.is-loading,html.is-loading body{overflow:hidden}
+.loader{position:fixed;inset:0;z-index:999;display:grid;place-items:center;background:#0E0B09;color:#F7F4EF;clip-path:inset(0 0 0 0)}
+.loader::before{content:"";position:absolute;inset:0;background:radial-gradient(50% 50% at 50% 55%,rgba(242,106,27,.22),transparent 70%)}
+.ld-in{position:relative;display:flex;flex-direction:column;align-items:center;gap:18px;width:min(320px,80vw)}
+.ld-mark{width:72px;height:72px;animation:ldspin 2.4s cubic-bezier(.6,0,.4,1) infinite}
+@keyframes ldspin{0%{transform:rotate(0)}50%{transform:rotate(180deg) scale(.9)}100%{transform:rotate(360deg)}}
+.ld-num{font:900 64px/1 "Satoshi","Inter",system-ui,sans-serif;letter-spacing:-.05em}
+.ld-num small{font-size:.35em;margin-left:2px;color:#F7A35C}
+.ld-bar{width:100%;height:2px;background:rgba(247,244,239,.14);border-radius:2px;overflow:hidden}
+.ld-bar i{display:block;height:100%;background:linear-gradient(90deg,#F7A35C,#F26A1B,#B8360E);transform-origin:0 50%;transform:scaleX(0)}
+.ld-label{font:700 11px/1.4 "Satoshi","Inter",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#A39A92;text-align:center}
+@media (prefers-reduced-motion:reduce){.ld-mark{animation:none}}
+</style>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="v13.css">
+</head>
+<body>
+<div class="loader" id="loader" role="status" aria-live="polite" aria-label="Memuat halaman">
+  <div class="ld-in">
+    <img class="ld-mark" src="img/mark.svg" alt="" width="72" height="72">
+    <div class="ld-num"><span id="ldPct">0</span><small>%</small></div>
+    <div class="ld-bar"><i id="ldBar"></i></div>
+    <p class="ld-label">Balai Lelang Kompas Jaya Properti</p>
+  </div>
+</div>
+<div class="prog" id="prog" aria-hidden="true"></div>
+<a class="skip" href="#app" data-skip>Lewati ke konten</a>
+
+<header class="hd" id="nav">
+  <div class="hd-bar">
+    <a class="hd-brand" href="#home" aria-label="Kompas Jaya Properti — Balai Lelang, ke beranda">
+      <span class="hd-full"><img class="mk-d" src="img/logo-light.svg" alt="" width="171" height="46"><img class="mk-l" src="img/logo-dark.svg" alt="" width="171" height="46"></span>
+      <img class="hd-mark" src="img/mark.svg" alt="" width="36" height="36">
+    </a>
+    <nav class="hd-links" aria-label="Navigasi utama">
+      <a href="#home" data-nav="home">Beranda</a>
+      <a href="#profile" data-nav="profile">Struktur Organisasi</a>
+      <a href="#aset" data-nav="aset">Aset</a>
+      <a href="#berita" data-nav="berita">Berita</a>
+    </nav>
+    <div class="hd-act">
+      <a class="hd-cta" id="navWa" href="https://api.whatsapp.com/send?phone=628112667100" target="_blank" rel="noopener"><span>Hubungi Kami</span><i class="hd-ic" aria-hidden="true"></i></a>
+      <button class="hd-burger" id="burger" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="mnav"><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<div class="mn" id="mnav" hidden>
+  <div class="mn-glow" aria-hidden="true"></div>
+  <div class="mn-in">
+    <p class="mn-top"><span>Menu</span><span>Balai Lelang Kompas Jaya Properti</span></p>
+    <nav class="mn-links" aria-label="Navigasi seluler">
+      <a href="#home" data-nav="home"><small>01</small><span>Beranda</span></a>
+      <a href="#profile" data-nav="profile"><small>02</small><span>Struktur Organisasi</span></a>
+      <a href="#aset" data-nav="aset"><small>03</small><span>Aset</span></a>
+      <a href="#berita" data-nav="berita"><small>04</small><span>Berita</span></a>
+    </nav>
+    <div class="mn-foot">
+      <div><p class="label">Hotline &amp; WhatsApp</p><a data-c="wa" href="https://api.whatsapp.com/send?phone=628112667100" target="_blank" rel="noopener">0811 2667 100</a></div>
+      <div><p class="label">Email</p><a data-c="email" href="mailto:kompasjayapro@gmail.com">kompasjayapro@gmail.com</a></div>
+      <div><p class="label">Kantor pusat</p><p>Tebet, Jakarta Selatan</p></div>
+    </div>
+  </div>
+</div>
+
+<div id="demoBar" class="demobar" hidden>
+  <span>Mode pratinjau: aset bertanda <b>Contoh</b> adalah data ilustrasi untuk meninjau desain, bukan aset lelang nyata.</span>
+  <button type="button" id="demoOff">Matikan</button>
+</div>
+
+<main id="app" tabindex="-1">
+  <section class="boot"><p>Memuat Kompas Jaya Lelang…</p></section>
+</main>
+
+<footer class="sf" id="footer"></footer>
+
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Galeri foto">
+  <button class="lb-x" data-lb="close" aria-label="Tutup">✕</button>
+  <button class="lb-nav prev" data-lb="prev" aria-label="Foto sebelumnya">←</button>
+  <figure><img id="lbImg" alt=""><figcaption id="lbCap"></figcaption></figure>
+  <button class="lb-nav next" data-lb="next" aria-label="Foto berikutnya">→</button>
+</div>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true"><div class="modal-card" id="modalCard"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="icons.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
