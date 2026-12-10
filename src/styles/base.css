@@ -3,9 +3,9 @@
    PICTURE Foto arsitektur sinematik (dummy) dengan panel gradien oranye–bata seperti cahaya senja.
    COLOUR  Hitam hangat #0E0B09, krem #F7F4EF, pasir #ECE6DE, oranye logo #F26A1B, bata #B8360E.
    TYPE    Satoshi (judul Black/Bold, subjudul Medium — karya desainer Indonesia Deni Anggara) + Inter (teks deskripsi). LAYOUT: grid 12 kolom asimetris, maks 1320px. */
-@font-face{font-family:"Satoshi";src:url(fonts/satoshi-500.woff2) format("woff2");font-weight:500;font-display:swap}
-@font-face{font-family:"Satoshi";src:url(fonts/satoshi-700.woff2) format("woff2");font-weight:700;font-display:swap}
-@font-face{font-family:"Satoshi";src:url(fonts/satoshi-900.woff2) format("woff2");font-weight:900;font-display:swap}
+@font-face{font-family:"Satoshi";src:url(../../assets/fonts/satoshi-500.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Satoshi";src:url(../../assets/fonts/satoshi-700.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Satoshi";src:url(../../assets/fonts/satoshi-900.woff2) format("woff2");font-weight:900;font-display:swap}
 :root{
   --black:#0E0B09;--white:#F7F4EF;--gray:#ECE6DE;--dgray:#26201C;--gold:#F26A1B;--gold-d:#C2410C;--ember:#B8360E;--peach:#F7A35C;
   --grad:linear-gradient(135deg,#F7A35C 0%,#F26A1B 42%,#B8360E 100%);--grad-d:linear-gradient(160deg,#D2501A 0%,#8A2A0C 55%,#2A0F06 100%);

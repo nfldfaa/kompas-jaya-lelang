@@ -77,10 +77,10 @@ function demoAssets() {
   const iso = d => { const x = new Date(t.getFullYear(), t.getMonth(), t.getDate() + d); return `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`; };
   const base = { demo: true, owner: "Lainnya", province: "", method: "Open Bidding", organizer: "KPKNL", platform: "lelang.go.id", limit: null, deposit: null, lot: "", certificate: "", buildingArea: "", floors: "", bedrooms: "", docs: [], description: "Data ilustrasi untuk meninjau desain, bukan aset lelang nyata." };
   return [
-    { ...base, id: "contoh-1", name: "Rumah Modern Dua Lantai", title: "Rumah Tinggal Dua Lantai dengan Kolam Renang", category: "Tanah & Bangunan", address: "Lokasi diumumkan bersama jadwal resmi", city: "Kota Semarang", province: "Jawa Tengah", date: iso(3), time: "10:00", landArea: "", photos: ["img/demo1.jpg", "img/demo3.jpg"] },
-    { ...base, id: "contoh-2", name: "Villa Tropis Teras Terbuka", title: "Villa Tropis dengan Teras Terbuka", category: "Tanah & Bangunan", address: "Lokasi diumumkan bersama jadwal resmi", city: "Kab. Bandung Barat", province: "Jawa Barat", date: iso(6), time: "13:30", landArea: "", photos: ["img/demo2.jpg"] },
-    { ...base, id: "contoh-3", name: "Hunian Kontemporer", title: "Rumah Modern di Kawasan Hunian", category: "Tanah & Bangunan", address: "Lokasi diumumkan bersama jadwal resmi", city: "Kota Surabaya", province: "Jawa Timur", date: iso(13), time: "09:00", landArea: "", photos: ["img/demo3.jpg"] },
-    { ...base, id: "contoh-4", name: "Hunian Siap Huni", title: "Hunian dengan Interior Siap Huni", category: "Tanah & Bangunan", address: "Lokasi diumumkan bersama jadwal resmi", city: "Jakarta Selatan", province: "DKI Jakarta", date: iso(24), time: "", landArea: "", photos: ["img/demo4.jpg"] }
+    { ...base, id: "contoh-1", name: "Rumah Modern Dua Lantai", title: "Rumah Tinggal Dua Lantai dengan Kolam Renang", category: "Tanah & Bangunan", address: "Lokasi diumumkan bersama jadwal resmi", city: "Kota Semarang", province: "Jawa Tengah", date: iso(3), time: "10:00", landArea: "", photos: ["assets/img/demo1.jpg", "assets/img/demo3.jpg"] },
+    { ...base, id: "contoh-2", name: "Villa Tropis Teras Terbuka", title: "Villa Tropis dengan Teras Terbuka", category: "Tanah & Bangunan", address: "Lokasi diumumkan bersama jadwal resmi", city: "Kab. Bandung Barat", province: "Jawa Barat", date: iso(6), time: "13:30", landArea: "", photos: ["assets/img/demo2.jpg"] },
+    { ...base, id: "contoh-3", name: "Hunian Kontemporer", title: "Rumah Modern di Kawasan Hunian", category: "Tanah & Bangunan", address: "Lokasi diumumkan bersama jadwal resmi", city: "Kota Surabaya", province: "Jawa Timur", date: iso(13), time: "09:00", landArea: "", photos: ["assets/img/demo3.jpg"] },
+    { ...base, id: "contoh-4", name: "Hunian Siap Huni", title: "Hunian dengan Interior Siap Huni", category: "Tanah & Bangunan", address: "Lokasi diumumkan bersama jadwal resmi", city: "Jakarta Selatan", province: "DKI Jakarta", date: iso(24), time: "", landArea: "", photos: ["assets/img/demo4.jpg"] }
   ];
 }
 const allAssets = () => DB.assets.filter(a => !a.deleted).concat(demo ? demoAssets() : []);
@@ -108,7 +108,7 @@ function dateTag(a) {
 function card(a, attrs = "") {
   const s = status(a);
   return `<a class="card ${s.k === "ended" ? "ended" : ""}" href="#asset-${esc(a.id)}" data-cursor="Lihat Aset" ${attrs}>
-    <div class="card-img"><img src="${esc(a.photos?.[0] || "img/papan.jpg")}" alt="Foto aset: ${esc(a.title)}" loading="lazy" width="800" height="600">
+    <div class="card-img"><img src="${esc(a.photos?.[0] || "assets/img/papan.jpg")}" alt="Foto aset: ${esc(a.title)}" loading="lazy" width="800" height="600">
       <span class="badge s-${s.k}">${s.label}</span>${a.demo ? '<span class="demo-tag">Contoh</span>' : ""}${dateTag(a)}</div>
     <div class="card-body">
       <p class="label"><span>${esc(a.category)}</span><span class="dot">•</span><span>${esc(ownerLabel(a))}</span></p>
@@ -139,19 +139,19 @@ const marquee = (light = false) => {
 function ustep(a, i, n) {
   return `<a class="ustep" href="#asset-${esc(a.id)}" style="--i:${i}">
     <span class="us-n">${pad(i + 1)}<small>/${pad(n)}</small></span>
-    <div class="us-img"><img src="${esc(a.photos?.[0] || "img/papan.jpg")}" alt="" loading="lazy" width="1200" height="700"></div>
+    <div class="us-img"><img src="${esc(a.photos?.[0] || "assets/img/papan.jpg")}" alt="" loading="lazy" width="1200" height="700"></div>
     <div class="us-cap"><h3>${esc(a.name || a.title)}</h3><i aria-hidden="true">${I("arrow-up-right-bold")}</i></div>
   </a>`;
 }
 function ucard(a, i = 0, n = 1) {
   return `<a class="ucard" href="#asset-${esc(a.id)}" data-cursor="Lihat Aset">
     <span class="uc-idx">${pad(i + 1)} / ${pad(n)}</span>
-    <div class="uc-img"><img src="${esc(a.photos?.[0] || "img/papan.jpg")}" alt="" loading="lazy" width="900" height="1200"></div>
+    <div class="uc-img"><img src="${esc(a.photos?.[0] || "assets/img/papan.jpg")}" alt="" loading="lazy" width="900" height="1200"></div>
     <div class="uc-cap"><h3>${esc(a.name || a.title)}</h3><i aria-hidden="true">${I("arrow-up-right-bold")}</i></div>
   </a>`;
 }
 function thumb(n, cls = "ph") {
-  return n.logo ? `<div class="${cls} ph-type"><span>${esc(n.partner || "Kemitraan")}</span><small>Kemitraan</small></div>` : `<div class="${cls}"><img src="${esc(n.thumb || "img/papan.jpg")}" alt="" loading="lazy"></div>`;
+  return n.logo ? `<div class="${cls} ph-type"><span>${esc(n.partner || "Kemitraan")}</span><small>Kemitraan</small></div>` : `<div class="${cls}"><img src="${esc(n.thumb || "assets/img/papan.jpg")}" alt="" loading="lazy"></div>`;
 }
 function bento(ns) {
   const [f, b, c, ...rest] = ns;
@@ -164,7 +164,7 @@ function bento(ns) {
   </div>`;
 }
 function ringCard(a, i) {
-  return `<a class="rc" href="#asset-${esc(a.id)}" data-ri="${i}" aria-label="${esc(a.name || a.title)}" data-cursor="Lihat Aset"><span class="rc-in"><img src="${esc(a.photos?.[0] || "img/papan.jpg")}" alt="" loading="lazy" width="440" height="600"><span class="rc-cap"><b>${esc(a.name || a.title)}</b><small>${I("map-pin")}${esc(locLabel(a) || a.address || "Lokasi menyusul")}</small></span></span></a>`;
+  return `<a class="rc" href="#asset-${esc(a.id)}" data-ri="${i}" aria-label="${esc(a.name || a.title)}" data-cursor="Lihat Aset"><span class="rc-in"><img src="${esc(a.photos?.[0] || "assets/img/papan.jpg")}" alt="" loading="lazy" width="440" height="600"><span class="rc-cap"><b>${esc(a.name || a.title)}</b><small>${I("map-pin")}${esc(locLabel(a) || a.address || "Lokasi menyusul")}</small></span></span></a>`;
 }
 function pageHome() {
   const lr = latestReal();
@@ -178,7 +178,7 @@ function pageHome() {
   <section class="hs" id="top-stage">
     <div class="hs-pin">
       <section class="hero" aria-label="Pembuka">
-        <div class="hero-media"><picture><source media="(max-width:767px)" srcset="img/hero-m.jpg"><img src="img/hero.jpg" alt="Patung timbangan keadilan" fetchpriority="high" data-hero-img></picture></div>
+        <div class="hero-media"><picture><source media="(max-width:767px)" srcset="assets/img/hero-m.jpg"><img src="assets/img/hero.jpg" alt="Patung timbangan keadilan" fetchpriority="high" data-hero-img></picture></div>
         <div class="hero-in hx">
           <div class="hx-main">
             <span class="hero-tag">${esc(C.tagline)}</span>
@@ -192,7 +192,7 @@ function pageHome() {
           </div>
           <form class="hx-card" id="hxSearch" role="search" aria-label="Cari aset lelang">
             <div class="hx-in">
-              <div class="hx-top"><img src="img/mark.svg" alt="" width="34" height="34"><div><b>Cari Aset</b><small>Katalog Kompas Jaya</small></div><span class="hx-live"><i></i>${upcoming().length} aktif</span></div>
+              <div class="hx-top"><img src="assets/img/mark.svg" alt="" width="34" height="34"><div><b>Cari Aset</b><small>Katalog Kompas Jaya</small></div><span class="hx-live"><i></i>${upcoming().length} aktif</span></div>
               ${I("star-four-fill", "hx-star")}
               <p class="hx-q">Temukan aset lelang<br>yang Anda cari.</p>
               <small class="hx-hint">Pilih jenis aset atau ketik lokasi</small>
@@ -225,7 +225,7 @@ function pageHome() {
               <a class="np-more" href="#profile">Baca profil perusahaan ${I("arrow-up-right-bold")}</a>
             </div>
             <figure class="np-fig">
-              <div class="np-ph" data-slot><img src="img/paper.jpg" alt="Patung timbangan keadilan"></div>
+              <div class="np-ph" data-slot><img src="assets/img/paper.jpg" alt="Patung timbangan keadilan"></div>
               <figcaption>Timbangan keadilan, simbol lelang yang adil dan transparan.</figcaption>
             </figure>
             <aside class="np-side">
@@ -237,7 +237,7 @@ function pageHome() {
           <footer class="np-foot"><span class="np-kicker">Mitra kami</span><p class="np-partners">${C.partners.map(p => `<span>${esc(p.name)}</span>`).join("")}</p></footer>
         </article>
       </div>
-      <div class="trav" aria-hidden="true"><picture><source media="(max-width:767px)" srcset="img/hero-m.jpg"><img src="img/hero.jpg" alt=""></picture></div>
+      <div class="trav" aria-hidden="true"><picture><source media="(max-width:767px)" srcset="assets/img/hero-m.jpg"><img src="assets/img/hero.jpg" alt=""></picture></div>
     </div>
   </section>
   ${marquee()}
@@ -256,7 +256,7 @@ function pageHome() {
         </div>
         <div class="ps-stage">${proc.map((s, i) => `
           <article class="pscene" data-ps="${i}" aria-label="Tahap ${s.n}: ${esc(s.title)}">
-            <div class="psc-ph"><img src="img/step-${i + 1}.jpg" alt="" loading="lazy"><span class="psc-n">${s.n}</span><span class="psc-tag">Tahap ${s.n} dari ${pad(proc.length)}</span></div>
+            <div class="psc-ph"><img src="assets/img/step-${i + 1}.jpg" alt="" loading="lazy"><span class="psc-n">${s.n}</span><span class="psc-tag">Tahap ${s.n} dari ${pad(proc.length)}</span></div>
             <div class="psc-body">
               <p class="label gold">Tahap ${s.n} · ${esc(s.sub)}</p>
               <h3>${esc(s.title)}</h3>
@@ -422,7 +422,7 @@ function pageProfile() {
   const node = (p, role, cls) => `<div class="onode ${cls}"><span class="on-ph">${p.photo ? `<img src="${esc(p.photo)}" alt="Foto ilustrasi ${esc(p.pos)}" loading="lazy">` : ""}</span><span><small>${esc(role)}</small><b>${esc(p.pos)}</b></span></div>`;
   return `
   <section class="phero">
-    <img src="img/org-hero.jpg" alt="" data-hero-img>
+    <img src="assets/img/org-hero.jpg" alt="" data-hero-img>
     <div class="wrap">
       <nav class="crumb" aria-label="Breadcrumb"><a href="#home">Beranda</a><span>/</span><span aria-current="page">Profile</span></nav>
       <h1 data-split>${L("Profil")}${L("Perusahaan", "mute")}</h1>
@@ -531,7 +531,7 @@ const LS = { owner: "all", cat: "", prov: "", stat: "", sort: "near", shown: 12,
 function pageList() {
   return `
   <section class="phero">
-    <img src="img/list-hero.jpg" alt="" data-hero-img>
+    <img src="assets/img/list-hero.jpg" alt="" data-hero-img>
     <div class="wrap">
       <nav class="crumb" aria-label="Breadcrumb"><a href="#home">Beranda</a><span>/</span><span aria-current="page">Aset</span></nav>
       <h1 data-split>${L("Lelang")}${L("Online", "mute")}</h1>
@@ -627,7 +627,7 @@ function pageAsset(a) {
   const q = encodeURIComponent([a.address, a.city, a.province].filter(Boolean).join(", "));
   return `
   <section class="dhero ${s.k === "ended" ? "ended" : ""}">
-    <img src="${esc(a.photos?.[0] || "img/papan.jpg")}" alt="" data-hero-img>
+    <img src="${esc(a.photos?.[0] || "assets/img/papan.jpg")}" alt="" data-hero-img>
     <div class="wrap">
       <nav class="crumb" aria-label="Breadcrumb"><a href="#home">Beranda</a><span>/</span><a href="#aset">Aset</a><span>/</span><span aria-current="page">Detail Aset</span></nav>
       <h1 data-reveal>${esc(a.title)}</h1>
@@ -742,7 +742,7 @@ function pageNews() {
   const ns = news();
   return `
   <section class="phero">
-    <img src="img/news-hero.jpg" alt="" data-hero-img>
+    <img src="assets/img/news-hero.jpg" alt="" data-hero-img>
     <div class="wrap">
       <nav class="crumb" aria-label="Breadcrumb"><a href="#home">Beranda</a><span>/</span><span aria-current="page">Berita</span></nav>
       <h1 data-split>${L("Berita")}${L("Kompas Jaya", "mute")}</h1>
@@ -764,7 +764,7 @@ function pageArticle(n) {
     <h1 data-split>${esc(n.title)}</h1>
     <div class="ncard"><div class="meta"><span class="label">${esc(n.category || "Artikel")}</span><span class="label">${fmtDate(n.date, true)}</span></div></div>
   </div></section>
-  <div class="wrap">${n.logo ? `<div class="art-img ph-type" data-clip><span>${esc(n.partner || "Kemitraan")}</span><small>Kemitraan</small></div>` : `<div class="art-img" data-clip><img src="${esc(n.thumb || "img/papan.jpg")}" alt="Foto kegiatan"></div>`}</div>
+  <div class="wrap">${n.logo ? `<div class="art-img ph-type" data-clip><span>${esc(n.partner || "Kemitraan")}</span><small>Kemitraan</small></div>` : `<div class="art-img" data-clip><img src="${esc(n.thumb || "assets/img/papan.jpg")}" alt="Foto kegiatan"></div>`}</div>
   <div class="wrap"><div class="art-body">
     <aside class="art-side">
       <div><p class="label">Diterbitkan</p><p>${fmtDate(n.date, true)}</p></div>
@@ -814,7 +814,7 @@ function enterDash(sub = "") {
   if (fresh) {
     $("#app").innerHTML = `<div class="db">
       <aside class="db-side" id="dbSide" aria-label="Menu dashboard">
-        <a class="db-brand" href="#internal"><img src="img/mark.svg" alt="" width="36" height="36"><span><b>Kompas Jaya</b><small>Dashboard Internal</small></span></a>
+        <a class="db-brand" href="#internal"><img src="assets/img/mark.svg" alt="" width="36" height="36"><span><b>Kompas Jaya</b><small>Dashboard Internal</small></span></a>
         <p class="db-sec">Menu</p>
         <nav class="db-nav">${DTABS.map(t => `<a href="${dHash(t[0])}" data-dt="${t[0]}">${I(t[2])}<span>${t[1]}</span></a>`).join("")}</nav>
         <div class="db-side-card"><span class="dsc-ic">${I("rocket-launch")}</span><b>Siap diluncurkan?</b><small>Matikan data demo dan cek jadwal resmi sebelum website dipublikasikan.</small><a href="${dHash("data")}">Buka Data &amp; Demo ${I("arrow-right")}</a></div>
@@ -946,7 +946,7 @@ function dashList(B) {
       <div class="dtable" role="table" aria-label="Daftar ${isA ? "aset" : "berita"}">
         <div class="dtr dth" role="row"><span role="columnheader">${isA ? "Aset" : "Judul"}</span><span role="columnheader">${isA ? "Jadwal" : "Tanggal"}</span><span role="columnheader">${isA ? "Status" : "Kategori"}</span><span role="columnheader"><span class="sr">Aksi</span></span></div>
         ${rows.map(x => `<div class="dtr ${x.deleted ? "del" : ""}" role="row">
-          <span class="dt-main" role="cell">${isA ? `<img src="${esc(x.photos?.[0] || "img/papan.jpg")}" alt="">` : x.logo ? `<span class="dw-th tx">${esc((x.partner || "K").slice(0, 2))}</span>` : `<img src="${esc(x.thumb || "img/papan.jpg")}" alt="">`}<span><b>${esc(x.title)}</b><small>${isA ? esc(x.owner) + (x.city ? " · " + esc(x.city) : "") + (x.lot ? " · " + esc(x.lot) : "") : esc(x.excerpt || "").slice(0, 80)}</small></span></span>
+          <span class="dt-main" role="cell">${isA ? `<img src="${esc(x.photos?.[0] || "assets/img/papan.jpg")}" alt="">` : x.logo ? `<span class="dw-th tx">${esc((x.partner || "K").slice(0, 2))}</span>` : `<img src="${esc(x.thumb || "assets/img/papan.jpg")}" alt="">`}<span><b>${esc(x.title)}</b><small>${isA ? esc(x.owner) + (x.city ? " · " + esc(x.city) : "") + (x.lot ? " · " + esc(x.lot) : "") : esc(x.excerpt || "").slice(0, 80)}</small></span></span>
           <span role="cell" class="dt-c"><em>${isA ? "Jadwal" : "Tanggal"}</em>${isA ? (x.date ? fmtDate(x.date) + `<small>${esc(timeStr(x))}</small>` : "Menunggu jadwal") : fmtDate(x.date)}</span>
           <span role="cell" class="dt-c"><em>${isA ? "Status" : "Kategori"}</em>${isA ? dBadge(x) : `<span class="dbadge">${esc(x.category || "Artikel")}</span>`}</span>
           <span role="cell" class="dt-act">${x.deleted ? `<button type="button" class="dib" data-restore="${esc(x.id)}" title="Pulihkan">${I("arrow-counter-clockwise")}<span>Pulihkan</span></button>` : `<a class="dib" href="#${isA ? "asset" : "berita"}-${esc(x.id)}" target="_blank" rel="noopener" title="Lihat di website">${I("eye")}<span class="sr">Lihat</span></a><a class="dib" href="${edit(x.id)}" title="Edit">${I("pencil-simple")}<span class="sr">Edit</span></a><button type="button" class="dib danger" data-del="${esc(x.id)}" title="Hapus">${I("trash")}<span class="sr">Hapus</span></button>`}</span>
@@ -1142,7 +1142,7 @@ function assetPage(B, x) {
   const v = id => $("#" + id).value.trim();
   const read = () => { const o = {}; F.forEach(([id, k]) => o[k] = v(id)); o.limit = o.limit === "" ? null : Number(o.limit); o.deposit = o.deposit === "" ? null : Number(o.deposit); return o; };
   const draw = () => {
-    const d = { ...a, ...read(), id: a.id || "pratinjau" }; if (!d.photos.length) d.photos = ["img/papan.jpg"]; if (!d.title) d.title = "Judul aset";
+    const d = { ...a, ...read(), id: a.id || "pratinjau" }; if (!d.photos.length) d.photos = ["assets/img/papan.jpg"]; if (!d.title) d.title = "Judul aset";
     $("#fpPrev").innerHTML = `${card(d, 'tabindex="-1" onclick="return false"')}<dl class="fpv-dl"><div><dt>Nilai limit</dt><dd>${rupiah(d.limit) || "—"}</dd></div><div><dt>Jaminan</dt><dd>${rupiah(d.deposit) || "—"}</dd></div><div><dt>Lokasi</dt><dd>${esc(locLabel(d) || d.address || "—")}</dd></div><div><dt>Status</dt><dd>${status(d).label}</dd></div></dl>`;
   };
   const drawPh = () => { $("#phs").innerHTML = a.photos.map((p, i) => `<div><img src="${esc(p)}" alt="Foto ${i + 1}">${i === 0 ? "<span>Utama</span>" : ""}<button type="button" data-rm="${i}" aria-label="Hapus foto ${i + 1}">${I("x")}</button></div>`).join(""); draw(); };
@@ -1161,7 +1161,7 @@ function assetPage(B, x) {
     if (docsTxt !== v("f-docs")) rows.push(["Dokumen", docsTxt, v("f-docs")]);
     reviewBox(rows, !x, () => {
       Object.assign(a, nv, { docs });
-      if (!a.photos.length) a.photos = ["img/papan.jpg"];
+      if (!a.photos.length) a.photos = ["assets/img/papan.jpg"];
       if (x) Object.assign(x, a); else { a.id = slug(a.title); DB.assets.unshift(a); }
       if (persist()) { DT.dirty = false; toast(x ? "Aset diperbarui." : "Aset ditambahkan."); location.hash = dHash("assets"); }
     });
@@ -1615,7 +1615,7 @@ const preload = src => new Promise(res => {
 const allSiteImages = () => {
   const set = new Set();
   $$("img").forEach(i => i.currentSrc ? set.add(i.currentSrc) : i.getAttribute("src") && set.add(i.src));
-  ["img/hero.jpg", "img/hero-m.jpg", "img/paper.jpg", "img/step-1.jpg", "img/step-2.jpg", "img/step-3.jpg", "img/process.jpg", "img/cta.jpg", "img/list-hero.jpg", "img/news-hero.jpg", "img/org-hero.jpg", "img/papan.jpg"].forEach(x => set.add(new URL(x, location.href).href));
+  ["assets/img/hero.jpg", "assets/img/hero-m.jpg", "assets/img/paper.jpg", "assets/img/step-1.jpg", "assets/img/step-2.jpg", "assets/img/step-3.jpg", "assets/img/process.jpg", "assets/img/cta.jpg", "assets/img/list-hero.jpg", "assets/img/news-hero.jpg", "assets/img/org-hero.jpg", "assets/img/papan.jpg"].forEach(x => set.add(new URL(x, location.href).href));
   DB.assets.concat(demoAssets()).forEach(a => (a.photos || []).forEach(p => set.add(new URL(p, location.href).href)));
   DB.news.forEach(n => n.thumb && set.add(new URL(n.thumb, location.href).href));
   C.offices.forEach(o => o.photo && set.add(new URL(o.photo, location.href).href));

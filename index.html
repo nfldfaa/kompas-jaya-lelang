@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kompas Jaya Properti — Balai Lelang</title>
-<link rel="icon" type="image/svg+xml" href="img/mark.svg">
+<link rel="icon" type="image/svg+xml" href="assets/img/mark.svg">
 <meta name="claude:search" content="Website Balai Lelang Kompas Jaya Properti bergaya editorial premium dengan panggung scroll: foto hero yang berpindah ke halaman koran, prosedur lelang tiga tahap per adegan, dan cincin 3D aset yang segera ditutup lengkap dengan hitung mundur. Ada katalog aset, profil dengan bagan organisasi, berita, serta dashboard internal bento mode terang dan gelap. Nuansa hitam hangat dan krem dengan aksen oranye.">
 <meta name="description" content="Balai Lelang Kompas Jaya Properti — solusi lelang properti dan aset terpercaya dengan proses profesional dan transparan.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,13 +25,12 @@ html.is-loading,html.is-loading body{overflow:hidden}
 .ld-label{font:700 11px/1.4 "Satoshi","Inter",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#A39A92;text-align:center}
 @media (prefers-reduced-motion:reduce){.ld-mark{animation:none}}
 </style>
-<link rel="stylesheet" href="styles.css">
-<link rel="stylesheet" href="v13.css">
+<link rel="stylesheet" href="src/styles/index.css">
 </head>
 <body>
 <div class="loader" id="loader" role="status" aria-live="polite" aria-label="Memuat halaman">
   <div class="ld-in">
-    <img class="ld-mark" src="img/mark.svg" alt="" width="72" height="72">
+    <img class="ld-mark" src="assets/img/mark.svg" alt="" width="72" height="72">
     <div class="ld-num"><span id="ldPct">0</span><small>%</small></div>
     <div class="ld-bar"><i id="ldBar"></i></div>
     <p class="ld-label">Balai Lelang Kompas Jaya Properti</p>
@@ -43,8 +42,8 @@ html.is-loading,html.is-loading body{overflow:hidden}
 <header class="hd" id="nav">
   <div class="hd-bar">
     <a class="hd-brand" href="#home" aria-label="Kompas Jaya Properti — Balai Lelang, ke beranda">
-      <span class="hd-full"><img class="mk-d" src="img/logo-light.svg" alt="" width="171" height="46"><img class="mk-l" src="img/logo-dark.svg" alt="" width="171" height="46"></span>
-      <img class="hd-mark" src="img/mark.svg" alt="" width="36" height="36">
+      <span class="hd-full"><img class="mk-d" src="assets/img/logo-light.svg" alt="" width="171" height="46"><img class="mk-l" src="assets/img/logo-dark.svg" alt="" width="171" height="46"></span>
+      <img class="hd-mark" src="assets/img/mark.svg" alt="" width="36" height="36">
     </a>
     <nav class="hd-links" aria-label="Navigasi utama">
       <a href="#home" data-nav="home">Beranda</a>
@@ -100,8 +99,8 @@ html.is-loading,html.is-loading body{overflow:hidden}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-<script src="icons.js"></script>
-<script src="data.js"></script>
-<script src="app.js"></script>
+<script src="src/legacy/icons.js"></script>
+<script src="src/legacy/data.js"></script>
+<script src="src/legacy/app.js"></script>
 </body>
 </html>
