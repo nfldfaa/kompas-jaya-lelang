@@ -176,7 +176,7 @@ function khPane(a, i) {
   const when = p ? `${DAY[p.wd]}, ${p.d} ${MONL[p.m - 1]} ${p.y} · ${timeStr(a)}` : "Jadwal menunggu konfirmasi";
   return `<div class="kp${i ? "" : " on"}" data-kp="${i}"${i ? ' aria-hidden="true"' : ""}>
     <p class="kp-kick"><span class="kp-st s-${s.k}">${s.label}</span><span>${esc(when)}</span>${a.demo ? '<span class="demo-tag">Contoh</span>' : ""}</p>
-    <h2 class="kp-h">${esc(name)}</h2>
+    <h2 class="kp-h"><span class="kp-hm"><span>${esc(name)}</span></span></h2>
     <dl class="kp-row">
       <div class="kp-i kp-cd" data-cd="${esc(a.id)}"><dt>Lelang dimulai dalam</dt><dd class="kp-time"></dd></div>
       <div class="kp-i"><dt>Lokasi</dt><dd>${esc(a.city || a.province || "Lokasi menyusul")}</dd></div>
@@ -191,7 +191,7 @@ function editorialHero(up) {
   const S = sl.length;
   const endPane = `<div class="kp kp-end${n ? "" : " on"}" data-kp="${n}"${n ? ' aria-hidden="true"' : ""}>
     <p class="kp-kick"><span>${n ? "Jelajahi lebih jauh" : "Belum ada jadwal terdekat"}</span></p>
-    <h2 class="kp-h">${n ? "Kenali Kompas Jaya lebih dekat" : "Jadwal berikutnya sedang disiapkan"}</h2>
+    <h2 class="kp-h"><span class="kp-hm"><span>${n ? "Kenali Kompas Jaya lebih dekat" : "Jadwal berikutnya sedang disiapkan"}</span></span></h2>
     <dl class="kp-row">
       <div class="kp-i"><dt>Izin resmi</dt><dd>${esc(C.license)}</dd></div>
       <div class="kp-i"><dt>Pengalaman lelang</dt><dd>Sejak 1999</dd></div>
@@ -201,11 +201,11 @@ function editorialHero(up) {
   return `<div class="kh" id="segera">
     <h1 class="sr">Jadwal lelang terdekat di Balai Lelang Kompas Jaya Properti</h1>
     <div class="kh-frame" role="region" aria-roledescription="carousel" aria-label="Jadwal lelang terdekat">
-      <div class="kh-slides">${sl.map((s, i) => `<figure class="ks${i ? "" : " on"}${s.end ? " ks-end" : ""}" data-ks="${i}" data-href="${esc(s.href)}" data-label="${esc(s.label)}" data-name="${esc(s.name)}"><img src="${esc(s.img)}" alt="${esc(s.alt)}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async" width="1400" height="1050"></figure>`).join("")}</div>
+      <div class="kh-slides">${sl.map((s, i) => `<figure class="ks${i ? "" : " on"}${s.end ? " ks-end" : ""}" data-ks="${i}" data-href="${esc(s.href)}" data-label="${esc(s.label)}" data-name="${esc(s.name)}"><img src="${esc(s.img)}" alt="${esc(s.alt)}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async" width="1400" height="1050"><span class="ks-dim" aria-hidden="true"></span></figure>`).join("")}</div>
       <span class="kh-shade" aria-hidden="true"></span>
       <div class="kh-ui">
         <div class="kh-head">
-          <p class="kh-lic">${I("seal-check")}<span>Berizin Kemenkeu · ${esc(C.license)}</span></p>
+          <p class="kh-tag"><i aria-hidden="true"></i>${n ? "Jadwal lelang terdekat" : "Kompas Jaya Properti"}</p>
           <div class="kh-prog">
             <p class="kh-hint" aria-hidden="true">${I("arrow-down")} Gulir</p>
             <div class="kh-seg">${sl.map((s, i) => `<button type="button" data-kgo="${i}" aria-label="${s.end ? "Tentang Kompas Jaya" : `Jadwal ${i + 1}: ${esc(s.name)}`}"${i ? "" : ' aria-current="true"'}><i><em></em></i></button>`).join("")}</div>
@@ -227,6 +227,9 @@ function pageHome() {
   const steps = KJ.procedure.reduce((t, s) => t + s.items.length, 0);
   const ns = news();
   const proc = KJ.procedure;
+  const starts = proc.reduce((a, s, i) => (a.push(i ? a[i - 1] + proc[i - 1].items.length : 0), a), []);
+  const yrs = new Date().getFullYear() - 1999;
+  const cities = (xs => xs.length > 1 ? `${xs.slice(0, -1).join(", ")}, dan ${xs[xs.length - 1]}` : xs.join(""))([...new Set(C.offices.map(o => o.city.replace(/ (Selatan|Utara|Barat|Timur|Pusat)$/, "")))]);
   const today = new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date());
   return `
   <section class="hs" id="tentang" aria-label="Jadwal lelang terdekat dan profil Kompas Jaya" style="--u:${(up.length + 1 + 1.25).toFixed(2)}">
@@ -278,52 +281,79 @@ function pageHome() {
           <p class="label br">Prosedur lelang · PMK No. 122 Tahun 2023</p>
           <h2 id="proc-h" class="pr-title" data-split>${L("Tiga tahap,")}${L(`${steps} langkah.`, "mute")}</h2>
         </div>
-        <p class="pr-lead">Dari pemeriksaan dokumen aset sampai serah terima kepada pemenang. Pilih tahap untuk membaca langkahnya satu per satu.</p>
+        <p class="pr-lead">Dari pemeriksaan dokumen aset sampai serah terima kepada pemenang. Pilih satu langkah untuk membaca rinciannya, atau telusuri berurutan dengan tombol berikutnya.</p>
       </header>
-      <div class="pr-tabs" role="tablist" aria-label="Tahap prosedur lelang">${proc.map((s, i) => `
-        <button type="button" class="pr-tab" role="tab" id="pr-tab-${i}" aria-controls="pr-panel-${i}" aria-selected="${!i}"${i ? ' tabindex="-1"' : ""}>
-          <span class="pt-n">${s.n}</span>
-          <span class="pt-t"><b>${esc(s.title)}</b><small>${esc(s.sub)} · ${s.items.length} langkah</small></span>
-          <i class="pt-bar" aria-hidden="true"></i>
+      <div class="pr-stages" aria-label="Lompat ke tahap">${proc.map((s, i) => `
+        <button type="button" class="pr-chip${i ? "" : " on"}" data-stage="${i}">
+          <span class="pc-n">${s.n}</span>
+          <span class="pc-t"><b>${esc(s.title)}</b><small>${esc(s.sub)} · ${s.items.length} langkah</small></span>
+          <i class="pc-bar" aria-hidden="true"><em></em></i>
         </button>`).join("")}
-      </div>${proc.map((s, i) => `
-      <div class="pr-panel" role="tabpanel" id="pr-panel-${i}" aria-labelledby="pr-tab-${i}" tabindex="0"${i ? " hidden" : ""}>
-        <div class="pp-side">
-          <figure class="pp-ph"><img src="assets/img/step-${i + 1}.jpg" alt="" loading="lazy" decoding="async" width="1200" height="900"><span class="pp-big" aria-hidden="true">${s.n}</span></figure>
-          <p class="label">Tahap ${s.n} dari ${pad(proc.length)} · ${esc(s.sub)}</p>
-          <h3>${esc(s.title)}</h3>
-          <p class="pp-desc">${esc(s.desc)}</p>
+      </div>
+      <div class="pr-body">
+        <div class="pr-index">${proc.map((s, i) => `
+          <div class="px-g" id="pr-g-${i}">
+            <p class="px-gh"><span class="px-gn">${s.n}</span><b>${esc(s.title)}</b><small>${s.items.length} langkah</small></p>
+            <ol class="px-list" start="${starts[i] + 1}">${s.items.map((it, k) => { const g = starts[i] + k; return `
+              <li class="px-li">
+                <button type="button" class="px-step${g ? "" : " on"}" id="px-${g}" data-step="${g}" aria-controls="pr-detail"${g ? "" : ' aria-current="step"'}>
+                  <span class="px-n">${pad(g + 1)}</span><span class="px-t">${esc(it[0])}</span><i class="px-ic" aria-hidden="true">${I("caret-down")}</i>
+                </button>
+                <div class="px-more" id="px-more-${g}"><div><p>${esc(it[1])}</p></div></div>
+              </li>`; }).join("")}
+            </ol>
+          </div>`).join("")}
         </div>
-        <div class="pp-main">
-          <ol class="pp-list">${s.items.map((it, k) => `<li class="pp-step"><span class="pp-n">${pad(k + 1)}</span><div><b>${esc(it[0])}</b><p>${esc(it[1])}</p></div></li>`).join("")}</ol>
-          <div class="pp-foot">${i < proc.length - 1
-            ? `<button type="button" class="pp-next" data-pr-next="${i + 1}"><small>Tahap berikutnya</small><b>${esc(proc[i + 1].title)}</b><i aria-hidden="true">${I("arrow-right")}</i></button>`
-            : `<a class="pp-next" href="#aset"><small>Siap ikut lelang?</small><b>Lihat katalog aset</b><i aria-hidden="true">${I("arrow-up-right-bold")}</i></a>`}</div>
-        </div>
-      </div>`).join("")}
+        <aside class="pr-detail" id="pr-detail" aria-label="Rincian langkah">
+          <figure class="pd-ph">${proc.map((s, i) => `<img class="${i ? "" : "on"}" src="assets/img/step-${i + 1}.jpg" alt="" loading="lazy" decoding="async" width="1200" height="900">`).join("")}
+            <figcaption class="pd-stage"><span class="pd-sn">Tahap ${proc[0].n}</span><b class="pd-st">${esc(proc[0].title)}</b></figcaption>
+          </figure>
+          <div class="pd-body">
+            <p class="pd-meta"><span class="pd-k">Langkah <b>01</b> dari ${steps}</span><span class="pd-sub">${esc(proc[0].sub)}</span></p>
+            <div class="pd-track" aria-hidden="true">${proc.map(s => `<span class="pd-seg" style="flex:${s.items.length}"><i></i></span>`).join("")}</div>
+            <h3 class="pd-t">${esc(proc[0].items[0][0])}</h3>
+            <p class="pd-d">${esc(proc[0].items[0][1])}</p>
+            <div class="pd-nav">
+              <button type="button" class="pd-prev" data-pd="-1" aria-label="Langkah sebelumnya" disabled>${I("arrow-left")}</button>
+              <button type="button" class="pd-next" data-pd="1"><span><small>Langkah berikutnya</small><b>${esc(proc[0].items[1] ? proc[0].items[1][0] : "")}</b></span><i aria-hidden="true">${I("arrow-right")}</i></button>
+              <a class="pd-next pd-cta" href="#aset" hidden><span><small>Siap ikut lelang?</small><b>Lihat katalog aset</b></span><i aria-hidden="true">${I("arrow-up-right-bold")}</i></a>
+            </div>
+          </div>
+          <p class="pd-live sr" aria-live="polite"></p>
+        </aside>
+      </div>
     </div>
   </section>
 
-  <section class="sec nums" aria-labelledby="nums-h">
-    <div class="wrap nm-grid">
-      <div class="nm-l">
+  <section class="nm2" aria-labelledby="nums-h">
+    <div class="wrap">
+      <header class="n2-head">
         <div>
           <p class="label br">Kompas Jaya dalam angka</p>
-          <h2 id="nums-h" data-split>${L("Berpengalaman")}${L("sejak 1999", "mute")}</h2>
-          <p class="nm-lead">Manajemen kami telah melayani bank, lembaga keuangan bukan bank, dan perorangan. Setiap aset diverifikasi, disurvei, dan dinilai sebelum diumumkan.</p>
+          <h2 id="nums-h" data-split>${L("Lebih dari dua dekade")}${L("di dunia lelang.", "mute")}</h2>
         </div>
-        <div class="nm-card">
-          <span class="nm-seal">${I("seal-check-fill")}</span>
-          <div><small>Izin operasional balai lelang</small><b>${esc(C.license)}</b><span>Kementerian Keuangan RI · ${esc(C.licenseDate)}</span></div>
+        <div class="n2-side">
+          <p class="n2-lead">Manajemen kami menangani lelang sejak 1999 untuk bank, lembaga keuangan bukan bank, dan perorangan. Setiap aset diverifikasi, disurvei, dan dinilai sebelum diumumkan.</p>
+          <p class="n2-lic">${I("seal-check-fill")}<span><small>Izin balai lelang Kementerian Keuangan</small><b>${esc(C.license)}</b></span></p>
         </div>
-        <div class="nm-acts"><a class="btn btn-dark" href="#aset">Lihat Katalog Aset ${AR}</a><a class="nm-link" href="#profile">Profil perusahaan ${I("arrow-up-right-bold")}</a></div>
-      </div>
-      <ul class="nm-list">
-        <li class="nm-hl"><small>01</small><b data-count="2019" data-from="2000">2019</b><span><strong>Tahun berdiri</strong>Berizin resmi ${esc(C.license)}</span></li>
-        <li><small>02</small><b data-count="1999" data-from="1980">1999</b><span><strong>Pengalaman manajemen</strong>Lebih dari dua dekade di bidang lelang</span></li>
-        <li><small>03</small><b data-count="${C.offices.length}" data-from="0">${C.offices.length}</b><span><strong>Kantor layanan</strong>Jakarta, Surabaya, Bandung, dan Semarang</span></li>
-        <li><small>04</small><b data-count="3" data-from="0">3</b><span><strong>Tahap layanan</strong>Pra lelang, pelaksanaan, dan purna lelang</span></li>
+      </header>
+      <ul class="n2-grid">
+        <li class="n2-hl"><small>Tahun pengalaman</small><b><span data-count="${yrs}" data-from="0">${yrs}</span></b><p>Manajemen berkiprah di bidang pelelangan sejak 1999.</p></li>
+        <li><small>Kantor layanan</small><b><span data-count="${C.offices.length}" data-from="0">${C.offices.length}</span></b><p>Di ${esc(cities)}.</p></li>
+        <li><small>Mitra lembaga keuangan</small><b><span data-count="${C.partners.length}" data-from="0">${C.partners.length}</span></b><p>${esc(C.partners.map(p => p.name).join(", "))}.</p></li>
+        <li><small>Langkah prosedur</small><b><span data-count="${steps}" data-from="0">${steps}</span></b><p>Dalam ${proc.length} tahap, mengikuti PMK No. 122 Tahun 2023.</p></li>
       </ul>
+      <div class="n2-time">
+        <p class="label">Perjalanan kami</p>
+        <ol class="n2-tl">
+          <li><b>1999</b><span>Manajemen mulai menangani pelelangan aset.</span></li>
+          <li><b>${esc(C.founded)}</b><span>${esc(C.name)} resmi berdiri.</span></li>
+          <li><b>${esc(C.licenseDate)}</b><span>Izin balai lelang ${esc(C.license)} terbit.</span></li>
+          <li class="n2-now"><b>Hari ini</b><span>${C.offices.length} kantor melayani lelang di seluruh Indonesia.</span></li>
+        </ol>
+        <i class="n2-line" aria-hidden="true"><em></em></i>
+      </div>
+      <div class="n2-acts"><a class="btn btn-light" href="#aset">Lihat Katalog Aset ${AR}</a><a class="n2-link" href="#profile">Profil perusahaan ${I("arrow-up-right-bold")}</a></div>
     </div>
   </section>
 
@@ -1309,6 +1339,7 @@ const onScroll = () => {
   const c = kh ? (heroEnd ? scrollY > heroEnd() : kh.getBoundingClientRect().bottom < 120) : top ? top.getBoundingClientRect().bottom < 120 : scrollY > 140;
   nav.classList.toggle("is-scrolled", scrollY > 24);
   if (c !== navCompact) { navCompact = c; nav.classList.toggle("is-compact", c); }
+  nav.classList.toggle("on-hero", !!kh && !c);
 };
 addEventListener("scroll", onScroll, { passive: true });
 addEventListener("scroll", () => { const f = $(".filters"); if (!f) return; const top = parseFloat(getComputedStyle(f).top) || 0; f.classList.toggle("stuck", f.getBoundingClientRect().top <= top + 1); }, { passive: true });
@@ -1389,7 +1420,7 @@ function animate() {
   /* ---- hero entrance: the photo opens up, the text follows. Wrappers only, so CSS transitions on the panes stay intact ---- */
   if ($(".kh")) {
     const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
-    tl.fromTo(".kh-frame", { clipPath: "inset(6% 4% 0% 4% round 28px)" }, { clipPath: "inset(0% 0% 0% 0% round 28px)", duration: 1.5, ease: "expo.out", clearProps: "clipPath" }, 0)
+    tl.fromTo(".kh-frame", { clipPath: "inset(5% 5% 5% 5% round 32px)" }, { clipPath: "inset(0% 0% 0% 0% round 0px)", duration: 1.6, ease: "expo.out", clearProps: "clipPath" }, 0)
       .fromTo(".kh-slides", { scale: 1.05 }, { scale: 1, duration: 1.8, ease: "expo.out", clearProps: "transform" }, 0)
       .from(".kh-head", { opacity: 0, y: -14, duration: .9, clearProps: "opacity,transform" }, .45)
       .from(".kh-panes", { opacity: 0, y: 30, duration: 1.1, clearProps: "opacity,transform" }, .5)
@@ -1423,7 +1454,11 @@ function animate() {
     gsap.to(o, { v: to, duration: 1.8, ease: "power2.out", onUpdate: () => el.textContent = Math.round(o.v), scrollTrigger: { trigger: el, start: "top 92%", once: true } });
   });
   if ($(".stats")) gsap.from(".stats>div", { y: 60, opacity: 0, rotate: -4, duration: 1, ease: "back.out(1.4)", stagger: .12, scrollTrigger: { trigger: ".stats", start: "top 90%", once: true } });
-  if ($(".nm-list")) gsap.from(".nm-list li", { y: 50, opacity: 0, filter: "blur(8px)", duration: 1, ease: "power3.out", stagger: .1, scrollTrigger: { trigger: ".nm-list", start: "top 85%", once: true } });
+  if ($(".nm2")) {
+    gsap.from(".n2-grid li", { y: 60, opacity: 0, duration: 1.1, ease: "power3.out", stagger: .1, scrollTrigger: { trigger: ".n2-grid", start: "top 85%", once: true } });
+    gsap.fromTo(".n2-line em", { scaleX: 0 }, { scaleX: 1, ease: "none", scrollTrigger: { trigger: ".n2-time", start: "top 80%", end: "bottom 55%", scrub: .6 } });
+    gsap.from(".n2-tl li", { y: 24, opacity: 0, duration: .8, ease: "power3.out", stagger: .12, scrollTrigger: { trigger: ".n2-time", start: "top 82%", once: true } });
+  }
 
   /* ---- marquee reacts to scroll velocity ---- */
   const mt = $(".marq-t");
@@ -1522,25 +1557,32 @@ function khSetup(staticMode) {
   hs.classList.add("go");
 
   const tl = gsap.timeline({ defaults: { ease: "none" },
-    scrollTrigger: { id: "kh", trigger: hs, start: "top top", end: "bottom bottom", scrub: .7, invalidateOnRefresh: true, onUpdate: st => kh.classList.toggle("moved", st.progress > .006) },
+    scrollTrigger: { id: "kh", trigger: hs, start: "top top", end: "bottom bottom", scrub: .7, invalidateOnRefresh: true, onUpdate: st => kh.classList.toggle("moved", st.progress > .006),
+      snap: { snapTo: v => {
+        const D = tl.duration(), t = v * D, rests = slides.map((_, k) => k ? k + O - .05 : 0), last = rests[S - 1];
+        if (t > last + .02) return v;
+        return rests.reduce((b, r) => Math.abs(r - t) < Math.abs(b - t) ? r : b, 0) / D;
+      }, duration: { min: .25, max: .7 }, delay: .1, ease: "power2.inOut" } },
     onUpdate: () => {
       const t = tl.time();
       setActive(clamp(0, S - 1, Math.floor(t + .45 - O)));
       segs.forEach((b, k) => gsap.set($("em", b), { scaleX: clamp(0, 1, t + .45 - O - k) }));
     } });
 
-  /* 1. the next photo rises from the bottom. Photos only move, they are never scaled, so they stay sharp */
+  /* 1. parallax slide: the next photo slides in from the right edge while its picture drifts the other way;
+     the current photo pulls left and dims. Only translations, never scaling, so the photos stay sharp */
   for (let i = 1; i < S; i++) {
-    const at = i - .7 + O;
-    tl.fromTo(slides[i], { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: .6, ease: "power2.inOut" }, at)
-      .fromTo($("img", slides[i]), { yPercent: 5 }, { yPercent: 0, duration: .7, ease: "power2.out" }, at)
-      .fromTo($("img", slides[i - 1]), { yPercent: 0 }, { yPercent: -3, duration: .6, ease: "power2.inOut", immediateRender: false }, at);
+    const at = i - .75 + O, d = .65, ease = "power3.inOut";
+    tl.fromTo(slides[i], { clipPath: "inset(0% 0% 0% 100%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: d, ease }, at)
+      .fromTo($("img", slides[i]), { xPercent: 28 }, { xPercent: 0, duration: d, ease }, at)
+      .fromTo($("img", slides[i - 1]), { xPercent: 0 }, { xPercent: -18, duration: d, ease, immediateRender: false }, at)
+      .fromTo($(".ks-dim", slides[i - 1]), { opacity: 0 }, { opacity: .65, duration: d, ease: "power1.in", immediateRender: false }, at);
   }
   /* 2. the text steps aside, the photo leaves the frame and lands in the newspaper as newsprint */
   tl.to([ui, shade], { autoAlpha: 0, duration: .3 }, TT - .3)
     .set(tr, { autoAlpha: 1 }, TT).set(frame, { autoAlpha: 0 }, TT)
     .set(kh, { autoAlpha: 0 }, TT + .45)
-    .fromTo(tr, { left: () => R.f.x, top: () => R.f.y, width: () => R.f.w, height: () => R.f.h, borderRadius: () => innerWidth < 768 ? 22 : 28 },
+    .fromTo(tr, { left: () => R.f.x, top: () => R.f.y, width: () => R.f.w, height: () => R.f.h, borderRadius: 0 },
       { left: () => R.s.x, top: () => R.s.y, width: () => R.s.w, height: () => R.s.h, borderRadius: 2, duration: 1.1, ease: "power2.inOut" }, TT)
     .fromTo(trImg, { filter: "grayscale(0) contrast(1) sepia(0)" }, { filter: "grayscale(1) contrast(1.15) sepia(.1)", duration: .9 }, TT + .1)
     .fromTo(paperW, { yPercent: 108, rotate: 2.5 }, { yPercent: 0, rotate: 0, duration: 1, ease: "power2.out" }, TT + .1)
@@ -1558,41 +1600,79 @@ function khSetup(staticMode) {
   frame.addEventListener("keydown", e => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); goTo(clamp(0, S - 1, cur + (e.key === "ArrowRight" ? 1 : -1))); } });
 }
 
-/* procedure: one stage at a time. Tabs pick the stage, the steps read top to bottom on a timeline */
+/* procedure: every step in one list (left), the chosen step in full on a sticky card (right).
+   Phones and tablets: the list becomes an accordion and the card is hidden. */
 function prSetup(staticMode) {
   const pr = $(".pr"); if (!pr) return;
-  const tabs = $$("[role=tab]", pr), panels = $$("[role=tabpanel]", pr), anim = !staticMode && window.gsap && !reduce;
-  let cur = 0;
-  const show = (i, focus) => {
-    if (i === cur && !focus) return;
-    cur = i;
-    tabs.forEach((t, k) => { const on = k === i; t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1; t.classList.toggle("done", k < i); });
-    panels.forEach((p, k) => { p.hidden = k !== i; });
-    if (focus) tabs[i].focus();
-    const p = panels[i];
-    if (anim) {
-      gsap.fromTo($$(".pp-side > *", p), { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: .8, stagger: .06, ease: "power3.out", overwrite: true });
-      gsap.fromTo($$(".pp-step", p), { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: .6, stagger: .04, ease: "power3.out", overwrite: true });
+  const proc = KJ.procedure, rows = $$(".px-step", pr), chips = $$("[data-stage]", pr), det = $(".pr-detail", pr);
+  const anim = !staticMode && window.gsap && !reduce, N = rows.length;
+  const starts = proc.reduce((a, s, i) => (a.push(i ? a[i - 1] + proc[i - 1].items.length : 0), a), []);
+  const stageOf = k => starts.reduce((r, st, i) => k >= st ? i : r, 0);
+  const item = k => { const s = stageOf(k); return { s, it: proc[s].items[k - starts[s]] }; };
+  const mq = matchMedia("(max-width:1023px)");
+  const pics = $$(".pd-ph img", det), segs = $$(".pd-seg i", det), prev = $(".pd-prev", det), next = $("button.pd-next", det), cta = $(".pd-cta", det);
+  const T = { t: $(".pd-t", det), d: $(".pd-d", det), k: $(".pd-k b", det), sub: $(".pd-sub", det), sn: $(".pd-sn", det), st: $(".pd-st", det), nx: $("b", next), live: $(".pd-live", det) };
+  const refresh = () => { if (window.ScrollTrigger) { clearTimeout(prSetup._t); prSetup._t = setTimeout(() => ScrollTrigger.refresh(), 450); } };
+  let cur = 0, mob = mq.matches;
+
+  const select = (k, focus) => {
+    k = Math.max(0, Math.min(N - 1, k));
+    const { s, it } = item(k), changed = k !== cur, stageChanged = s !== stageOf(cur); cur = k;
+    rows.forEach((r, i) => { r.classList.toggle("on", i === k); r.classList.toggle("past", i < k); if (!mob) i === k ? r.setAttribute("aria-current", "step") : r.removeAttribute("aria-current"); });
+    chips.forEach((c, i) => { c.classList.toggle("on", i === s); c.classList.toggle("done", i < s); });
+    $$(".pc-bar em", pr).forEach((e, i) => e.style.transform = `scaleX(${Math.max(0, Math.min(1, (k + 1 - starts[i]) / proc[i].items.length))})`);
+    segs.forEach((e, i) => e.style.transform = `scaleX(${Math.max(0, Math.min(1, (k + 1 - starts[i]) / proc[i].items.length))})`);
+    pics.forEach((p, i) => p.classList.toggle("on", i === s));
+    T.t.textContent = it[0]; T.d.textContent = it[1]; T.k.textContent = pad(k + 1);
+    T.sub.textContent = proc[s].sub; T.sn.textContent = `Tahap ${proc[s].n}`; T.st.textContent = proc[s].title;
+    prev.disabled = k === 0;
+    const last = k === N - 1; next.hidden = last; cta.hidden = !last;
+    if (!last) T.nx.textContent = item(k + 1).it[0];
+    if (changed) T.live.textContent = `Langkah ${k + 1} dari ${N}: ${it[0]}`;
+    if (anim && changed && !mob) {
+      gsap.fromTo([T.t, T.d], { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: .55, stagger: .06, ease: "power3.out", overwrite: true });
+      if (stageChanged) gsap.fromTo(".pd-stage", { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: .6, ease: "power3.out", overwrite: true });
     }
-    /* the section changed height: later scroll effects need new positions */
-    if (window.ScrollTrigger) requestAnimationFrame(() => ScrollTrigger.refresh());
+    if (focus) rows[k].focus();
   };
-  tabs.forEach((t, i) => {
-    t.addEventListener("click", () => show(i));
-    t.addEventListener("keydown", e => {
-      const k = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
-      if (k === undefined) return;
-      e.preventDefault(); show((k + tabs.length) % tabs.length, true);
+  /* phones: each step opens in place */
+  const toggle = (k, open) => {
+    const r = rows[k], li = r.parentElement, o = open ?? r.getAttribute("aria-expanded") !== "true";
+    r.setAttribute("aria-expanded", o); li.classList.toggle("open", o); refresh();
+  };
+  const mode = () => {
+    mob = mq.matches;
+    rows.forEach((r, i) => {
+      if (mob) { r.removeAttribute("aria-current"); r.setAttribute("aria-controls", `px-more-${i}`); r.setAttribute("aria-expanded", r.parentElement.classList.contains("open")); }
+      else { r.removeAttribute("aria-expanded"); r.parentElement.classList.remove("open"); r.setAttribute("aria-controls", "pr-detail"); i === cur ? r.setAttribute("aria-current", "step") : r.removeAttribute("aria-current"); }
+    });
+  };
+  mode();
+  mq.addEventListener ? mq.addEventListener("change", () => { mode(); refresh(); }) : mq.addListener && mq.addListener(mode);
+
+  rows.forEach((r, i) => {
+    r.addEventListener("click", () => mob ? toggle(i) : select(i));
+    r.addEventListener("keydown", e => {
+      const k = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: N - 1 }[e.key];
+      if (k === undefined || k < 0 || k >= N) return;
+      e.preventDefault();
+      mob ? rows[k].focus() : select(k, true);
     });
   });
-  $$("[data-pr-next]", pr).forEach(b => b.addEventListener("click", () => {
-    show(+b.dataset.prNext);
-    $(".pr-tabs", pr).scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  prev.addEventListener("click", () => select(cur - 1));
+  next.addEventListener("click", () => select(cur + 1));
+  chips.forEach((c, i) => c.addEventListener("click", () => {
+    if (!mob) select(starts[i]);
+    else toggle(starts[i], true);
+    const g = $(`#pr-g-${i}`, pr), top = g.getBoundingClientRect().top;
+    if (mob || top < 0 || top > innerHeight * .6) g.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
   }));
+  select(0);
+
   if (!anim) return;
-  gsap.from($$(".pr-tab", pr), { y: 30, opacity: 0, duration: .9, stagger: .08, ease: "power3.out", scrollTrigger: { trigger: ".pr-tabs", start: "top 88%", once: true } });
-  gsap.from($$(".pp-side > *", panels[0]), { y: 26, opacity: 0, duration: .9, stagger: .07, ease: "power3.out", scrollTrigger: { trigger: panels[0], start: "top 85%", once: true } });
-  gsap.from($$(".pp-step", panels[0]), { y: 22, opacity: 0, duration: .7, stagger: .045, ease: "power3.out", scrollTrigger: { trigger: $(".pp-list", panels[0]), start: "top 88%", once: true } });
+  gsap.from(chips, { y: 30, opacity: 0, duration: .9, stagger: .08, ease: "power3.out", scrollTrigger: { trigger: ".pr-stages", start: "top 88%", once: true } });
+  gsap.from($$(".px-gh, .px-li", pr), { y: 18, opacity: 0, duration: .6, stagger: .025, ease: "power3.out", scrollTrigger: { trigger: ".pr-index", start: "top 85%", once: true } });
+  gsap.from(det, { y: 40, opacity: 0, duration: 1, ease: "power3.out", scrollTrigger: { trigger: ".pr-body", start: "top 80%", once: true } });
 }
 function killAnim() {
   if (!window.gsap) return;
