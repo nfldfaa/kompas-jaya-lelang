@@ -286,68 +286,79 @@ function pageHome() {
   </section>
   ${marquee()}
 
-  <section class="pr" id="prosedur" aria-labelledby="proc-h">
-    <div class="wrap">
+  <section class="pr" id="prosedur" aria-labelledby="proc-h" style="--steps:${steps}">
+    <div class="wrap pr-top">
       <header class="pr-head">
         <div>
           <p class="label br">Prosedur lelang · PMK No. 122 Tahun 2023</p>
           <h2 id="proc-h" class="pr-title" data-split>${L("Tiga tahap,")}${L(`${steps} langkah.`, "mute")}</h2>
         </div>
-        <p class="pr-lead">Dari pemeriksaan dokumen aset sampai serah terima kepada pemenang. Pilih satu langkah untuk membaca rinciannya, atau telusuri berurutan dengan tombol berikutnya.</p>
+        <p class="pr-lead" data-blur>Dari pemeriksaan dokumen aset sampai serah terima kepada pemenang. Gulir perlahan, setiap langkah muncul berurutan.</p>
       </header>
-      <div class="pr-stages" aria-label="Lompat ke tahap">${proc.map((s, i) => `
-        <button type="button" class="pr-chip${i ? "" : " on"}" data-stage="${i}">
-          <span class="pc-n">${s.n}</span>
-          <span class="pc-t"><b>${esc(s.title)}</b><small>${esc(s.sub)} · ${s.items.length} langkah</small></span>
-          <i class="pc-bar" aria-hidden="true"><em></em></i>
-        </button>`).join("")}
-      </div>
-      <div class="pr-body">
-        <div class="pr-index">${proc.map((s, i) => `
-          <div class="px-g" id="pr-g-${i}">
-            <p class="px-gh"><span class="px-gn">${s.n}</span><b>${esc(s.title)}</b><small>${s.items.length} langkah</small></p>
-            <ol class="px-list" start="${starts[i] + 1}">${s.items.map((it, k) => { const g = starts[i] + k; return `
-              <li class="px-li">
-                <button type="button" class="px-step${g ? "" : " on"}" id="px-${g}" data-step="${g}" aria-controls="pr-detail"${g ? "" : ' aria-current="step"'}>
-                  <span class="px-n">${pad(g + 1)}</span><span class="px-t">${esc(it[0])}</span><i class="px-ic" aria-hidden="true">${I("caret-down")}</i>
-                </button>
-                <div class="px-more" id="px-more-${g}"><div><p>${esc(it[1])}</p></div></div>
-              </li>`; }).join("")}
-            </ol>
-          </div>`).join("")}
+    </div>
+    <div class="pr-pin">
+      <div class="wrap pr-stage">
+        <div class="pr-nav" role="group" aria-label="Lompat ke tahap">${proc.map((s, i) => `
+          <button type="button" class="pr-chip${i ? "" : " on"}" data-stage="${i}"${i ? "" : ' aria-current="step"'}>
+            <span class="pc-n">${s.n}</span>
+            <span class="pc-t"><b>${esc(s.title)}</b><small>${s.items.length} langkah</small></span>
+            <i class="pc-bar" aria-hidden="true"><em></em></i>
+          </button>`).join("")}
         </div>
-        <aside class="pr-detail" id="pr-detail" aria-label="Rincian langkah">
-          <figure class="pd-ph">${proc.map((s, i) => `<img class="${i ? "" : "on"}" src="assets/img/step-${i + 1}.jpg" alt="" loading="lazy" decoding="async" width="1200" height="900">`).join("")}
-            <figcaption class="pd-stage"><span class="pd-sn">Tahap ${proc[0].n}</span><b class="pd-st">${esc(proc[0].title)}</b></figcaption>
+        <div class="pr-view">
+          <figure class="pr-ph" aria-hidden="true">${proc.map((s, i) => `<img class="${i ? "" : "on"}" src="assets/img/step-${i + 1}.jpg" alt="" loading="lazy" decoding="async" width="1200" height="900">`).join("")}
+            <figcaption><span class="pr-phn">${proc.map((s, i) => `<em class="${i ? "" : "on"}">Tahap ${s.n}</em>`).join("")}</span></figcaption>
           </figure>
-          <div class="pd-body">
-            <p class="pd-meta"><span class="pd-k">Langkah <b>01</b> dari ${steps}</span><span class="pd-sub">${esc(proc[0].sub)}</span></p>
-            <div class="pd-track" aria-hidden="true">${proc.map(s => `<span class="pd-seg" style="flex:${s.items.length}"><i></i></span>`).join("")}</div>
-            <h3 class="pd-t">${esc(proc[0].items[0][0])}</h3>
-            <p class="pd-d">${esc(proc[0].items[0][1])}</p>
-            <div class="pd-nav">
-              <button type="button" class="pd-prev" data-pd="-1" aria-label="Langkah sebelumnya" disabled>${I("arrow-left")}</button>
-              <button type="button" class="pd-next" data-pd="1"><span><small>Langkah berikutnya</small><b>${esc(proc[0].items[1] ? proc[0].items[1][0] : "")}</b></span><i aria-hidden="true">${I("arrow-right")}</i></button>
-              <a class="pd-next pd-cta" href="#aset" hidden><span><small>Siap ikut lelang?</small><b>Lihat katalog aset</b></span><i aria-hidden="true">${I("arrow-up-right-bold")}</i></a>
-            </div>
+          <div class="pr-panes">${proc.map((s, i) => `
+            <article class="pp${i ? "" : " on"}" data-pp="${i}" aria-labelledby="pp-h-${i}">
+              <p class="pp-k"><span>Tahap ${s.n}</span>${esc(s.sub)}</p>
+              <h3 class="pp-h" id="pp-h-${i}">${esc(s.title)}</h3>
+              <p class="pp-d">${esc(s.desc)}</p>
+              <ol class="pp-list" start="${starts[i] + 1}" style="--rows:${Math.ceil(s.items.length / 2)}">${s.items.map((it, k) => { const g = starts[i] + k; return `
+                <li class="ps" data-step="${g}"><span class="ps-n">${pad(g + 1)}</span><span class="ps-b"><b>${esc(it[0])}</b><small>${esc(it[1])}</small></span></li>`; }).join("")}
+              </ol>
+            </article>`).join("")}
           </div>
-          <p class="pd-live sr" aria-live="polite"></p>
-        </aside>
+        </div>
+        <div class="pr-foot">
+          <p class="pf-k">Langkah <b>01</b> dari ${steps}</p>
+          <div class="pf-track" aria-hidden="true">${proc.map(s => `<span style="flex:${s.items.length}"><i></i></span>`).join("")}</div>
+          <p class="pf-now" aria-hidden="true"><b>${esc(proc[0].items[0][0])}</b><span>${esc(proc[0].items[0][1])}</span></p>
+          <a class="pf-cta" href="#aset">Lihat katalog aset ${I("arrow-up-right-bold")}</a>
+        </div>
       </div>
     </div>
   </section>
 
   <section class="nm2" aria-labelledby="nums-h">
+    <p class="n2-ghost" aria-hidden="true"><span>Sejak 1999 · Sejak 1999 · Sejak 1999 ·</span></p>
     <div class="wrap">
       <header class="n2-head">
-        <div>
+        <div class="n2-copy">
           <p class="label br">Kompas Jaya dalam angka</p>
-          <h2 id="nums-h" data-split>${L("Lebih dari dua dekade")}${L("di dunia lelang.", "mute")}</h2>
-        </div>
-        <div class="n2-side">
-          <p class="n2-lead">Manajemen kami menangani lelang sejak 1999 untuk bank, lembaga keuangan bukan bank, dan perorangan. Setiap aset diverifikasi, disurvei, dan dinilai sebelum diumumkan.</p>
+          <h2 id="nums-h" data-split>${L(`${yrs} tahun menjaga`)}${L("lelang tetap adil.", "mute")}</h2>
+          <p class="n2-lead" data-blur>Sejak 1999 manajemen kami memimpin lelang untuk bank, lembaga keuangan bukan bank, dan perorangan. Angka di bawah ini dihitung dari data perusahaan.</p>
           <p class="n2-lic">${I("seal-check-fill")}<span><small>Izin balai lelang Kementerian Keuangan</small><b>${esc(C.license)}</b></span></p>
         </div>
+        <figure class="n2-ill" aria-hidden="true">
+          <svg viewBox="0 0 400 340" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <defs><linearGradient id="n2g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7A35C"/><stop offset=".45" stop-color="#F26A1B"/><stop offset="1" stop-color="#B8360E"/></linearGradient></defs>
+            <circle class="n2-orb" cx="200" cy="176" r="150" pathLength="1"/>
+            <circle class="n2-orb n2-orb2" cx="200" cy="176" r="112" pathLength="1"/>
+            <path class="n2-dr" d="M60 300H340" pathLength="1"/>
+            <rect class="n2-dr n2-blk" x="118" y="246" width="164" height="42" rx="12" pathLength="1"/>
+            <path class="n2-dr" d="M134 266H266" pathLength="1"/>
+            <g class="n2-hit">
+              <path d="M104 236 82 222" pathLength="1"/><path d="M118 224 104 200" pathLength="1"/><path d="M296 236 318 222" pathLength="1"/><path d="M282 224 296 200" pathLength="1"/>
+            </g>
+            <g class="n2-gav">
+              <path class="n2-dr n2-hdl" d="M229 158 352 215" pathLength="1"/>
+              <rect class="n2-head2" x="168" y="70" width="64" height="150" rx="16" transform="rotate(24.8 200 145)" pathLength="1"/>
+              <path class="n2-dr n2-band" d="M190 91 248 117" pathLength="1"/><path class="n2-dr n2-band" d="M152 173 210 199" pathLength="1"/>
+            </g>
+          </svg>
+          <figcaption>Sejak <b>1999</b>, setiap ketukan palu dicatat dalam risalah lelang.</figcaption>
+        </figure>
       </header>
       <ul class="n2-grid">
         <li class="n2-hl"><small>Tahun pengalaman</small><b><span data-count="${yrs}" data-from="0">${yrs}</span></b><p>Manajemen berkiprah di bidang pelelangan sejak 1999.</p></li>
@@ -406,14 +417,14 @@ function ctaSection() {
       <div class="ct-left">
         <p class="label br">Kontak</p>
         <h2 id="cta-h" data-split>${L("Hubungi")}${L("Kami", "mute")}</h2>
-        <p class="lead" data-reveal>Pertanyaan soal aset atau layanan lelang? Tim kami siap membantu.</p>
-        <a class="ct-mail" href="mailto:${C.email}" data-reveal><span>${C.email}</span><i aria-hidden="true">${I("arrow-up-right-bold")}</i></a>
-        <div class="ct-mini" data-reveal>
+        <p class="lead">Pertanyaan soal aset atau layanan lelang? Tim kami siap membantu.</p>
+        <a class="ct-mail" href="mailto:${C.email}"><span>${C.email}</span><i aria-hidden="true">${I("arrow-up-right-bold")}</i></a>
+        <div class="ct-mini">
           <div><small>Telepon kantor</small><a href="tel:02182850836">${C.phone}</a></div>
           <div><small>Kantor pusat</small><a href="${hq.map}" target="_blank" rel="noopener">Tebet, Jakarta Selatan</a></div>
         </div>
       </div>
-      <form class="ct-form" id="ctForm" novalidate data-reveal>
+      <form class="ct-form" id="ctForm" novalidate>
         <p class="ct-step">Kirim pertanyaan · balasan via WhatsApp</p>
         <div class="fld"><label for="ctName">Nama Anda <em>*</em></label><input id="ctName" autocomplete="name" placeholder="Nama lengkap"></div>
         <fieldset class="ct-needs"><legend>Kebutuhan</legend>${needs.map((n, i) => `<label><input type="radio" name="need" value="${n}" ${i === 0 ? "checked" : ""}><span>${n}</span></label>`).join("")}</fieldset>
@@ -1408,6 +1419,12 @@ function blurWords(el) {
   $$(".line>span", el).forEach(sp => { sp.innerHTML = sp.innerHTML.split(/(\s+)/).map(t => /^\s+$/.test(t) || !t ? t : `<span class="bw">${t}</span>`).join(""); });
   el.dataset.bw = "1"; return $$(".bw", el);
 }
+/* the same for a plain paragraph */
+function blurText(el) {
+  if (el.dataset.bw) return $$(".bw", el);
+  el.innerHTML = el.textContent.trim().split(/\s+/).map(w => `<span class="bw">${esc(w)}</span>`).join(" ");
+  el.dataset.bw = "1"; return $$(".bw", el);
+}
 /* position of el inside an ancestor, ignoring transforms (offset chain) */
 function relRect(el, anc) {
   let x = 0, y = 0, n = el;
@@ -1444,6 +1461,10 @@ function animate() {
     const ws = blurWords(el);
     gsap.fromTo(ws, { opacity: .08, filter: "blur(14px)", yPercent: 18 }, { opacity: 1, filter: "blur(0px)", yPercent: 0, ease: "none", stagger: .22, scrollTrigger: { trigger: el, start: "top 92%", end: "top 52%", scrub: .6 } });
   });
+  $$("[data-blur]").forEach(el => {
+    const ws = blurText(el);
+    gsap.fromTo(ws, { opacity: .1, filter: "blur(10px)", y: 8 }, { opacity: 1, filter: "blur(0px)", y: 0, ease: "none", stagger: .06, scrollTrigger: { trigger: el, start: "top 94%", end: "top 58%", scrub: .6 } });
+  });
   $$("[data-words]").forEach(el => {
     const ws = splitWords(el);
     gsap.fromTo(ws, { color: "#CFC6BC" }, { color: "#0E0B09", stagger: .08, ease: "none", scrollTrigger: { trigger: el, start: "top 82%", end: "bottom 48%", scrub: true } });
@@ -1455,21 +1476,52 @@ function animate() {
   /* ---- 2. procedure: tabs per stage, steps on a timeline ---- */
   prSetup(false);
 
-  /* ---- bento news ---- */
+  /* ---- news: the cards come in from their side, blurred to sharp, following the scroll both ways ---- */
+  const amp0 = innerWidth < 768 ? .55 : 1;
   $$("[data-b]").forEach((el, i) => {
-    const d = el.dataset.b; const from = d === "left" ? { x: -60 } : d === "right" ? { x: 60 } : { y: 60 };
-    gsap.from(el, { ...from, opacity: 0, filter: "blur(10px)", duration: 1.1, ease: "power3.out", delay: i * .08, scrollTrigger: { trigger: ".bento", start: "top 85%", once: true } });
+    const d = el.dataset.b; const from = d === "left" ? { x: -90 * amp0 } : d === "right" ? { x: 90 * amp0 } : { y: 110 * amp0 };
+    gsap.fromTo(el, { ...from, opacity: 0, filter: "blur(12px)", rotate: d === "right" ? 2 : d === "left" ? -2 : 0 }, { x: 0, y: 0, rotate: 0, opacity: 1, filter: "blur(0px)", ease: "none", scrollTrigger: { trigger: el, start: `top ${100 - i * 3}%`, end: "top 58%", scrub: .7 } });
   });
-  if ($(".b-list")) gsap.from(".b-list a", { x: 30, opacity: 0, duration: .7, stagger: .08, ease: "power3.out", scrollTrigger: { trigger: ".b-list", start: "top 90%", once: true } });
-  $$("[data-count]").forEach(el => {
+  if ($(".b-list")) gsap.fromTo(".b-list a", { x: 40, opacity: 0, filter: "blur(6px)" }, { x: 0, opacity: 1, filter: "blur(0px)", ease: "none", stagger: .15, scrollTrigger: { trigger: ".b-list", start: "top 92%", end: "top 55%", scrub: .6 } });
+  $$("#berita-home .more-row").forEach(el => gsap.fromTo(el, { y: 40, opacity: 0 }, { y: 0, opacity: 1, ease: "none", scrollTrigger: { trigger: el, start: "top 100%", end: "top 80%", scrub: .6 } }));
+  /* ---- contact: the text sharpens line by line, the form rises and straightens ---- */
+  if ($("#kontak")) {
+    gsap.fromTo("#kontak .ct-left > :not(h2):not(.label)", { y: 40, opacity: 0, filter: "blur(10px)" }, { y: 0, opacity: 1, filter: "blur(0px)", ease: "none", stagger: .2, scrollTrigger: { trigger: "#kontak", start: "top 88%", end: "top 30%", scrub: .7 } });
+    gsap.fromTo("#kontak .ct-form", { y: 160 * amp0, rotate: 4 * amp0, scale: .92, opacity: .25 }, { y: 0, rotate: 0, scale: 1, opacity: 1, ease: "none", scrollTrigger: { trigger: "#kontak", start: "top 95%", end: "top 25%", scrub: .8 } });
+    gsap.fromTo("#kontak .ct-form > *", { y: 24, opacity: 0 }, { y: 0, opacity: 1, ease: "none", stagger: .1, scrollTrigger: { trigger: "#kontak .ct-form", start: "top 85%", end: "top 40%", scrub: .6 } });
+  }
+  $$("[data-count]").filter(el => !el.closest(".nm2")).forEach(el => {
     const o = { v: Number(el.dataset.from || 0) }, to = Number(el.dataset.count);
     gsap.to(o, { v: to, duration: 1.8, ease: "power2.out", onUpdate: () => el.textContent = Math.round(o.v), scrollTrigger: { trigger: el, start: "top 92%", once: true } });
   });
   if ($(".stats")) gsap.from(".stats>div", { y: 60, opacity: 0, rotate: -4, duration: 1, ease: "back.out(1.4)", stagger: .12, scrollTrigger: { trigger: ".stats", start: "top 90%", once: true } });
   if ($(".nm2")) {
-    gsap.from(".n2-grid li", { y: 60, opacity: 0, duration: 1.1, ease: "power3.out", stagger: .1, scrollTrigger: { trigger: ".n2-grid", start: "top 85%", once: true } });
+    const n2 = $(".nm2");
+    /* the dark section opens from a rounded card to the full width */
+    gsap.fromTo(n2, { clipPath: "inset(0% 4% 0% 4% round 48px)" }, { clipPath: "inset(0% 0% 0% 0% round 0px)", ease: "none", scrollTrigger: { trigger: n2, start: "top bottom", end: "top 20%", scrub: true } });
+    gsap.fromTo(".n2-ghost span", { xPercent: 4 }, { xPercent: -34, ease: "none", scrollTrigger: { trigger: n2, start: "top bottom", end: "bottom top", scrub: true } });
+    gsap.fromTo(".n2-copy .label, .n2-lic", { y: 30, opacity: 0 }, { y: 0, opacity: 1, ease: "none", stagger: .3, scrollTrigger: { trigger: ".n2-head", start: "top 90%", end: "top 40%", scrub: .6 } });
+    /* the gavel is drawn while scrolling, then strikes the block */
+    if ($(".n2-ill")) {
+      const it = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: ".n2-ill", start: "top 92%", end: "bottom 45%", scrub: .7 } });
+      it.fromTo(".n2-orb", { rotation: -90, svgOrigin: "200 176", opacity: 0 }, { rotation: 0, svgOrigin: "200 176", opacity: 1, duration: 1.4, stagger: .15 }, 0)
+        .fromTo(".n2-dr", { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: .7, stagger: .1 }, 0)
+        .fromTo(".n2-head2", { opacity: 0, scale: .4, svgOrigin: "200 145" }, { opacity: 1, scale: 1, svgOrigin: "200 145", duration: .5, ease: "back.out(1.6)" }, .45)
+        .fromTo(".n2-gav", { rotation: 26, svgOrigin: "352 215" }, { rotation: 26, svgOrigin: "352 215", duration: .9 }, 0)
+        .to(".n2-gav", { rotation: -10, svgOrigin: "352 215", duration: .28, ease: "power3.in" }, 1)
+        .fromTo(".n2-hit path", { strokeDasharray: 1, strokeDashoffset: 1, opacity: 0 }, { strokeDashoffset: 0, opacity: 1, duration: .2, stagger: .03 }, 1.26)
+        .to(".n2-gav", { rotation: -6, svgOrigin: "352 215", duration: .2, ease: "power2.out" }, 1.3)
+        .fromTo(".n2-ill figcaption", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .3 }, 1.3);
+    }
+    /* the numbers count up with the scroll and the columns rise one after another */
+    $$(".n2-grid li").forEach((li, i) => gsap.fromTo(li, { y: (90 + i * 45) * amp0, opacity: .15, filter: "blur(8px)" }, { y: 0, opacity: 1, filter: "blur(0px)", ease: "none", scrollTrigger: { trigger: ".n2-grid", start: "top 98%", end: "top 45%", scrub: .7 } }));
+    $$(".nm2 [data-count]").forEach(el => {
+      const o = { v: 0 }, to = Number(el.dataset.count);
+      gsap.to(o, { v: to, ease: "none", onUpdate: () => el.textContent = Math.round(o.v), scrollTrigger: { trigger: ".n2-grid", start: "top 92%", end: "top 40%", scrub: .6 } });
+    });
     gsap.fromTo(".n2-line em", { scaleX: 0 }, { scaleX: 1, ease: "none", scrollTrigger: { trigger: ".n2-time", start: "top 80%", end: "bottom 55%", scrub: .6 } });
-    gsap.from(".n2-tl li", { y: 24, opacity: 0, duration: .8, ease: "power3.out", stagger: .12, scrollTrigger: { trigger: ".n2-time", start: "top 82%", once: true } });
+    gsap.fromTo(".n2-tl li", { y: 30, opacity: 0, filter: "blur(6px)" }, { y: 0, opacity: 1, filter: "blur(0px)", ease: "none", stagger: .25, scrollTrigger: { trigger: ".n2-time", start: "top 88%", end: "bottom 60%", scrub: .6 } });
+    gsap.fromTo(".n2-acts", { y: 40, opacity: 0 }, { y: 0, opacity: 1, ease: "none", scrollTrigger: { trigger: ".n2-acts", start: "top 100%", end: "top 75%", scrub: .6 } });
   }
 
   /* ---- marquee reacts to scroll velocity ---- */
@@ -1506,7 +1558,16 @@ function animate() {
       .from(".otree .on-lv3", { y: 20, opacity: 0, duration: .6, stagger: .05, ease: "power3.out" }, 1);
   }
   if ($(".ofl")) gsap.from(".ofl-row", { y: 40, opacity: 0, duration: .9, stagger: .08, ease: "power3.out", scrollTrigger: { trigger: ".ofl", start: "top 82%", once: true } });
-  gsap.from(".f-h, .f-acts, .f-note", { y: 30, opacity: 0, duration: 1, ease: "power3.out", stagger: .08, scrollTrigger: { trigger: ".f-hero", start: "top 95%", once: true } });
+  /* ---- footer: the card widens to full size, the big name spreads in, the columns rise; all on scroll ---- */
+  if ($(".fcard")) {
+    const fEnd = { trigger: "#footer", start: "top bottom", end: "bottom bottom", scrub: .7 };
+    gsap.fromTo(".fcard", { clipPath: "inset(0% 5% 0% 5% round 56px)" }, { clipPath: "inset(0% 0% 0% 0% round 28px)", ease: "none", scrollTrigger: { trigger: "#footer", start: "top bottom", end: "top 35%", scrub: true } });
+    gsap.fromTo(".f-ghost", { opacity: 0, letterSpacing: ".18em", filter: "blur(10px)" }, { opacity: 1, letterSpacing: "-.05em", filter: "blur(0px)", ease: "none", scrollTrigger: fEnd });
+    gsap.fromTo(".f-note, .f-mid > *", { y: 50, opacity: 0, filter: "blur(10px)" }, { y: 0, opacity: 1, filter: "blur(0px)", ease: "none", stagger: .12, scrollTrigger: { trigger: ".f-hero", start: "top 95%", end: "top 35%", scrub: .7 } });
+    gsap.fromTo(".f-rule", { scaleX: 0 }, { scaleX: 1, ease: "none", stagger: .2, scrollTrigger: { trigger: ".f-cols", start: "top 100%", end: "top 60%", scrub: .6 } });
+    gsap.fromTo(".f-cols > *", { y: 50, opacity: 0 }, { y: 0, opacity: 1, ease: "none", stagger: .12, scrollTrigger: { trigger: ".f-cols", start: "top 100%", end: "bottom bottom", scrub: .6 } });
+    gsap.fromTo(".f-bar2", { opacity: 0, y: 20 }, { opacity: 1, y: 0, ease: "none", scrollTrigger: { trigger: ".f-bar2", start: "top 100%", end: "bottom bottom", scrub: .5 } });
+  }
 }
 
 /* hero stage: the photo changes on scroll, then the statue flies into the newspaper */
@@ -1543,6 +1604,18 @@ function khSetup(staticMode) {
     if (live && announce && h) live.textContent = `${i + 1} dari ${S}: ${h.textContent}`;
   };
   setActive(0);
+  /* the asset name stays on at most two lines: a long name gets a smaller size instead of a third line */
+  const fitNames = () => $$(".kp-h", kh).forEach(h => {
+    const sp = $(".kp-hm>span", h); if (!sp) return;
+    let k = 1; h.style.removeProperty("--kf");
+    const lines = () => { const lh = parseFloat(getComputedStyle(h).lineHeight) || 1; return Math.round(sp.offsetHeight / lh); };
+    for (let i = 0; i < 12 && lines() > 2 && k > .52; i++) { k -= .06; h.style.setProperty("--kf", k.toFixed(2)); }
+  });
+  fitNames();
+  document.fonts && document.fonts.ready.then(() => document.body.contains(kh) && fitNames());
+  if (khSetup._fit) removeEventListener("resize", khSetup._fit);
+  khSetup._fit = () => { clearTimeout(khSetup._ft); khSetup._ft = setTimeout(() => document.body.contains(kh) && fitNames(), 120); };
+  addEventListener("resize", khSetup._fit);
   /* on the last photo the button leads down to the profile instead of reloading the page */
   go.addEventListener("click", e => {
     if (go.getAttribute("href") !== "#profil") return;
@@ -1612,79 +1685,105 @@ function khSetup(staticMode) {
   frame.addEventListener("keydown", e => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); goTo(clamp(0, S - 1, cur + (e.key === "ArrowRight" ? 1 : -1))); } });
 }
 
-/* procedure: every step in one list (left), the chosen step in full on a sticky card (right).
-   Phones and tablets: the list becomes an accordion and the card is hidden. */
+/* procedure: one screen with the three stages. While the screen is pinned, each scroll brings one step
+   from blurred to sharp, then the next stage comes in. Fonts shrink (--prk) until the screen fits;
+   on screens too short for that, the stages follow each other and every step still sharpens on scroll. */
 function prSetup(staticMode) {
   const pr = $(".pr"); if (!pr) return;
-  const proc = KJ.procedure, rows = $$(".px-step", pr), chips = $$("[data-stage]", pr), det = $(".pr-detail", pr);
-  const anim = !staticMode && window.gsap && !reduce, N = rows.length;
+  const proc = KJ.procedure, N = proc.reduce((t, s) => t + s.items.length, 0);
   const starts = proc.reduce((a, s, i) => (a.push(i ? a[i - 1] + proc[i - 1].items.length : 0), a), []);
   const stageOf = k => starts.reduce((r, st, i) => k >= st ? i : r, 0);
-  const item = k => { const s = stageOf(k); return { s, it: proc[s].items[k - starts[s]] }; };
-  const mq = matchMedia("(max-width:1023px)");
-  const pics = $$(".pd-ph img", det), segs = $$(".pd-seg i", det), prev = $(".pd-prev", det), next = $("button.pd-next", det), cta = $(".pd-cta", det);
-  const T = { t: $(".pd-t", det), d: $(".pd-d", det), k: $(".pd-k b", det), sub: $(".pd-sub", det), sn: $(".pd-sn", det), st: $(".pd-st", det), nx: $("b", next), live: $(".pd-live", det) };
-  const refresh = () => { if (window.ScrollTrigger) { clearTimeout(prSetup._t); prSetup._t = setTimeout(() => ScrollTrigger.refresh(), 450); } };
-  let cur = 0, mob = mq.matches;
+  const pin = $(".pr-pin", pr), stage = $(".pr-stage", pr), chips = $$("[data-stage]", pr), panes = $$(".pp", pr), steps = $$(".ps", pr);
+  const pics = $$(".pr-ph img", pr), phn = $$(".pr-phn em", pr), segs = $$(".pf-track i", pr), bars = $$(".pc-bar em", pr);
+  const K = $(".pf-k b", pr), nowB = $(".pf-now b", pr), nowS = $(".pf-now span", pr);
+  let cur = -1;
+  /* k: the step being read; p: how far along (0 to N) for the bars */
+  const show = (k, p = k + 1) => {
+    const s = stageOf(k);
+    bars.forEach((e, i) => e.style.transform = `scaleX(${Math.max(0, Math.min(1, (p - starts[i]) / proc[i].items.length))})`);
+    segs.forEach((e, i) => e.style.transform = `scaleX(${Math.max(0, Math.min(1, (p - starts[i]) / proc[i].items.length))})`);
+    if (k === cur) return; cur = k;
+    steps.forEach((e, i) => { e.classList.toggle("on", i === k); e.classList.toggle("past", i < k); });
+    chips.forEach((c, i) => { c.classList.toggle("on", i === s); c.classList.toggle("done", i < s); i === s ? c.setAttribute("aria-current", "step") : c.removeAttribute("aria-current"); });
+    panes.forEach((e, i) => e.classList.toggle("on", i === s));
+    pics.forEach((e, i) => e.classList.toggle("on", i === s));
+    phn.forEach((e, i) => e.classList.toggle("on", i === s));
+    const it = proc[s].items[k - starts[s]];
+    if (K) K.textContent = pad(k + 1);
+    if (nowB) { nowB.textContent = it[0]; nowS.textContent = it[1]; }
+  };
+  const fit = () => {
+    let k = 1; pr.style.setProperty("--prk", 1);
+    for (let i = 0; i < 8 && stage.scrollHeight > stage.clientHeight + 1 && k > .68; i++) { k -= .045; pr.style.setProperty("--prk", k.toFixed(3)); }
+    return stage.scrollHeight <= stage.clientHeight + 1;
+  };
+  const toPane = i => panes[i].scrollIntoView && panes[i].scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  const blurIn = { opacity: 1, filter: "blur(0px)", y: 0 };
+  const blurOut = { opacity: .14, filter: "blur(8px)", y: 14 };
 
-  const select = (k, focus) => {
-    k = Math.max(0, Math.min(N - 1, k));
-    const { s, it } = item(k), changed = k !== cur, stageChanged = s !== stageOf(cur); cur = k;
-    rows.forEach((r, i) => { r.classList.toggle("on", i === k); r.classList.toggle("past", i < k); if (!mob) i === k ? r.setAttribute("aria-current", "step") : r.removeAttribute("aria-current"); });
-    chips.forEach((c, i) => { c.classList.toggle("on", i === s); c.classList.toggle("done", i < s); });
-    $$(".pc-bar em", pr).forEach((e, i) => e.style.transform = `scaleX(${Math.max(0, Math.min(1, (k + 1 - starts[i]) / proc[i].items.length))})`);
-    segs.forEach((e, i) => e.style.transform = `scaleX(${Math.max(0, Math.min(1, (k + 1 - starts[i]) / proc[i].items.length))})`);
-    pics.forEach((p, i) => p.classList.toggle("on", i === s));
-    T.t.textContent = it[0]; T.d.textContent = it[1]; T.k.textContent = pad(k + 1);
-    T.sub.textContent = proc[s].sub; T.sn.textContent = `Tahap ${proc[s].n}`; T.st.textContent = proc[s].title;
-    prev.disabled = k === 0;
-    const last = k === N - 1; next.hidden = last; cta.hidden = !last;
-    if (!last) T.nx.textContent = item(k + 1).it[0];
-    if (changed) T.live.textContent = `Langkah ${k + 1} dari ${N}: ${it[0]}`;
-    if (anim && changed && !mob) {
-      gsap.fromTo([T.t, T.d], { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: .55, stagger: .06, ease: "power3.out", overwrite: true });
-      if (stageChanged) gsap.fromTo(".pd-stage", { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: .6, ease: "power3.out", overwrite: true });
+  /* reduced motion or no GSAP: everything visible, the chips jump to a stage */
+  if (staticMode || !window.gsap || reduce) {
+    pr.classList.add("static");
+    show(0);
+    chips.forEach((c, i) => c.onclick = () => toPane(i));
+    return;
+  }
+
+  /* screens too short to pin: stages one under another, each step sharpens as it scrolls in */
+  const flow = () => {
+    pr.classList.remove("is-pin"); pr.classList.add("flow"); pr.style.setProperty("--prk", 1);
+    show(0);
+    chips.forEach((c, i) => c.onclick = () => toPane(i));
+    panes.forEach(pp => gsap.fromTo($$(".pp-k, .pp-h, .pp-d", pp), { opacity: .1, filter: "blur(12px)", y: 18 }, { ...blurIn, ease: "none", stagger: .2, scrollTrigger: { trigger: pp, start: "top 90%", end: "top 55%", scrub: .5 } }));
+    steps.forEach(e => gsap.fromTo(e, blurOut, { ...blurIn, ease: "none", scrollTrigger: { trigger: e, start: "top 94%", end: "top 70%", scrub: .5, onEnter: () => show(+e.dataset.step) } }));
+    return () => pr.classList.remove("flow");
+  };
+
+  mm = mm || gsap.matchMedia();
+  mm.add({ tall: "(min-height:560px)", short: "(max-height:559px)" }, ctx => {
+    if (ctx.conditions.short) return flow();
+    pr.classList.remove("flow"); pr.classList.add("is-pin");
+    if (!fit()) { pr.classList.remove("is-pin"); return flow(); }
+
+    /* timeline in "step" units: a short lead, then one unit per step, a pause between stages */
+    const LEAD = .5, GAP = 1.2, T = [];
+    let t = LEAD; proc.forEach((s, i) => { if (i) t += GAP; T.push(t); t += s.items.length; });
+    const END = t + .5, at = g => T[stageOf(g)] + g - starts[stageOf(g)];
+    const unit = () => Math.round(Math.max(110, Math.min(180, innerHeight * .2)));
+
+    gsap.set(steps, blurOut);
+    gsap.set(panes.slice(1), { opacity: 0, y: 40, filter: "blur(10px)" });
+    gsap.set(pics.slice(1), { clipPath: "inset(100% 0% 0% 0%)" });
+    show(0, 0);
+
+    const tl = gsap.timeline({ defaults: { ease: "none" },
+      scrollTrigger: { trigger: pin, start: "top top", end: () => "+=" + Math.round(END * unit()), pin: true, refreshPriority: 1, scrub: .6, anticipatePin: 1, invalidateOnRefresh: true,
+        onRefreshInit: fit },
+      onUpdate: () => {
+        const tt = tl.time(); let k = 0;
+        for (let g = 0; g < N; g++) if (at(g) <= tt + .35) k = g;
+        show(k, Math.max(0, Math.min(N, k + Math.min(1, tt + .35 - at(k)))));
+      } });
+    /* each step goes from blurred to sharp just before it becomes the one being read */
+    steps.forEach((e, g) => tl.to(e, { ...blurIn, duration: .7, ease: "power2.out" }, Math.max(0, at(g) - .6)));
+    /* between stages: the old stage blurs out upward, the new one comes in sharp, the photo wipes up */
+    for (let i = 1; i < proc.length; i++) {
+      const o = T[i] - GAP + .1;
+      tl.to(panes[i - 1], { opacity: 0, y: -40, filter: "blur(10px)", duration: .55, ease: "power2.in" }, o)
+        .to(panes[i], { opacity: 1, y: 0, filter: "blur(0px)", duration: .6, ease: "power2.out" }, o + .5)
+        .fromTo($$(".pp-k, .pp-h, .pp-d", panes[i]), { opacity: .1, filter: "blur(12px)" }, { opacity: 1, filter: "blur(0px)", stagger: .1, duration: .5 }, o + .55)
+        .fromTo(pics[i], { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: .9, ease: "power2.inOut" }, o + .2);
     }
-    if (focus) rows[k].focus();
-  };
-  /* phones: each step opens in place */
-  const toggle = (k, open) => {
-    const r = rows[k], li = r.parentElement, o = open ?? r.getAttribute("aria-expanded") !== "true";
-    r.setAttribute("aria-expanded", o); li.classList.toggle("open", o); refresh();
-  };
-  const mode = () => {
-    mob = mq.matches;
-    rows.forEach((r, i) => {
-      if (mob) { r.removeAttribute("aria-current"); r.setAttribute("aria-controls", `px-more-${i}`); r.setAttribute("aria-expanded", r.parentElement.classList.contains("open")); }
-      else { r.removeAttribute("aria-expanded"); r.parentElement.classList.remove("open"); r.setAttribute("aria-controls", "pr-detail"); i === cur ? r.setAttribute("aria-current", "step") : r.removeAttribute("aria-current"); }
-    });
-  };
-  mode();
-  mq.addEventListener ? mq.addEventListener("change", () => { mode(); refresh(); }) : mq.addListener && mq.addListener(mode);
+    tl.to({}, { duration: .01 }, END);
 
-  rows.forEach((r, i) => {
-    r.addEventListener("click", () => mob ? toggle(i) : select(i));
-    r.addEventListener("keydown", e => {
-      const k = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: N - 1 }[e.key];
-      if (k === undefined || k < 0 || k >= N) return;
-      e.preventDefault();
-      mob ? rows[k].focus() : select(k, true);
+    /* the first stage's heading sharpens while the screen scrolls into place */
+    gsap.fromTo($$(".pp-k, .pp-h, .pp-d", panes[0]).concat(chips), { opacity: .1, filter: "blur(12px)", y: 20 }, { ...blurIn, ease: "none", stagger: .12, scrollTrigger: { trigger: pin, start: "top 85%", end: "top 15%", scrub: .5 } });
+
+    chips.forEach((c, i) => c.onclick = () => {
+      const st = tl.scrollTrigger; window.scrollTo({ top: Math.ceil(st.start + (st.end - st.start) * (T[i] + .1) / tl.duration()) + 2, behavior: "smooth" });
     });
+    return () => { pr.classList.remove("is-pin"); pr.style.setProperty("--prk", 1); };
   });
-  prev.addEventListener("click", () => select(cur - 1));
-  next.addEventListener("click", () => select(cur + 1));
-  chips.forEach((c, i) => c.addEventListener("click", () => {
-    if (!mob) select(starts[i]);
-    else toggle(starts[i], true);
-    const g = $(`#pr-g-${i}`, pr), top = g.getBoundingClientRect().top;
-    if (mob || top < 0 || top > innerHeight * .6) g.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-  }));
-  select(0);
-
-  if (!anim) return;
-  gsap.from(chips, { y: 30, opacity: 0, duration: .9, stagger: .08, ease: "power3.out", scrollTrigger: { trigger: ".pr-stages", start: "top 88%", once: true } });
-  gsap.from($$(".px-gh, .px-li", pr), { y: 18, opacity: 0, duration: .6, stagger: .025, ease: "power3.out", scrollTrigger: { trigger: ".pr-index", start: "top 85%", once: true } });
-  gsap.from(det, { y: 40, opacity: 0, duration: 1, ease: "power3.out", scrollTrigger: { trigger: ".pr-body", start: "top 80%", once: true } });
 }
 function killAnim() {
   if (!window.gsap) return;
