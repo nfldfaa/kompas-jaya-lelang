@@ -329,7 +329,7 @@ function pageHome() {
         </div>
         <div class="pr-foot">
           <p class="pf-k">Langkah <b>01</b> dari ${steps}</p>
-          <div class="pf-track" aria-hidden="true">${proc.map(s => `<span style="flex:${s.items.length}"><i></i></span>`).join("")}</div>
+          <div class="pf-track"><i class="pf-fill" aria-hidden="true"></i>${proc.map((s, i) => { const at = proc.slice(0, i).reduce((t, x) => t + x.items.length, 0); return `<button type="button" class="pf-cp${i ? "" : " on"}" style="--x:${(at / steps * 100).toFixed(2)}%" data-cp="${i}" aria-label="Tahap ${i + 1}: ${esc(s.title)}"><span>${pad(i + 1)}</span><em>${esc(s.title)}</em></button>`; }).join("")}</div>
           <p class="pf-now" aria-hidden="true"><b>${esc(proc[0].items[0][0])}</b><span>${esc(proc[0].items[0][1])}</span></p>
           <a class="pf-cta" href="#aset">Lihat katalog aset ${I("arrow-up-right-bold")}</a>
         </div>
@@ -393,7 +393,7 @@ function pageHome() {
         <div class="side" style="justify-self:end"><p class="label br">Berita Kompas Jaya Lelang</p><p>Kerja sama, kegiatan, dan artikel seputar lelang.</p></div>
       </div>
       ${ns.length ? bento(ns) : `<p class="mute">Belum ada berita.</p>`}
-      ${ns.length ? `<p class="nb-more"><a href="#berita">Lihat semua berita <small>${ns.length} artikel</small><i aria-hidden="true">${I("arrow-up-right-bold")}</i></a></p>` : ""}
+      ${ns.length ? (() => { const more = ns.length - Math.min(ns.length, 6); return `<div class="nb-more"><p>Lihat semua berita</p><a href="#berita" aria-label="Lihat semua berita, ${ns.length} artikel">${more > 0 ? `+${more} artikel` : `${ns.length} artikel`}<i aria-hidden="true">${I("arrow-up-right-bold")}</i></a></div>`; })() : ""}
     </div>
   </section>
 
@@ -1527,6 +1527,9 @@ function animate() {
     });
     gsap.fromTo(".n2-line em", { scaleX: 0 }, { scaleX: 1, ease: "none", scrollTrigger: { trigger: ".n2-time", start: "top 92%", end: "top 62%", scrub: .4 } });
     gsap.fromTo(".n2-tl li", { y: 30, opacity: 0, filter: "blur(6px)" }, { y: 0, opacity: 1, filter: "blur(0px)", ease: "none", stagger: .2, scrollTrigger: { trigger: ".n2-time", start: "top 92%", end: "top 62%", scrub: .4 } });
+    /* on the way out: the section narrows back into a rounded card and its content steps back */
+    gsap.fromTo(n2, { clipPath: "inset(0% 0% 0% 0% round 0px)" }, { clipPath: "inset(0% 4% 0% 4% round 48px)", ease: "none", immediateRender: false, scrollTrigger: { trigger: n2, start: "bottom 70%", end: "bottom 15%", scrub: .4 } });
+    gsap.fromTo(".nm2>.wrap", { scale: 1, opacity: 1, filter: "blur(0px)" }, { scale: .94, opacity: .35, filter: "blur(4px)", ease: "none", immediateRender: false, scrollTrigger: { trigger: n2, start: "bottom 55%", end: "bottom 10%", scrub: .4 } });
     gsap.fromTo(".n2-acts", { y: 30, opacity: 0 }, { y: 0, opacity: 1, ease: "none", scrollTrigger: { trigger: ".n2-acts", start: "top 100%", end: "top 85%", scrub: .4 } });
   }
 
@@ -1700,16 +1703,18 @@ function prSetup(staticMode) {
   const starts = proc.reduce((a, s, i) => (a.push(i ? a[i - 1] + proc[i - 1].items.length : 0), a), []);
   const stageOf = k => starts.reduce((r, st, i) => k >= st ? i : r, 0);
   const pin = $(".pr-pin", pr), stage = $(".pr-stage", pr), chips = $$("[data-stage]", pr), panes = $$(".pp", pr), steps = $$(".ps", pr);
-  const pics = $$(".pr-ph img", pr), phn = $$(".pr-phn em", pr), segs = $$(".pf-track i", pr), bars = $$(".pc-bar em", pr);
+  const pics = $$(".pr-ph img", pr), phn = $$(".pr-phn em", pr), fill = $(".pf-fill", pr), cps = $$(".pf-cp", pr), bars = $$(".pc-bar em", pr);
   const K = $(".pf-k b", pr), nowB = $(".pf-now b", pr), nowS = $(".pf-now span", pr);
   let cur = -1;
   /* k: the step being read; p: how far along (0 to N) for the bars */
   const show = (k, p = k + 1) => {
     const s = stageOf(k);
     bars.forEach((e, i) => e.style.transform = `scaleX(${Math.max(0, Math.min(1, (p - starts[i]) / proc[i].items.length))})`);
-    segs.forEach((e, i) => e.style.transform = `scaleX(${Math.max(0, Math.min(1, (p - starts[i]) / proc[i].items.length))})`);
+    if (fill) fill.style.transform = `scaleX(${Math.max(0, Math.min(1, p / N))})`;
+    cps.forEach((c, i) => c.classList.toggle("done", p > starts[i]));
     if (k === cur) return; cur = k;
     steps.forEach((e, i) => { e.classList.toggle("on", i === k); e.classList.toggle("past", i < k); });
+    cps.forEach((c, i) => c.classList.toggle("on", i === s));
     chips.forEach((c, i) => { c.classList.toggle("on", i === s); c.classList.toggle("done", i < s); i === s ? c.setAttribute("aria-current", "step") : c.removeAttribute("aria-current"); });
     panes.forEach((e, i) => e.classList.toggle("on", i === s));
     pics.forEach((e, i) => e.classList.toggle("on", i === s));
@@ -1731,7 +1736,7 @@ function prSetup(staticMode) {
   if (staticMode || !window.gsap || reduce) {
     pr.classList.add("static");
     show(0);
-    chips.forEach((c, i) => c.onclick = () => toPane(i));
+    chips.concat(cps).forEach(c => c.onclick = () => toPane(+(c.dataset.stage ?? c.dataset.cp)));
     return;
   }
 
@@ -1739,7 +1744,7 @@ function prSetup(staticMode) {
   const flow = () => {
     pr.classList.remove("is-pin"); pr.classList.add("flow"); pr.style.setProperty("--prk", 1);
     show(0);
-    chips.forEach((c, i) => c.onclick = () => toPane(i));
+    chips.concat(cps).forEach(c => c.onclick = () => toPane(+(c.dataset.stage ?? c.dataset.cp)));
     panes.forEach(pp => gsap.fromTo($$(".pp-k, .pp-h, .pp-d", pp), { opacity: .1, filter: "blur(12px)", y: 18 }, { ...blurIn, ease: "none", stagger: .2, scrollTrigger: { trigger: pp, start: "top 90%", end: "top 55%", scrub: .5 } }));
     steps.forEach(e => gsap.fromTo(e, blurOut, { ...blurIn, ease: "none", scrollTrigger: { trigger: e, start: "top 94%", end: "top 70%", scrub: .5, onEnter: () => show(+e.dataset.step) } }));
     return () => pr.classList.remove("flow");
@@ -1785,8 +1790,8 @@ function prSetup(staticMode) {
     /* the first stage's heading sharpens while the screen scrolls into place */
     gsap.fromTo($$(".pp-k, .pp-h, .pp-d", panes[0]).concat(chips), { opacity: .1, filter: "blur(12px)", y: 20 }, { ...blurIn, ease: "none", stagger: .12, scrollTrigger: { trigger: pin, start: "top 85%", end: "top 15%", scrub: .5 } });
 
-    chips.forEach((c, i) => c.onclick = () => {
-      const st = tl.scrollTrigger; window.scrollTo({ top: Math.ceil(st.start + (st.end - st.start) * (T[i] + .1) / tl.duration()) + 2, behavior: "smooth" });
+    chips.concat(cps).forEach(c => c.onclick = () => {
+      const i = +(c.dataset.stage ?? c.dataset.cp), st = tl.scrollTrigger; window.scrollTo({ top: Math.ceil(st.start + (st.end - st.start) * (T[i] + .1) / tl.duration()) + 2, behavior: "smooth" });
     });
     return () => { pr.classList.remove("is-pin"); pr.style.setProperty("--prk", 1); };
   });

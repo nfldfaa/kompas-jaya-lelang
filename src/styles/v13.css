@@ -1163,3 +1163,58 @@ h2[data-split],.ps-title,.f-h{line-height:1.04!important}
 #kontak.contact{display:flex;flex-direction:column;justify-content:center;min-height:100svh;padding:calc(var(--hd-top,20px) + var(--hd-h,64px) + clamp(16px,3svh,40px)) 0 clamp(28px,5svh,64px)}
 #kontak .ct-grid{width:100%}
 @media (max-width:767px){#kontak.contact{min-height:100svh}}
+
+/* ===== round 7 ===== */
+/* no letters cut off: a blurred word keeps room for descenders (g, j, p, y) and overhangs */
+.bw{padding:0 .06em .24em;margin:0 -.06em -.24em}
+.kp-hm{padding-bottom:.22em;margin-bottom:-.22em}
+/* hero end slide: the arrow points down to the section below */
+.kh-go.is-end:hover i .ph-i{transform:rotate(135deg)}
+/* procedure: one bar, with a checkpoint where each stage starts */
+.pf-track{position:relative;display:block;height:4px;margin:0 12px;border-radius:4px;background:rgba(14,11,9,.1)}
+.pf-fill{position:absolute;inset:0;border-radius:inherit;background:var(--grad);transform:scaleX(0);transform-origin:0 50%}
+.pf-cp{position:absolute;top:50%;left:var(--x);display:grid;place-items:center;width:24px;height:24px;padding:0;border:0;border-radius:50%;background:var(--gray);box-shadow:inset 0 0 0 2px rgba(14,11,9,.2);color:var(--mute);font:700 10px var(--fd);font-variant-numeric:tabular-nums;cursor:pointer;transform:translate(-50%,-50%);transition:background .3s,color .3s,box-shadow .3s,transform .3s var(--ease)}
+.pf-cp.done{background:var(--gold);color:#fff;box-shadow:none}
+.pf-cp.on{box-shadow:0 0 0 6px rgba(242,106,27,.2)}
+.pf-cp:hover{transform:translate(-50%,-50%) scale(1.12)}
+.pf-cp:focus-visible{outline:2px solid var(--gold-d);outline-offset:3px}
+.pf-cp em{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);padding:5px 10px;border-radius:8px;background:var(--black);color:var(--white);font:600 12px var(--fd);font-style:normal;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .25s}
+.pf-cp:hover em,.pf-cp:focus-visible em{opacity:1}
+.pf-cp[data-cp="0"] em{left:0;transform:none}
+/* numbers: centred columns */
+.n2-grid li,.n2-grid li:first-child{align-items:center;padding-inline:clamp(12px,2vw,32px);text-align:center}
+.n2-grid b{justify-content:center}
+.n2-grid p{margin-inline:auto}
+.nm2>.wrap{transform-origin:50% 100%}
+/* news: a long card a shade darker than the page; the count on the right is the link */
+.nb-more{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:clamp(28px,3.5vw,48px) 0 0;padding:10px 10px 10px clamp(20px,2.4vw,32px);border-radius:999px;background:rgba(14,11,9,.045);box-shadow:inset 0 0 0 1px rgba(14,11,9,.05)}
+.nb-more p{margin:0;font:600 clamp(15px,1.2vw,17px) var(--fd);letter-spacing:-.01em;color:var(--mute)}
+.nb-more a{display:inline-flex;align-items:center;gap:12px;min-height:52px;padding:0 7px 0 22px;border-radius:999px;background:var(--black);color:var(--white);font:700 15px var(--fd);letter-spacing:-.01em;white-space:nowrap;transition:background .3s}
+.nb-more small{display:none}
+.nb-more i{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--gold);color:#fff;transition:background .3s,color .3s}
+.nb-more i .ph-i{width:16px;height:16px;transition:transform .4s var(--ease)}
+.nb-more a:hover{background:var(--gold-d)}
+.nb-more a:hover i{background:#fff;color:var(--gold-d)}
+.nb-more a:hover i .ph-i{transform:rotate(45deg)}
+.nb-more a:focus-visible{outline:2px solid var(--gold-d);outline-offset:3px}
+/* contact: the same space above and below, so the content sits in the middle of the screen */
+#kontak.contact{--ct-pad:calc(var(--hd-top,20px) + var(--hd-h,60px) + clamp(16px,3svh,40px));padding:var(--ct-pad) 0}
+#kontak .ct-grid{align-items:center}
+#kontak .ct-left h2{margin:clamp(10px,1.6svh,16px) 0 clamp(12px,2svh,18px);line-height:1.04}
+#kontak .ct-mail{margin-top:clamp(18px,3svh,36px)}
+#kontak .ct-mini{margin-top:clamp(18px,2.6svh,32px)}
+@media (max-width:1023px){
+  #kontak.contact{--ct-pad:calc(var(--hd-top,20px) + var(--hd-h,56px) + 24px)}
+  #kontak .ct-grid{gap:32px}
+}
+@media (max-width:767px){
+  .pf-track{margin:0 10px}
+  .pf-cp{width:22px;height:22px;font-size:9.5px}
+  .pf-cp em{display:none}
+  .n2-grid li,.n2-grid li:first-child,.n2-grid li:nth-child(odd){padding:0 12px 28px}
+  .nb-more{border-radius:22px;padding:8px 8px 8px 18px}
+  .nb-more a{min-height:46px;padding-left:18px;font-size:14px}
+  .nb-more i{width:34px;height:34px}
+  #kontak.contact{min-height:auto;padding:calc(var(--hd-top,10px) + var(--hd-h,56px) + 20px) 0 56px}
+}
+@media (max-width:380px){.nb-more p{font-size:14px}}
