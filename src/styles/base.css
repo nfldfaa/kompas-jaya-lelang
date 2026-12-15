@@ -631,7 +631,7 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}
 /* ---------- scroll FX helpers ---------- */
 .prog{position:fixed;left:0;right:0;top:0;height:3px;z-index:90;background:var(--grad);transform-origin:0 50%;transform:scaleX(0);pointer-events:none}
 [data-words] .w{display:inline-block}
-.hero,.phero,.dhero,#prosedur,.cta,.inq{will-change:transform}
+.hero,.phero,.dhero,.cta,.inq{will-change:transform}
 .cta-bg{position:absolute;left:0;top:50%;transform:translateY(-50%);z-index:-1;white-space:nowrap;font:900 clamp(120px,17vw,320px)/1 var(--fd);letter-spacing:-.05em;text-transform:uppercase;color:transparent;-webkit-text-stroke:1px rgba(247,244,239,.09);pointer-events:none;user-select:none}
 .foot-logo{overflow:hidden;padding-top:8px}.foot-logo img{width:100%;height:auto}
 .foot-bar a:hover{color:var(--gold)}
