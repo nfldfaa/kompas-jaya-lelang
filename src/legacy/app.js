@@ -163,8 +163,58 @@ function bento(ns) {
     ${rest.length ? `<div class="b-list" data-b="up"><p class="label">Berita lainnya</p>${rest.slice(0, 3).map((n, i) => `<a href="#berita-${esc(n.id)}"><span class="b-n">${pad(i + 1)}</span><span><b>${esc(n.title)}</b><small>${fmtDate(n.date)} · ${esc(n.category || "Artikel")}</small></span>${I("arrow-up-right-bold")}</a>`).join("")}</div>` : ""}
   </div>`;
 }
-function ringCard(a, i) {
-  return `<a class="rc" href="#asset-${esc(a.id)}" data-ri="${i}" aria-label="${esc(a.name || a.title)}" data-cursor="Lihat Aset"><span class="rc-in"><img src="${esc(a.photos?.[0] || "assets/img/papan.jpg")}" alt="" loading="lazy" width="440" height="600"><span class="rc-cap"><b>${esc(a.name || a.title)}</b><small>${I("map-pin")}${esc(locLabel(a) || a.address || "Lokasi menyusul")}</small></span></span></a>`;
+/* one card of the "jadwal lelang terdekat" deck in the hero */
+function jcard(a, i, n) {
+  const s = status(a), p = a.date ? parts(a.date) : null, name = a.name || a.title;
+  return `<article class="jc" data-ji="${i}" aria-roledescription="slide" aria-label="${i + 1} dari ${n}: ${esc(name)}">
+    <div class="jc-in">
+      <img src="${esc(a.photos?.[0] || "assets/img/papan.jpg")}" alt="Foto aset: ${esc(a.title)}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} width="1600" height="1000">
+      <span class="jc-tint" aria-hidden="true"></span>
+      <div class="jc-body">
+        <div class="jc-top"><span class="badge s-${s.k}">${s.label}</span>${a.demo ? '<span class="demo-tag">Contoh</span>' : ""}<span class="jc-idx" aria-hidden="true">${pad(i + 1)}<small>/${pad(n)}</small></span></div>
+        <div class="jc-bot">
+          <div class="jc-main">
+            <div class="jc-date">${p ? `<b>${pad(p.d)}</b><span>${MONL[p.m - 1]} ${p.y}<small>${DAY[p.wd]} · ${esc(timeStr(a))}</small></span>` : `<b>TBA</b><span>Jadwal<small>menunggu konfirmasi</small></span>`}</div>
+            <h2 class="jc-h">${esc(name)}</h2>
+            <p class="jc-loc">${PIN}<span>${esc(locLabel(a) || a.address || "Lokasi menyusul")}</span><span class="jc-org">${esc(ownerLabel(a))}</span></p>
+          </div>
+          <div class="jc-side">
+            <div class="jc-cd" data-cd="${i}"><small>Lelang dimulai dalam</small><div class="jc-time"></div></div>
+            <a class="jc-go" href="#asset-${esc(a.id)}" data-cursor="Lihat Aset">Lihat Detail Aset <i aria-hidden="true">${I("arrow-up-right-bold")}</i></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>`;
+}
+/* hero: straight to the nearest auction schedule, cards stacked like a deck */
+function jadwalHero(up, lr) {
+  const n = up.length, total = upcoming().length;
+  const sub = n ? `${total} aset siap dilelang dalam waktu dekat. Cek tanggal, lokasi, dan ajukan minat sebelum penawaran dibuka.` : "Jadwal lelang berikutnya sedang disiapkan. Lihat katalog aset atau tanyakan langsung ke tim kami.";
+  return `<section class="jh${n > 1 ? "" : " single"}" id="segera" aria-labelledby="jh-h" style="--n:${Math.max(1, n)}">
+    <div class="jh-pin">
+      <div class="jh-stage">
+        <div class="jh-glow" aria-hidden="true"></div>
+        <div class="jh-head">
+          <div class="jh-l">
+            <span class="hero-tag">${I("seal-check")} Berizin ${esc(C.license)}</span>
+            <h1 id="jh-h" class="jh-title">${L("Jadwal Lelang")}${L("Terdekat")}</h1>
+          </div>
+          <div class="jh-r">
+            <p class="jh-sub">${esc(sub)}</p>
+            <div class="jh-acts"><a class="btn btn-light" href="#aset">Lihat Semua Aset ${AR}</a><a class="jh-wa" href="${waLink("Halo Balai Lelang Kompas Jaya Properti, saya ingin menanyakan jadwal lelang terdekat.")}" target="_blank" rel="noopener">${I("whatsapp-logo")} Tanya Jadwal</a></div>
+          </div>
+        </div>
+        ${n ? `<div class="jh-deck" role="region" aria-roledescription="carousel" aria-label="Jadwal lelang terdekat" tabindex="-1">${up.map((a, i) => jcard(a, i, n)).join("")}</div>
+        ${n > 1 ? `<div class="jh-ui">
+          <div class="jh-dots">${up.map((a, i) => `<button type="button" data-jgo="${i}" aria-label="Jadwal ${i + 1}: ${esc(a.name || a.title)}"${i ? "" : ' aria-current="true"'}><i></i></button>`).join("")}</div>
+          <p class="jh-hint" aria-hidden="true">${I("arrow-down")} Gulir untuk jadwal berikutnya</p>
+          <div class="jh-nav"><button type="button" data-jstep="-1" aria-label="Jadwal sebelumnya">${I("arrow-left")}</button><button type="button" data-jstep="1" aria-label="Jadwal berikutnya">${I("arrow-right")}</button></div>
+        </div>` : ""}
+        <p class="jh-live" aria-live="polite"></p>` : `<div class="jh-empty">${emptyUpcoming(lr)}</div>`}
+      </div>
+    </div>
+  </section>`;
 }
 function pageHome() {
   const lr = latestReal();
@@ -172,38 +222,11 @@ function pageHome() {
   const ns = news();
   const proc = KJ.procedure;
   const today = new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date());
-  /* ring needs enough cards to close the circle: repeat the soonest assets */
-  const slots = up.length ? Array.from({ length: Math.max(6, up.length) }, (_, i) => up[i % up.length]) : [];
   return `
-  <section class="hs" id="top-stage">
-    <div class="hs-pin">
-      <section class="hero" aria-label="Pembuka">
-        <div class="hero-media"><picture><source media="(max-width:767px)" srcset="assets/img/hero-m.jpg"><img src="assets/img/hero.jpg" alt="Patung timbangan keadilan" fetchpriority="high" data-hero-img></picture></div>
-        <div class="hero-in hx">
-          <div class="hx-main">
-            <span class="hero-tag">${esc(C.tagline)}</span>
-            <h1 class="hero-title">${L(esc(C.heroL1))}${L(esc(C.heroL2))}</h1>
-            <p class="hx-sub">${esc(C.heroSub)}</p>
-            <a class="hx-cta" href="#home" data-scroll="segera"><span>Sejak 2019</span><b>Jelajahi Aset ${I("caret-right")}</b></a>
-          </div>
-          <div class="hx-proof">
-            <div class="hx-av">${C.partners.map(p => `<span title="${esc(p.name)}">${esc(p.name.replace(/^(Bank|PT)\s+/i, "").split(/\s+/).map(w => w[0]).join("").slice(0, 2))}</span>`).join("")}</div>
-            <p>Dipercaya mitra perbankan &amp; korporasi<br><b>${I("seal-check")} Berizin ${esc(C.license)}</b></p>
-          </div>
-          <form class="hx-card" id="hxSearch" role="search" aria-label="Cari aset lelang">
-            <div class="hx-in">
-              <div class="hx-top"><img src="assets/img/mark.svg" alt="" width="34" height="34"><div><b>Cari Aset</b><small>Katalog Kompas Jaya</small></div><span class="hx-live"><i></i>${upcoming().length} aktif</span></div>
-              ${I("star-four-fill", "hx-star")}
-              <p class="hx-q">Temukan aset lelang<br>yang Anda cari.</p>
-              <small class="hx-hint">Pilih jenis aset atau ketik lokasi</small>
-              <div class="hx-chips">${["Semua", "Tanah", "Tanah & Bangunan"].map((c, i) => `<button type="button" data-hxcat="${i ? esc(c) : ""}" aria-pressed="${i === 0}">${esc(c)}</button>`).join("")}</div>
-              <div class="hx-combo"><label class="hx-input">${I("map-pin")}<input id="hxQ" placeholder="Ketik kota, contoh: Semarang" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="hxList" aria-label="Lokasi aset"><button type="submit" aria-label="Cari">${I("arrow-up-right-bold")}</button></label><ul class="hx-list" id="hxList" role="listbox" hidden></ul></div>
-            </div>
-            ${lr ? `<a class="hx-next" href="#asset-${esc(lr.id)}">Lelang terbaru <b>${esc(lr.city)} ${I("caret-right")}</b></a>` : ""}
-          </form>
-        </div>
-      </section>
+  ${jadwalHero(up, lr)}
 
+  <section class="hs" id="tentang" aria-label="Tentang Kompas Jaya">
+    <div class="hs-pin">
       <div class="hs-paper" id="profil">
         <article class="paper" data-paper aria-labelledby="about-h">
           <header class="mast">
@@ -237,7 +260,6 @@ function pageHome() {
           <footer class="np-foot"><span class="np-kicker">Mitra kami</span><p class="np-partners">${C.partners.map(p => `<span>${esc(p.name)}</span>`).join("")}</p></footer>
         </article>
       </div>
-      <div class="trav" aria-hidden="true"><picture><source media="(max-width:767px)" srcset="assets/img/hero-m.jpg"><img src="assets/img/hero.jpg" alt=""></picture></div>
     </div>
   </section>
   ${marquee()}
@@ -291,22 +313,6 @@ function pageHome() {
       </ul>
     </div>
   </section>
-
-  ${up.length ? `<section class="rs" id="segera" aria-labelledby="ring-h" style="--m2:${Math.min(up.length, 6)}">
-    <div class="rs-pin">
-      <div class="wrap rs-head">
-        <div><p class="label br">Jadwal Lelang Terdekat</p><h2 id="ring-h" data-split>${L("Segera")}${L("Ditutup", "mute")}</h2></div>
-        <div class="rs-side"><p>Aset dengan jadwal lelang paling dekat. Ajukan minat sebelum penawaran ditutup.</p><a class="btn btn-dark" href="#aset">Lihat Semua Aset ${AR}</a></div>
-      </div>
-      <div class="ring-scene"><div class="ring" style="--n:${slots.length}">${slots.map((a, i) => ringCard(a, i)).join("")}</div></div>
-      <div class="rs-info" aria-live="polite">
-        <div class="ri-cd"><small>Lelang ditutup dalam</small><div class="ri-time" id="riTime"></div></div>
-        <div class="ri-main"><p class="ri-meta" id="riMeta"></p><h3 id="riName"></h3></div>
-        <a class="ri-go" id="riGo" href="#aset" data-cursor="Lihat Aset">Lihat Aset ${I("arrow-up-right-bold")}</a>
-      </div>
-      <div class="rs-hint" aria-hidden="true">${I("arrow-down")} Gulir untuk memutar</div>
-    </div>
-  </section>` : `<section class="gray up-sec" id="segera"><div class="wrap sec">${emptyUpcoming(lr)}</div></section>`}
 
   <section class="sec" id="berita-home" aria-labelledby="news-h">
     <div class="wrap">
@@ -1285,7 +1291,7 @@ let navCompact = null;
 const onScroll = () => {
   if (document.body.classList.contains("is-dash")) return;
   const top = $(".phero, .dhero, .art-hero");
-  const c = $(".hs") ? scrollY > innerHeight * .16 : top ? top.getBoundingClientRect().bottom < 120 : scrollY > 140;
+  const c = $(".jh, .hs") ? scrollY > innerHeight * .16 : top ? top.getBoundingClientRect().bottom < 120 : scrollY > 140;
   nav.classList.toggle("is-scrolled", scrollY > 24);
   if (c !== navCompact) { navCompact = c; nav.classList.toggle("is-compact", c); }
 };
@@ -1332,7 +1338,7 @@ let rvRaf = 0;
 addEventListener("scroll", () => { if (!rvRaf) rvRaf = requestAnimationFrame(() => { rvRaf = 0; revealCheck(); }); }, { passive: true });
 addEventListener("resize", () => revealCheck());
 
-let mm = null, marqTl = null, flyMeasure = null, flyTick = null, ringRaf = null, riTimer = null;
+let mm = null, marqTl = null, flyMeasure = null, flyTick = null, ringRaf = null, riTimer = null, jhResize = null;
 function splitWords(el) {
   if (el.dataset.done) return $$(".w", el);
   el.innerHTML = el.textContent.trim().split(/\s+/).map(w => `<span class="w">${esc(w)}</span>`).join(" ");
@@ -1358,21 +1364,21 @@ function fitPaper() {
   for (let i = 0; i < 9 && p.scrollHeight > avail() + 1 && k > .64; i++) { k -= .05; p.style.setProperty("--pk", k.toFixed(2)); }
 }
 function animate() {
-  if (!window.gsap || document.body.classList.contains("is-dash")) return;
+  if (document.body.classList.contains("is-dash")) return;
+  if (!window.gsap) { const hs0 = $(".hs"); hs0 && hs0.classList.add("static"); jhSetup(true); return; }
   gsap.registerPlugin(ScrollTrigger);
   gsap.fromTo("#prog", { scaleX: 0 }, { scaleX: 1, ease: "none", scrollTrigger: { start: 0, end: "max", scrub: .3 } });
   const stage = $(".hs");
-  if (reduce) { $$("[data-words]").forEach(splitWords); stage && stage.classList.add("static"); ringSetup(true); procSetup(true); return; }
+  if (reduce) { $$("[data-words]").forEach(splitWords); stage && stage.classList.add("static"); jhSetup(true); procSetup(true); return; }
   document.documentElement.classList.add("bl");
 
-  /* ---- hero entrance ---- */
-  if ($(".hero-title")) {
+  /* ---- hero entrance: headline drops in, the schedule deck rises like a dealt stack ---- */
+  if ($(".jh-title")) {
     const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
-    tl.from(stage ? ".trav" : ".hero-media", { clipPath: "inset(12% 12% 12% 12% round 28px)", duration: 1.6, ease: "expo.out" }, 0)
-      .from(".hero-title .line>span", { yPercent: 115, skewY: 6, duration: 1.3, stagger: .12 }, .2)
-      .from(".hero-tag, .hx-sub, .hx-cta, .hx-proof", { opacity: 0, y: 26, duration: 1, stagger: .08 }, .55)
-      .from(".hx-card", { opacity: 0, y: 60, scale: .96, duration: 1.2, ease: "expo.out" }, .7);
-    gsap.from(stage ? ".trav img" : "[data-hero-img]", { scale: 1.25, duration: 2.4, ease: "expo.out" });
+    tl.from(".jh-title .line>span", { yPercent: 115, skewY: 6, duration: 1.3, stagger: .12 }, .1)
+      .from(".jh .hero-tag, .jh-sub, .jh-acts > *", { opacity: 0, y: 26, duration: 1, stagger: .08 }, .35)
+      .from(".jh-deck, .jh-empty", { yPercent: 34, rotate: 4, opacity: 0, duration: 1.7, ease: "expo.out" }, .3)
+      .from(".jh-ui", { opacity: 0, y: 20, duration: .9, ease: "power3.out" }, .9);
   }
 
   /* ---- headings: words go from blur to sharp while scrolling ---- */
@@ -1386,12 +1392,12 @@ function animate() {
   });
   revealSetup();
 
-  /* ---- 1. hero → newspaper (all screen sizes, sticky stage) ---- */
-  if (stage) heroStage(stage);
-  /* ---- 2. procedure: one pinned scene per stage ---- */
+  /* ---- 1. hero: nearest auction schedule, cards swap while scrolling ---- */
+  jhSetup(false);
+  /* ---- 2. about: the newspaper rises into place after the hero ---- */
+  if (stage) paperStage(stage);
+  /* ---- 3. procedure: one pinned scene per stage ---- */
   procSetup(false);
-  /* ---- 3. soon-closing assets: 3D ring ---- */
-  ringSetup(false);
 
   /* ---- bento news ---- */
   $$("[data-b]").forEach((el, i) => {
@@ -1443,29 +1449,19 @@ function animate() {
   gsap.from(".f-h, .f-acts, .f-note", { y: 30, opacity: 0, duration: 1, ease: "power3.out", stagger: .08, scrollTrigger: { trigger: ".f-hero", start: "top 95%", once: true } });
 }
 
-/* hero photo is "captured" into the newspaper: scrubbed, reversible, every width */
-function heroStage(stage) {
-  const pin = $(".hs-pin", stage), hero = $(".hero", stage), paperW = $(".hs-paper", stage), paper = $(".paper", stage), slot = $("[data-slot]", stage), tr = $(".trav", stage), trImg = $(".trav img", stage);
+/* the newspaper (about) rises into place as it scrolls in; its photo turns to newsprint */
+function paperStage(stage) {
+  const paperW = $(".hs-paper", stage), img = $(".np-ph img", stage);
   fitPaper();
-  const R = { h: null, s: null };
-  const measure = () => { fitPaper(); R.h = relRect(hero, pin); R.s = relRect(slot, pin); };
-  measure();
-  ScrollTrigger.addEventListener("refreshInit", measure); flyMeasure = measure;
-  gsap.set(tr, { left: () => R.h.x, top: () => R.h.y, width: () => R.h.w, height: () => R.h.h });
-  const tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: stage, start: "top top", end: "bottom bottom", scrub: 1, invalidateOnRefresh: true } });
-  tl.to(".hero-in", { opacity: 0, y: -50, filter: "blur(10px)", duration: .28 }, 0)
-    .fromTo(paperW, { yPercent: 108, rotate: 2.5 }, { yPercent: 0, rotate: 0, duration: .55, ease: "power2.out" }, .12)
-    .fromTo(tr, { left: () => R.h.x, top: () => R.h.y, width: () => R.h.w, height: () => R.h.h, borderRadius: 28 },
-      { left: () => R.s.x, top: () => R.s.y, width: () => R.s.w, height: () => R.s.h, borderRadius: 0, duration: .55, ease: "power2.inOut" }, .12)
-    .fromTo(trImg, { filter: "grayscale(0) contrast(1) sepia(0)" }, { filter: "grayscale(1) contrast(1.15) sepia(.1)", duration: .5 }, .2)
-    .to(hero, { opacity: 0, duration: .26 }, .3)
-    .set(hero, { visibility: "hidden" }, .58)
-    .fromTo(tr, { "--ov": 1 }, { "--ov": 0, duration: .3 }, .12)
-    .fromTo(".paper .mast-top span, .paper .mast-bot span", { y: 10, opacity: 0 }, { y: 0, opacity: 1, stagger: .01, duration: .1 }, .58)
-    .fromTo(".paper .np-lead > *, .paper .np-svc li", { y: 24, opacity: 0, filter: "blur(6px)" }, { y: 0, opacity: 1, filter: "blur(0px)", stagger: .025, duration: .12 }, .62)
-    .fromTo(".paper .np-box, .paper figcaption, .paper .np-foot", { y: 18, opacity: 0 }, { y: 0, opacity: 1, stagger: .03, duration: .12 }, .66)
-    .fromTo(".paper .np-stamp", { scale: 2.2, rotate: -26, opacity: 0 }, { scale: 1, rotate: -6, opacity: 1, duration: .1, ease: "back.out(2)" }, .8)
-    .to({}, { duration: .1 });
+  ScrollTrigger.addEventListener("refreshInit", fitPaper); flyMeasure = fitPaper;
+  const tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: stage, start: "top bottom", end: "top top", scrub: 1, invalidateOnRefresh: true } });
+  tl.fromTo(paperW, { yPercent: 24, rotate: 3, scale: .9 }, { yPercent: 0, rotate: 0, scale: 1, duration: .7, ease: "power2.out" }, 0)
+    .fromTo(img, { scale: 1.3, filter: "grayscale(0) contrast(1) sepia(0)" }, { scale: 1, filter: "grayscale(1) contrast(1.15) sepia(.12)", duration: .7 }, .2)
+    .fromTo(".paper .mast-top span, .paper .mast-bot span", { y: 10, opacity: 0 }, { y: 0, opacity: 1, stagger: .02, duration: .15 }, .32)
+    .fromTo(".paper .np-lead > *, .paper .np-svc li", { y: 24, opacity: 0, filter: "blur(6px)" }, { y: 0, opacity: 1, filter: "blur(0px)", stagger: .03, duration: .16 }, .42)
+    .fromTo(".paper .np-box, .paper figcaption, .paper .np-foot", { y: 18, opacity: 0 }, { y: 0, opacity: 1, stagger: .04, duration: .16 }, .55)
+    .fromTo(".paper .np-stamp", { scale: 2.2, rotate: -26, opacity: 0 }, { scale: 1, rotate: -6, opacity: 1, duration: .12, ease: "back.out(2)" }, .84)
+    .to({}, { duration: .04 });
 }
 
 /* procedure scenes: the stage holds, scenes swap like chapters */
@@ -1496,53 +1492,86 @@ function procSetup(staticMode) {
   setActive(0);
 }
 
-/* soon-closing assets on a 3D ring: pops in suddenly, scroll turns it */
-function ringSetup(staticMode) {
-  const rs = $(".rs"); if (!rs) return;
-  const ring = $(".ring", rs), cards = $$(".rc", rs), n = cards.length;
-  const step = 360 / n;
-  const assets = cards.map(c => findAsset(c.getAttribute("href").slice(7)));
-  const layout = () => {
-    const w = cards[0].offsetWidth;
-    const r = Math.round(w / 2 / Math.tan(Math.PI / n) * 1.08);
-    rs.style.setProperty("--r", r + "px");
-    if (window.gsap) gsap.set(ring, { z: -r });
-    cards.forEach((c, i) => c.style.transform = `rotateY(${i * step}deg) translateZ(${r}px)`);
-  };
-  layout();
-  let front = -1;
-  const show = i => {
-    if (i === front) return; front = i; const a = assets[i]; if (!a) return;
-    cards.forEach((c, k) => c.classList.toggle("front", k === i));
-    $("#riName").textContent = a.name || a.title;
-    $("#riMeta").textContent = [a.date ? `${dayName(a.date)}, ${fmtDate(a.date, true)}` : "Jadwal menyusul", a.time ? timeStr(a) : "", locLabel(a)].filter(Boolean).join(" · ");
-    $("#riGo").href = "#asset-" + a.id;
-    tickCd();
-    if (window.gsap && !reduce) gsap.fromTo(".ri-main, .ri-cd", { y: 12, opacity: 0, filter: "blur(6px)" }, { y: 0, opacity: 1, filter: "blur(0px)", duration: .5, ease: "power3.out", overwrite: true });
-  };
-  const tickCd = () => {
-    const a = assets[front]; const el = $("#riTime"); if (!a || !el) return;
-    const t = times(a); if (!t) { el.innerHTML = "<b>—</b>"; return; }
-    let ms = Math.max(0, t.start - Date.now()); const d = Math.floor(ms / 864e5); ms -= d * 864e5; const h = Math.floor(ms / 36e5); ms -= h * 36e5; const m = Math.floor(ms / 6e4); const s = Math.floor((ms - m * 6e4) / 1e3);
+/* hero deck: the front card slides away and the next one comes forward as you scroll.
+   Only transforms and opacity change, so it stays light on phones. */
+function jhSetup(staticMode) {
+  const jh = $(".jh"); if (!jh) return;
+  const deck = $(".jh-deck", jh); if (!deck) return;
+  const cards = $$(".jc", deck), n = cards.length;
+  const assets = cards.map(c => findAsset($(".jc-go", c).getAttribute("href").slice(7)));
+  const dots = $$("[data-jgo]", jh), live = $(".jh-live", jh);
+  const clamp = (a, b, v) => Math.min(b, Math.max(a, v));
+
+  /* live countdown on every card (at most six) */
+  const tick = () => cards.forEach((c, i) => {
+    const a = assets[i], el = $(".jc-time", c), lab = $(".jc-cd small", c); if (!a || !el) return;
+    const t = times(a); if (!t) { el.innerHTML = "<em>Jadwal menyusul</em>"; return; }
+    const now = Date.now();
+    if (now >= t.start) { lab.textContent = "Status lelang"; el.innerHTML = `<em>${now < t.end ? "Sedang berlangsung" : "Telah berakhir"}</em>`; return; }
+    let ms = t.start - now; const d = Math.floor(ms / 864e5); ms -= d * 864e5; const h = Math.floor(ms / 36e5); ms -= h * 36e5; const m = Math.floor(ms / 6e4); const s = Math.floor((ms - m * 6e4) / 1e3);
     el.innerHTML = [[d, "hari"], [h, "jam"], [m, "mnt"], [s, "dtk"]].map(([v, l]) => `<span><b>${pad(v)}</b><small>${l}</small></span>`).join("");
+  });
+  tick();
+  clearInterval(riTimer); riTimer = setInterval(() => { if (!document.body.contains(jh)) { clearInterval(riTimer); return; } tick(); }, 1000);
+
+  let cur = -1;
+  const setActive = i => {
+    if (i === cur) return; const announce = cur !== -1; cur = i;
+    cards.forEach((c, k) => { c.classList.toggle("on", k === i); c.inert = !staticMode && k !== i; });
+    dots.forEach((d, k) => k === i ? d.setAttribute("aria-current", "true") : d.removeAttribute("aria-current"));
+    if (live && announce && assets[i]) live.textContent = `Jadwal ${i + 1} dari ${n}: ${assets[i].name || assets[i].title}`;
   };
-  clearInterval(riTimer); riTimer = setInterval(() => { if (!document.body.contains(rs)) { clearInterval(riTimer); return; } tickCd(); }, 1000);
-  const shade = rot => cards.forEach((c, i) => { let a = ((i * step + rot) % 360 + 540) % 360 - 180; const k = Math.abs(a) / 180; c.style.setProperty("--k", k.toFixed(3)); c.classList.toggle("back", k > .5); });
-  const frontOf = rot => ((Math.round(-rot / step) % n) + n) % n;
-  if (staticMode) { rs.classList.add("static"); show(0); shade(0); return; }
-  addEventListener("resize", layout);
-  const m = Math.max(1, Math.min(n, assets.filter((x, i, arr) => arr.findIndex(y => y && x && y.id === x.id) === i).length));
-  const o = { p: 0 };
+
+  /* reduced motion / no GSAP: a plain swipeable row, nothing pinned */
+  if (staticMode) {
+    jh.classList.add("static");
+    setActive(0);
+    const go = i => { const c = cards[clamp(0, n - 1, i)]; c && deck.scrollTo({ left: c.offsetLeft - cards[0].offsetLeft, behavior: reduce ? "auto" : "smooth" }); };
+    dots.forEach(d => d.onclick = () => go(+d.dataset.jgo));
+    $$("[data-jstep]", jh).forEach(b => b.onclick = () => go(cur + +b.dataset.jstep));
+    deck.addEventListener("scroll", () => { if (n < 2) return; const w = cards[1].offsetLeft - cards[0].offsetLeft; setActive(clamp(0, n - 1, Math.round(deck.scrollLeft / w))); }, { passive: true });
+    return;
+  }
+
+  /* resting places of the stack: front card, then layers peeking out above it */
+  const LAY = [{ y: 0, r: -2, s: 1 }, { y: -6.5, r: 1.8, s: .94 }, { y: -12, r: 4, s: .885 }, { y: -16, r: 5.5, s: .84 }];
+  const lerp = (a, b, t) => a + (b - a) * t;
   const ss = t => t * t * (3 - 2 * t);
-  const rotOf = p => { if (m < 2) return 0; const x = p * (m - 1), i = Math.min(m - 2, Math.floor(x)), f = x - i; return -step * (i + ss(gsap.utils.clamp(0, 1, (f - .28) / .44))); };
-  const turn = () => { const r = rotOf(o.p); gsap.set(ring, { rotateY: r }); shade(r); show(frontOf(r)); };
-  turn();
-  /* sudden entrance when the stage arrives */
-  gsap.timeline({ scrollTrigger: { trigger: rs, start: "top 55%", toggleActions: "play none none reverse" } })
-    .fromTo($$(".rc-in", rs), { opacity: 0, scale: .3, filter: "blur(18px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 1.1, ease: "expo.out", stagger: { each: .04, from: "center" } })
-    .fromTo(ring, { rotateX: 34, y: 90 }, { rotateX: 11, y: 0, duration: 1.4, ease: "expo.out" }, 0)
-    .fromTo(".rs-info", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: .8, ease: "power3.out" }, .4);
-  if (m > 1) gsap.to(o, { p: 1, ease: "none", onUpdate: turn, scrollTrigger: { trigger: rs, start: "top top", end: "bottom bottom", scrub: .6 } });
+  const place = p => {
+    const rk = innerWidth < 768 ? .55 : 1;
+    cards.forEach((c, i) => {
+      const k = i - p;
+      let x = 0, y, r, s, o = 1, tint, z;
+      if (k < 0) { /* leaving: slides off to the left with a twist */
+        const t = Math.min(1, -k);
+        x = -122 * t; y = 5 * t; r = LAY[0].r - 15 * t; s = 1 - .05 * t; o = 1 - clamp(0, 1, (t - .55) / .45); tint = 0; z = 60;
+      } else {
+        const j = Math.min(2, Math.floor(k)), f = Math.min(1, k - j), A = LAY[j], B = LAY[j + 1];
+        y = lerp(A.y, B.y, f); r = lerp(A.r, B.r, f); s = lerp(A.s, B.s, f);
+        o = k <= 2 ? 1 : Math.max(0, 1 - (k - 2)); tint = Math.min(1, k); z = 50 - Math.round(k * 10);
+      }
+      gsap.set(c, { xPercent: x, yPercent: y, rotate: r * rk, scale: s, autoAlpha: o, zIndex: z });
+      c.style.setProperty("--t", tint.toFixed(3));
+      c.style.setProperty("--b", clamp(0, 1, 1 - Math.abs(k) * 2.2).toFixed(3));
+    });
+  };
+  const o = { p: 0 };
+  const render = () => { place(o.p); setActive(clamp(0, n - 1, Math.round(o.p))); };
+  render();
+  removeEventListener("resize", jhResize); jhResize = render; addEventListener("resize", jhResize);
+  if (n < 2) return;
+
+  /* scroll progress -> card position; each card holds for a moment before the next one comes */
+  const HOLD_END = .86;
+  const pOf = prog => { const x = Math.min(1, prog / HOLD_END) * (n - 1), i = Math.min(n - 2, Math.floor(x)), f = x - i; return i + ss(clamp(0, 1, (f - .18) / .64)); };
+  const st = ScrollTrigger.create({ id: "jh", trigger: jh, start: "top top", end: "bottom bottom",
+    onUpdate: self => { jh.classList.toggle("moved", self.progress > .015); gsap.to(o, { p: pOf(self.progress), duration: .6, ease: "power3.out", overwrite: true, onUpdate: render }); } });
+  const goTo = i => { i = clamp(0, n - 1, i); window.scrollTo({ top: Math.ceil(st.start + (st.end - st.start) * HOLD_END * i / (n - 1)) + 2, behavior: "smooth" }); };
+  dots.forEach(d => d.onclick = () => goTo(+d.dataset.jgo));
+  $$("[data-jstep]", jh).forEach(b => b.onclick = () => goTo(cur + +b.dataset.jstep));
+  deck.addEventListener("keydown", e => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); goTo(cur + (e.key === "ArrowRight" ? 1 : -1)); } });
+  /* when the schedule is done, the stage sinks back as the newspaper comes up */
+  gsap.to($(".jh-stage", jh), { scale: .93, yPercent: 4, ease: "none", scrollTrigger: { trigger: jh, start: "bottom bottom", end: "bottom top", scrub: true } });
 }
 function killAnim() {
   if (!window.gsap) return;
@@ -1550,6 +1579,7 @@ function killAnim() {
   if (mm) { mm.revert(); mm = null; }
   if (marqTl) { marqTl.kill(); marqTl = null; }
   RV = []; clearInterval(riTimer);
+  if (jhResize) { removeEventListener("resize", jhResize); jhResize = null; }
   document.body.classList.remove("flying");
   if (flyTick) { gsap.ticker.remove(flyTick); flyTick = null; }
   if (flyMeasure) { ScrollTrigger.removeEventListener("refreshInit", flyMeasure); flyMeasure = null; }
@@ -1615,7 +1645,7 @@ const preload = src => new Promise(res => {
 const allSiteImages = () => {
   const set = new Set();
   $$("img").forEach(i => i.currentSrc ? set.add(i.currentSrc) : i.getAttribute("src") && set.add(i.src));
-  ["assets/img/hero.jpg", "assets/img/hero-m.jpg", "assets/img/paper.jpg", "assets/img/step-1.jpg", "assets/img/step-2.jpg", "assets/img/step-3.jpg", "assets/img/process.jpg", "assets/img/cta.jpg", "assets/img/list-hero.jpg", "assets/img/news-hero.jpg", "assets/img/org-hero.jpg", "assets/img/papan.jpg"].forEach(x => set.add(new URL(x, location.href).href));
+  ["assets/img/paper.jpg", "assets/img/step-1.jpg", "assets/img/step-2.jpg", "assets/img/step-3.jpg", "assets/img/process.jpg", "assets/img/cta.jpg", "assets/img/list-hero.jpg", "assets/img/news-hero.jpg", "assets/img/org-hero.jpg", "assets/img/papan.jpg"].forEach(x => set.add(new URL(x, location.href).href));
   DB.assets.concat(demoAssets()).forEach(a => (a.photos || []).forEach(p => set.add(new URL(p, location.href).href)));
   DB.news.forEach(n => n.thumb && set.add(new URL(n.thumb, location.href).href));
   C.offices.forEach(o => o.photo && set.add(new URL(o.photo, location.href).href));
@@ -1625,7 +1655,7 @@ const allSiteImages = () => {
 };
 async function boot() {
   const ld = $("#loader"), pctEl = $("#ldPct"), bar = $("#ldBar");
-  const pageImgs = [...new Set($$("#app img, #footer img, .trav img, #nav img").map(i => i.currentSrc || i.src).filter(Boolean))];
+  const pageImgs = [...new Set($$("#app img, #footer img, #nav img").map(i => i.currentSrc || i.src).filter(Boolean))];
   const rest = allSiteImages().filter(u => !pageImgs.includes(u));
   const total = pageImgs.length + 1; let n = 0;
   const shown = { v: 0 };
