@@ -72,14 +72,26 @@ const rupiah = n => (n || n === 0) && n !== "" ? "Rp " + Number(n).toLocaleStrin
 const ownerLabel = a => a.owner === "Lainnya" ? (a.organizer || "Lainnya") : a.owner;
 const locLabel = a => [a.city, a.province].filter(Boolean).join(", ");
 
+/* Foto Unsplash (lisensi Unsplash, gratis untuk komersial). Dimuat lewat CDN Unsplash agar tajam di layar besar.
+   Rumah kolam: John Fornander · Villa tropis: Jeffrey Eisen · Rumah senja: Michael Brown · Dewi Keadilan: Tingey Injury Law Firm */
+const UNS = (id, w = 1920) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=80`;
+const UNS_W = [1280, 1920, 2560, 3200];
+const srcsetOf = src => /^https:\/\/images\.unsplash\.com\//.test(src || "") ? UNS_W.map(w => `${src.replace(/([?&])w=\d+/, "$1w=" + w)} ${w}w`).join(", ") : "";
+const PH = {
+  pool: UNS("photo-1613977257363-707ba9348227"),
+  villa: UNS("photo-1772065729709-898bc1ba37dd"),
+  dusk: UNS("photo-1757524492552-d47a66a2b63e"),
+  justice: UNS("photo-1589994965851-a8f479c573a9")
+};
+
 function demoAssets() {
   const t = new Date();
   const iso = d => { const x = new Date(t.getFullYear(), t.getMonth(), t.getDate() + d); return `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`; };
   const base = { demo: true, owner: "Lainnya", province: "", method: "Open Bidding", organizer: "KPKNL", platform: "lelang.go.id", limit: null, deposit: null, lot: "", certificate: "", buildingArea: "", floors: "", bedrooms: "", docs: [], description: "Data ilustrasi untuk meninjau desain, bukan aset lelang nyata." };
   return [
-    { ...base, id: "contoh-1", name: "Rumah Modern Dua Lantai", title: "Rumah Tinggal Dua Lantai dengan Kolam Renang", category: "Tanah & Bangunan", address: "Lokasi diumumkan bersama jadwal resmi", city: "Kota Semarang", province: "Jawa Tengah", date: iso(3), time: "10:00", landArea: "", photos: ["assets/img/demo1.jpg", "assets/img/demo3.jpg"] },
-    { ...base, id: "contoh-2", name: "Villa Tropis Teras Terbuka", title: "Villa Tropis dengan Teras Terbuka", category: "Tanah & Bangunan", address: "Lokasi diumumkan bersama jadwal resmi", city: "Kab. Bandung Barat", province: "Jawa Barat", date: iso(6), time: "13:30", landArea: "", photos: ["assets/img/demo2.jpg"] },
-    { ...base, id: "contoh-3", name: "Hunian Kontemporer", title: "Rumah Modern di Kawasan Hunian", category: "Tanah & Bangunan", address: "Lokasi diumumkan bersama jadwal resmi", city: "Kota Surabaya", province: "Jawa Timur", date: iso(13), time: "09:00", landArea: "", photos: ["assets/img/demo3.jpg"] },
+    { ...base, id: "contoh-1", name: "Rumah Modern Dua Lantai", title: "Rumah Tinggal Dua Lantai dengan Kolam Renang", category: "Tanah & Bangunan", address: "Lokasi diumumkan bersama jadwal resmi", city: "Kota Semarang", province: "Jawa Tengah", date: iso(3), time: "10:00", landArea: "", photos: [PH.pool, "assets/img/demo1.jpg"] },
+    { ...base, id: "contoh-2", name: "Villa Tropis Teras Terbuka", title: "Villa Tropis dengan Teras Terbuka", category: "Tanah & Bangunan", address: "Lokasi diumumkan bersama jadwal resmi", city: "Kab. Bandung Barat", province: "Jawa Barat", date: iso(6), time: "13:30", landArea: "", photos: [PH.villa, "assets/img/demo2.jpg"] },
+    { ...base, id: "contoh-3", name: "Hunian Kontemporer", title: "Rumah Modern di Kawasan Hunian", category: "Tanah & Bangunan", address: "Lokasi diumumkan bersama jadwal resmi", city: "Kota Surabaya", province: "Jawa Timur", date: iso(13), time: "09:00", landArea: "", photos: [PH.dusk, "assets/img/demo3.jpg"] },
     { ...base, id: "contoh-4", name: "Hunian Siap Huni", title: "Hunian dengan Interior Siap Huni", category: "Tanah & Bangunan", address: "Lokasi diumumkan bersama jadwal resmi", city: "Jakarta Selatan", province: "DKI Jakarta", date: iso(24), time: "", landArea: "", photos: ["assets/img/demo4.jpg"] }
   ];
 }
@@ -187,7 +199,7 @@ function khPane(a, i) {
 function editorialHero(up) {
   const n = up.length, total = upcoming().length;
   const sl = up.map(a => ({ img: a.photos?.[0] || "assets/img/papan.jpg", alt: `Foto aset: ${a.title}`, href: `#asset-${a.id}`, label: "Lihat detail aset", name: a.name || a.title }))
-    .concat([{ img: "assets/img/hero.jpg", alt: "Patung Dewi Keadilan memegang timbangan", href: n ? "#profil" : "#aset", label: n ? "Kenali kami" : "Lihat katalog", name: "Kenali Kompas Jaya", end: true }]);
+    .concat([{ img: PH.justice, alt: "Patung Dewi Keadilan memegang timbangan dan pedang", href: n ? "#profil" : "#aset", label: n ? "Kenali kami" : "Lihat katalog", name: "Kenali Kompas Jaya", end: true }]);
   const S = sl.length;
   const endPane = `<div class="kp kp-end${n ? "" : " on"}" data-kp="${n}"${n ? ' aria-hidden="true"' : ""}>
     <p class="kp-kick"><span>${n ? "Jelajahi lebih jauh" : "Belum ada jadwal terdekat"}</span></p>
@@ -201,7 +213,7 @@ function editorialHero(up) {
   return `<div class="kh" id="segera">
     <h1 class="sr">Jadwal lelang terdekat di Balai Lelang Kompas Jaya Properti</h1>
     <div class="kh-frame" role="region" aria-roledescription="carousel" aria-label="Jadwal lelang terdekat">
-      <div class="kh-slides">${sl.map((s, i) => `<figure class="ks${i ? "" : " on"}${s.end ? " ks-end" : ""}" data-ks="${i}" data-href="${esc(s.href)}" data-label="${esc(s.label)}" data-name="${esc(s.name)}"><img src="${esc(s.img)}" alt="${esc(s.alt)}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async" width="1400" height="1050"><span class="ks-dim" aria-hidden="true"></span></figure>`).join("")}</div>
+      <div class="kh-slides">${sl.map((s, i) => `<figure class="ks${i ? "" : " on"}${s.end ? " ks-end" : ""}" data-ks="${i}" data-href="${esc(s.href)}" data-label="${esc(s.label)}" data-name="${esc(s.name)}"><img src="${esc(s.img)}"${srcsetOf(s.img) ? ` srcset="${srcsetOf(s.img)}" sizes="100vw"` : ""} alt="${esc(s.alt)}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async" width="1920" height="1280"><span class="ks-dim" aria-hidden="true"></span></figure>`).join("")}</div>
       <span class="kh-shade" aria-hidden="true"></span>
       <div class="kh-ui">
         <div class="kh-head">
@@ -235,7 +247,7 @@ function pageHome() {
   <section class="hs" id="tentang" aria-label="Jadwal lelang terdekat dan profil Kompas Jaya" style="--u:${(up.length + 1 + 1.25).toFixed(2)}">
     <div class="hs-pin">
       ${editorialHero(up)}
-      <div class="trav" aria-hidden="true"><img src="assets/img/hero.jpg" alt=""></div>
+      <div class="trav" aria-hidden="true"><img src="${PH.justice}" srcset="${srcsetOf(PH.justice)}" sizes="100vw" alt=""></div>
       <div class="hs-paper" id="profil">
         <article class="paper" data-paper aria-labelledby="about-h">
           <header class="mast">
@@ -676,7 +688,7 @@ function pageAsset(a) {
   const q = encodeURIComponent([a.address, a.city, a.province].filter(Boolean).join(", "));
   return `
   <section class="dhero ${s.k === "ended" ? "ended" : ""}">
-    <img src="${esc(a.photos?.[0] || "assets/img/papan.jpg")}" alt="" data-hero-img>
+    <img src="${esc(a.photos?.[0] || "assets/img/papan.jpg")}"${srcsetOf(a.photos?.[0]) ? ` srcset="${srcsetOf(a.photos[0])}" sizes="100vw"` : ""} alt="" data-hero-img>
     <div class="wrap">
       <nav class="crumb" aria-label="Breadcrumb"><a href="#home">Beranda</a><span>/</span><a href="#aset">Aset</a><span>/</span><span aria-current="page">Detail Aset</span></nav>
       <h1 data-reveal>${esc(a.title)}</h1>
