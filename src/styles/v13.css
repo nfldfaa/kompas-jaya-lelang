@@ -1563,3 +1563,11 @@ h2[data-split],.ps-title,.f-h{line-height:1.04!important}
 @media (max-width:767px) and (max-height:700px){
   .kp:not(.kp-end) .kp-row{gap:8px 0}
 }
+
+/* ===== round 16: hero facts justified ===== */
+/* countdown flush left, location and asset type flush right, open space between */
+@media (max-width:1023px){
+  .kp:not(.kp-end) .kp-row{grid-template-columns:auto auto;justify-content:space-between;column-gap:16px}
+  .kp .kp-cd{padding:0;border-right:0}
+  .kp:not(.kp-end) .kp-cd~.kp-i{padding:0;align-items:flex-end;text-align:right}
+}
