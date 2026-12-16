@@ -1509,3 +1509,42 @@ h2[data-split],.ps-title,.f-h{line-height:1.04!important}
 @media (max-width:1023px){
   .art-side .link.back{flex-basis:100%}
 }
+
+/* ===== round 14: responsive bug fixes ===== */
+/* newspaper photo: the picture fills its frame and never sets the frame's height,
+   so the frame no longer grows past the paper on narrow screens */
+.hs .np-ph{position:relative;overflow:hidden}
+.hs .np-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+@media (max-width:767px){
+  /* one column: text first, the photo takes only the space that is left, the link stays in view */
+  .hs .np{display:flex;flex-direction:column;gap:10px;min-height:0}
+  .hs .np-kicker{margin-bottom:0}
+  .hs .np-deck{margin:0;padding-bottom:8px}
+  .hs .np-fig{flex:1 1 0;min-height:110px;margin:0}
+  .hs .np-ph{flex:1 1 0;min-height:0}
+  .hs .np-cols p{margin-bottom:0}
+  .hs .np-more{align-self:flex-start}
+  .hs.static .np-fig{flex:none}
+  .hs.static .np-ph{flex:none;height:min(70vw,360px)}
+}
+
+/* hero, last slide: the third fact wraps under the first, so it starts flush left with no divider */
+@media (max-width:1023px){
+  .kp-end .kp-i:nth-child(2n+1){padding-left:0;border-left:0}
+}
+
+/* procedure on phones: the current step gets a soft highlight inside its own row,
+   instead of a thin bar that fell into the column gap and left small marks behind */
+@media (max-width:767px){
+  .ps{isolation:isolate}
+  .ps::before{left:-6px;right:-6px;top:3px;bottom:3px;width:auto;border-radius:10px;background:rgba(242,106,27,.1);transform:none;opacity:0;z-index:-1;transition:opacity .3s var(--ease)}
+  .ps.on::before{opacity:1}
+  .ps.on b{color:var(--gold-d)}
+  .n2-tl span{max-width:none}
+}
+
+/* news: the text on the main photo stays readable on bright pictures */
+.b-feat::after{background:linear-gradient(180deg,rgba(14,11,9,.05) 0%,rgba(14,11,9,.25) 35%,rgba(14,11,9,.92) 100%)}
+@media (max-width:767px){
+  .b-feat::after{background:linear-gradient(180deg,rgba(14,11,9,.1) 0%,rgba(14,11,9,.45) 35%,rgba(14,11,9,.94) 100%)}
+}
