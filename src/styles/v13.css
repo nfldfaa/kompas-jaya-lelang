@@ -1476,3 +1476,36 @@ h2[data-split],.ps-title,.f-h{line-height:1.04!important}
   .vx.is-stage .vx-ico,.vx.is-stage .vx-hint{display:none}
   .vx.is-stage .vx-it p{margin-top:0}
 }
+
+/* ---------- Round 13: Tanya Aset (asset detail) + article side ---------- */
+.btn.btn-plain{justify-content:center;text-align:center;padding:0 24px;min-height:56px}
+.ainfo .btn.btn-plain{justify-content:center}
+.ask{border-top:1px solid var(--line)}
+.ask .ct-grid{align-items:center}
+.ask .ct-left h2{font-size:var(--fs-h2);line-height:1.04;margin:14px 0 16px}
+.ask .ct-left .lead{max-width:38ch}
+.ask-steps{list-style:none;margin:clamp(20px,2.4vw,30px) 0 0;padding:0;display:grid;gap:0;max-width:440px}
+.ask-steps li{display:grid;grid-template-columns:44px 1fr;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
+.ask-steps li:last-child{border-bottom:0}
+.ask-steps b{font:700 13px var(--fd);letter-spacing:.06em;color:var(--gold-d)}
+.ask-card{gap:18px}
+.ask-asset{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;padding:12px;border-radius:18px;background:rgba(247,244,239,.06);border:1px solid rgba(247,244,239,.12)}
+.ask-asset img{width:96px;height:72px;object-fit:cover;border-radius:12px;display:block}
+.ask-asset small{display:block;font:700 10.5px var(--fd);letter-spacing:.1em;text-transform:uppercase;color:var(--mute-d);margin-bottom:4px}
+.ask-asset b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:600 16px/1.3 var(--fd);color:var(--white)}
+.ask-asset span{display:block;margin-top:4px;font-size:13px;color:var(--mute-d)}
+.ask-card .ct-note{line-height:1.5}
+.ask-card .ct-note+.ct-note{margin-top:-10px}
+@media (max-width:1023px){
+  .ask .ct-grid{gap:32px}
+}
+@media (max-width:560px){
+  .ask-asset{grid-template-columns:72px minmax(0,1fr);gap:12px;padding:10px}
+  .ask-asset img{width:72px;height:56px;border-radius:10px}
+  .ask-card .btn.btn-plain{width:100%}
+}
+/* News article: back link first, then meta */
+.art-side .link.back{order:-1;align-self:flex-start;padding-bottom:16px;margin-bottom:2px;border-bottom:1px solid var(--line);width:100%}
+@media (max-width:1023px){
+  .art-side .link.back{flex-basis:100%}
+}

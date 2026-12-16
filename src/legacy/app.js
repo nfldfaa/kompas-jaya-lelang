@@ -754,6 +754,8 @@ function bindList() {
 
 /* ---------- Asset detail ---------- */
 let cdTimer = null;
+const ASK_TOPICS = [["Jadwal & cara ikut", "jadwal dan cara mengikuti lelangnya"], ["Dokumen & kondisi", "dokumen dan kondisi asetnya"], ["Nilai limit & jaminan", "nilai limit dan uang jaminannya"], ["Lainnya", ""]];
+const askMsg = (a, i) => `Halo Balai Lelang Kompas Jaya Properti, saya ingin menanyakan aset "${a.title}"${a.lot ? ` (kode lot ${a.lot})` : ""} di website Kompas Jaya Properti.${ASK_TOPICS[i][1] ? ` Saya ingin tahu ${ASK_TOPICS[i][1]}.` : ""}`;
 function pageAsset(a) {
   const s = status(a), t = times(a);
   const p = a.date ? parts(a.date) : null;
@@ -802,7 +804,7 @@ function pageAsset(a) {
       <div id="cd"></div>
       <dl class="kv">${kv.map(r => `<div><dt>${I(r[2])}${r[0]}</dt><dd>${esc(r[1])}</dd></div>`).join("")}</dl>
       <div class="price"><span class="label">Nilai limit</span>${a.limit ? `<b>${rupiah(a.limit)}</b>${a.deposit ? `<small>Uang jaminan ${rupiah(a.deposit)}</small>` : ""}` : `<b style="font-size:18px;white-space:normal">Diumumkan bersama pengumuman resmi</b>`}</div>
-      <a class="btn btn-gold" href="${waLink(msg)}" target="_blank" rel="noopener">Tanya Aset via WhatsApp ${WA}</a>
+      <a class="btn btn-gold btn-plain" href="${waLink(msg)}" target="_blank" rel="noopener">Tanya Aset via WhatsApp</a>
     </aside>
   </div></section>
 
@@ -840,14 +842,30 @@ function pageAsset(a) {
     </div>
   </div></section>
 
-  <section class="sec" style="padding-top:0"><div class="wrap">
-    <div class="inq" data-clip>
-      <div><p class="label br gold">Tanya Aset</p><h2 data-split>${L("Tertarik dengan")}${L("Aset Ini?", "mute")}</h2><p>Hubungi tim kami untuk informasi lengkap aset ini.</p></div>
-      <div class="acts">
-        <a class="btn btn-gold" href="${waLink(msg)}" target="_blank" rel="noopener">Tanya Aset via WhatsApp ${WA}</a>
-        <small>WhatsApp ${C.waLabel}${a.contact ? ` · Kontak pada brosur: ${esc(a.contact)}` : ""}</small>
-        <small>Website ini tidak menerima penawaran atau pembayaran.</small>
+  <section class="sec ask" aria-labelledby="ask-h"><div class="wrap ct-grid">
+    <div class="ct-left">
+      <p class="label br">Tanya Aset</p>
+      <h2 id="ask-h" data-split>${L("Tertarik dengan")}${L("aset ini?", "mute")}</h2>
+      <p class="lead">Tim kami bantu menjelaskan jadwal, dokumen, dan cara ikut lelang untuk aset ini.</p>
+      <ol class="ask-steps">
+        <li><b>01</b><span>Pilih hal yang ingin ditanyakan</span></li>
+        <li><b>02</b><span>Kirim pesan lewat WhatsApp</span></li>
+        <li><b>03</b><span>Tim kami membalas pertanyaan Anda</span></li>
+      </ol>
+      <div class="ct-mini">
+        <div><small>WhatsApp</small><a href="${waLink()}" target="_blank" rel="noopener">${C.waLabel}</a></div>
+        <div><small>Telepon kantor</small><a href="tel:02182850836">${C.phone}</a></div>
       </div>
+    </div>
+    <div class="ct-form ask-card">
+      <div class="ask-asset">
+        <img src="${esc(IMG(a.photos?.[0] || "assets/img/papan.jpg", 480))}" alt="" loading="lazy">
+        <div><small>Aset yang ditanyakan</small><b>${esc(a.title)}</b><span>${esc([locLabel(a), p ? fmtDate(a.date) : "Jadwal menyusul"].filter(Boolean).join(" · "))}</span></div>
+      </div>
+      <fieldset class="ct-needs ask-topics"><legend>Yang ingin ditanyakan</legend>${ASK_TOPICS.map((n, i) => `<label><input type="radio" name="askTopic" value="${i}" ${i === 0 ? "checked" : ""}><span>${n[0]}</span></label>`).join("")}</fieldset>
+      <a class="btn btn-gold btn-plain" id="askSend" href="${waLink(askMsg(a, 0))}" target="_blank" rel="noopener">Tanya Aset via WhatsApp</a>
+      <small class="ct-note">Membuka WhatsApp ke ${C.waLabel} dengan pesan yang sudah terisi.${a.contact ? ` Kontak pada brosur: ${esc(a.contact)}.` : ""}</small>
+      <small class="ct-note">Website ini tidak menerima penawaran atau pembayaran.</small>
     </div>
   </div></section>
 
@@ -881,6 +899,8 @@ function bindAsset(a) {
   };
   const stop = () => { clearInterval(cdTimer); cdTimer = null; };
   tick(); if (!["ended", "tba"].includes(status(a).k)) cdTimer = setInterval(tick, 1000);
+  const send = $("#askSend");
+  $$("input[name=askTopic]").forEach(r => r.onchange = () => { send.href = waLink(askMsg(a, Number(r.value))); });
 }
 
 /* ---------- Berita ---------- */
@@ -913,9 +933,9 @@ function pageArticle(n) {
   <div class="wrap">${n.logo ? `<div class="art-img ph-type" data-clip><span>${esc(n.partner || "Kemitraan")}</span><small>Kemitraan</small></div>` : `<div class="art-img" data-clip><img src="${esc(n.thumb || "assets/img/papan.jpg")}" alt="Foto kegiatan"></div>`}</div>
   <div class="wrap"><div class="art-body">
     <aside class="art-side">
+      <a class="link back" href="#berita"><span>${I("arrow-left-bold")}</span> Kembali ke Berita</a>
       <div><p class="label">Diterbitkan</p><p>${fmtDate(n.date, true)}</p></div>
       <div><p class="label">Kategori</p><p>${esc(n.category || "Artikel")}</p></div>
-      <a class="link back" href="#berita"><span>${I("arrow-left-bold")}</span> Kembali ke Berita</a>
     </aside>
     <article class="prose">${String(n.body || n.excerpt || "").split(/\n\s*\n/).map(p => `<p>${esc(p)}</p>`).join("")}
       ${safeUrl(n.source) ? `<p class="src">Ringkasan artikel resmi Kompas Jaya Properti. <a href="${esc(n.source)}" target="_blank" rel="noopener">Baca artikel asli ${UP}</a></p>` : ""}
