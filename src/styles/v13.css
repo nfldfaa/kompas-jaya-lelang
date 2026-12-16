@@ -1418,3 +1418,34 @@ h2[data-split],.ps-title,.f-h{line-height:1.04!important}
   .lgx-time small{margin-top:2px}
 }
 @media (prefers-reduced-motion:reduce){.lgx-seal svg,.vx-hint .ph-i{animation:none}.vx-it{transition:none!important}}
+
+/* ===================== round 11: profile polish ===================== */
+/* Tentang Kami: a calmer statement, justified; the numbers keep only side separators */
+.ab-state{font:500 clamp(18px,1.55vw,24px)/1.6 var(--fd);letter-spacing:-.01em;text-align:justify;text-justify:inter-word;hyphens:auto;-webkit-hyphens:auto;text-wrap:wrap}
+.ab-facts{border-top:0}
+.ab-facts li{padding-top:0}
+/* Visi & Misi: moderate sizes, justified */
+.vx-q{font:600 clamp(22px,2.3vw,36px)/1.32 var(--fd);letter-spacing:-.02em;text-align:justify;text-justify:inter-word;hyphens:auto;-webkit-hyphens:auto;text-wrap:wrap}
+.vx-it p{text-align:justify;text-justify:inter-word;hyphens:auto;-webkit-hyphens:auto}
+@media (min-height:560px){
+  .vx.is-stage .vx-it p{font-size:clamp(19px,1.75vw,28px);line-height:1.38;letter-spacing:-.015em}
+}
+/* Layanan: only the two lines between the steps, in a soft tone */
+.sv-row:first-child .sv-ln{display:none}
+.sv-row:last-child{border-bottom:0}
+.sv-ln{background:var(--line)}
+/* Kantor Kami: same header as the other sections */
+.of-head{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(20px,4vw,64px);align-items:end}
+.of-head h2{margin-top:16px;font-size:var(--fs-h1)}
+.of-lead{max-width:44ch;color:var(--mute);font-size:clamp(16px,1.2vw,18px)}
+.office-sec .ofl{margin-top:clamp(40px,5vw,72px)}
+@media (max-width:1023px){
+  .vx.is-stage .vx-q{font-size:clamp(20px,3.2vw,30px)}
+}
+@media (max-width:767px){
+  .ab-state{font-size:17px;line-height:1.6}
+  .ab-facts li:nth-child(n+3){border-top:0;margin-top:28px}
+  .vx.is-stage .vx-q,.vx-q{font-size:clamp(18px,5vw,22px);line-height:1.4}
+  .vx.is-stage .vx-it p{font-size:clamp(17px,4.8vw,20px);line-height:1.42}
+  .of-head{grid-template-columns:1fr}
+}

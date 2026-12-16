@@ -560,7 +560,7 @@ function pageProfile() {
         <div><p class="label br">Layanan Kami</p><h2 id="sv-h" data-split>${L("Satu pintu,")}${L("tiga tahap.", "mute")}</h2></div>
         <p class="sv-lead" data-blur>Kami mendampingi pemilik aset dan pembeli lelang dari persiapan dokumen sampai bantuan balik nama.</p>
       </div>
-      <ol class="sv-list">${C.services.map((s, i) => `<li class="sv-row"><i class="sv-ln" aria-hidden="true"></i><span class="sv-n">${pad(i + 1)}</span><h3>${esc(s.t)}</h3><p>${esc(s.d)}</p><span class="sv-ico" aria-hidden="true">${I(svcIco[i] || "check")}</span></li>`).join("")}</ol>
+      <ol class="sv-list">${C.services.map((s, i) => `<li class="sv-row"><i class="sv-ln" aria-hidden="true"></i><span class="sv-n">${pad(i + 1)}</span><h3>${(([a, ...b]) => b.length ? `${esc(a)}<br>${esc(b.join(" "))}` : esc(a))(s.t.split(" "))}</h3><p>${esc(s.d)}</p><span class="sv-ico" aria-hidden="true">${I(svcIco[i] || "check")}</span></li>`).join("")}</ol>
     </div>
   </section>
 
@@ -607,7 +607,10 @@ function pageProfile() {
 
   <section class="sec office-sec">
     <div class="wrap">
-      <div class="shead"><div class="side"><p class="label br">Kantor Kami</p><p>Lima kantor layanan. Klik nama kantor untuk melihat alamat lengkap.</p></div><h2 data-split>${L("Kantor")}${L("Kami", "mute")}</h2></div>
+      <div class="of-head">
+        <div><p class="label br">Kantor Kami</p><h2 data-split>${L("Lima kantor,")}${L("satu layanan.", "mute")}</h2></div>
+        <p class="of-lead" data-blur>Klik nama kantor untuk melihat alamat lengkap, nomor telepon, dan petunjuk arah.</p>
+      </div>
       <div class="ofl" id="ofl">
         ${C.offices.map((x, i) => { const last = x.label ? x.label.replace(/^Kantor\s+/i, "") : x.city; return `<div class="ofl-row" data-oi="${i}">
           <button class="ofl-btn" type="button" aria-expanded="false" aria-controls="ofp-${i}" data-cursor="Lihat alamat"><span class="ofl-n">${pad(i + 1)}</span><span class="ofl-c">Kantor <em>${esc(last)}</em>${i === 0 ? `<span class="ofl-tag">Pusat</span>` : ""}</span><span class="ofl-m"><b>${esc(x.city)}</b>${esc(x.type)}</span><span class="ofl-pl" aria-hidden="true">${I("plus")}</span></button>
@@ -635,12 +638,15 @@ function bindProfile() {
   const fl = $("#oflFloat"), list = $("#ofl");
   if (!fl || !window.gsap || !matchMedia("(hover: hover) and (pointer: fine)").matches || innerWidth < 768) return;
   const qx = gsap.quickTo(fl, "x", { duration: .5, ease: "power3" }), qy = gsap.quickTo(fl, "y", { duration: .5, ease: "power3" }), qr = gsap.quickTo(fl, "rotate", { duration: .6, ease: "power3" });
-  let lx = 0;
-  list.addEventListener("pointermove", e => { qx(e.clientX + 28); qy(e.clientY - 140); qr(gsap.utils.clamp(-8, 8, (e.clientX - lx) * .4)); lx = e.clientX; });
+  let lx = 0, shown = false;
+  const X = e => e.clientX + 28, Y = e => e.clientY - 140;
+  /* the photo waits hidden at the page corner, so jump it to the pointer before it fades in instead of sliding over from there */
+  const place = e => { if (shown) return; shown = true; gsap.set(fl, { x: X(e), y: Y(e), rotate: 0 }); qx(X(e), X(e)); qy(Y(e), Y(e)); qr(0, 0); lx = e.clientX; };
+  list.addEventListener("pointermove", e => { if (!shown) return place(e); qx(X(e)); qy(Y(e)); qr(gsap.utils.clamp(-8, 8, (e.clientX - lx) * .4)); lx = e.clientX; });
   rows.forEach((r, i) => {
-    r.addEventListener("pointerenter", () => { $$("img", fl).forEach((im, k) => im.classList.toggle("on", k === i)); gsap.to(fl, { opacity: 1, scale: 1, duration: .4, ease: "power3.out", overwrite: "auto" }); });
+    r.addEventListener("pointerenter", e => { place(e); $$("img", fl).forEach((im, k) => im.classList.toggle("on", k === i)); gsap.to(fl, { opacity: 1, scale: 1, duration: .4, ease: "power3.out", overwrite: "auto" }); });
   });
-  list.addEventListener("pointerleave", () => gsap.to(fl, { opacity: 0, scale: .85, duration: .3, overwrite: "auto" }));
+  list.addEventListener("pointerleave", () => { shown = false; gsap.to(fl, { opacity: 0, scale: .85, duration: .3, overwrite: "auto" }); });
 }
 /* ---------- List Asset ---------- */
 const LS = { owner: "all", cat: "", prov: "", stat: "", sort: "near", shown: 12, q: "" };
