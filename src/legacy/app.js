@@ -956,14 +956,15 @@ const page404 = () => `<section class="phero"><div class="wrap"><p class="label 
 /* =========================================================
    DASHBOARD INTERNAL (#internal) — prototipe, data tersimpan di browser ini
    ========================================================= */
-const DT = { tab: "overview", q: "", stat: "", owner: "", showDel: false, theme: store.get("kjl.v1.theme", "dark"), dirty: false };
+const DT = { tab: "overview", q: "", stat: "", owner: "", showDel: false, theme: store.get("kjl.v2.theme", "light"), dirty: false };
+/* [key, label, icon, route, plain description shown under the page title, sidebar group] */
 const DTABS = [
-  ["overview", "Ringkasan", "squares-four", ""],
-  ["assets", "Aset", "house-line", "aset"],
-  ["news", "Berita", "newspaper", "berita"],
-  ["profile", "Profil & Organisasi", "tree-structure", "profil"],
-  ["settings", "Pengaturan Situs", "sliders-horizontal", "pengaturan"],
-  ["data", "Data & Demo", "database", "data"]
+  ["overview", "Ringkasan", "squares-four", "", "Gambaran website hari ini dan jalan pintas pekerjaan harian.", "Utama"],
+  ["assets", "Aset Lelang", "house-line", "aset", "Tambah, ubah, atau sembunyikan aset yang tampil di website.", "Isi website"],
+  ["news", "Berita", "newspaper", "berita", "Tulis dan kelola berita di halaman Berita.", "Isi website"],
+  ["profile", "Profil Perusahaan", "tree-structure", "profil", "Ubah tentang kami, struktur organisasi, legalitas, dan alamat kantor.", "Isi website"],
+  ["settings", "Kontak & Beranda", "sliders-horizontal", "pengaturan", "Ubah nomor WhatsApp, email, telepon, dan teks pembuka beranda.", "Pengaturan"],
+  ["data", "Cadangan & Demo", "database", "data", "Unduh cadangan data dan atur aset contoh untuk presentasi.", "Pengaturan"]
 ];
 const dHash = (tab, extra = "") => "#internal" + ((DTABS.find(t => t[0] === tab) || [])[3] ? "/" + DTABS.find(t => t[0] === tab)[3] : "") + extra;
 function enterDash(sub = "") {
@@ -981,16 +982,14 @@ function enterDash(sub = "") {
     $("#app").innerHTML = `<div class="db">
       <aside class="db-side" id="dbSide" aria-label="Menu dashboard">
         <a class="db-brand" href="#internal"><img src="assets/img/mark.svg" alt="" width="36" height="36"><span><b>Kompas Jaya</b><small>Dashboard Internal</small></span></a>
-        <p class="db-sec">Menu</p>
-        <nav class="db-nav">${DTABS.map(t => `<a href="${dHash(t[0])}" data-dt="${t[0]}">${I(t[2])}<span>${t[1]}</span></a>`).join("")}</nav>
-        <div class="db-side-card"><span class="dsc-ic">${I("rocket-launch")}</span><b>Siap diluncurkan?</b><small>Matikan data demo dan cek jadwal resmi sebelum website dipublikasikan.</small><a href="${dHash("data")}">Buka Data &amp; Demo ${I("arrow-right")}</a></div>
+        <nav class="db-nav" aria-label="Menu dashboard">${[...new Set(DTABS.map(t => t[5]))].map(g => `<p class="db-sec">${g}</p>${DTABS.filter(t => t[5] === g).map(t => `<a href="${dHash(t[0])}" data-dt="${t[0]}">${I(t[2])}<span>${t[1]}</span></a>`).join("")}`).join("")}</nav>
         <div class="db-side-foot"><a class="db-site" href="#home" target="_blank" rel="noopener">${I("arrow-square-out")}<span>Lihat website</span></a></div>
       </aside>
       <div class="db-scrim" id="dbScrim" hidden></div>
       <div class="db-main">
         <header class="db-top">
           <button type="button" class="db-ico db-menu" id="dbMenu" aria-label="Buka menu dashboard" aria-expanded="false" aria-controls="dbSide">${I("list")}</button>
-          <div class="db-title"><small id="dbCrumb">Dashboard</small><h1 id="dbH">Ringkasan</h1></div>
+          <div class="db-title"><small id="dbCrumb">Dashboard</small><h1 id="dbH">Ringkasan</h1><p class="db-desc" id="dbDesc"></p></div>
           <label class="db-search">${I("magnifying-glass")}<input id="dbGlobal" type="search" placeholder="Cari aset atau berita…" aria-label="Cari di dashboard"></label>
           <div class="db-top-r">
             <button type="button" class="db-theme" id="dbTheme" aria-label="Ganti mode terang atau gelap"><span class="dt-knob">${I("sun", "dt-sun")}${I("moon", "dt-moon")}</span></button>
@@ -1013,7 +1012,7 @@ function enterDash(sub = "") {
 /* light ↔ dark: circular reveal from the toggle (View Transitions), soft fade as fallback */
 function switchTheme(e) {
   const next = DT.theme === "dark" ? "light" : "dark";
-  const apply = () => { DT.theme = next; store.set("kjl.v1.theme", next); document.documentElement.dataset.dash = next; };
+  const apply = () => { DT.theme = next; store.set("kjl.v2.theme", next); document.documentElement.dataset.dash = next; };
   const b = $("#dbTheme").getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;
   if (document.startViewTransition && !reduce) {
     const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
@@ -1042,11 +1041,12 @@ function dashRender() {
   const isForm = DT.view !== "list" && (t[0] === "assets" || t[0] === "news");
   $("#dbH").textContent = isForm ? `${DT.view === "new" ? "Tambah" : "Edit"} ${t[0] === "assets" ? "Aset" : "Berita"}` : t[1];
   $("#dbCrumb").innerHTML = isForm ? `<a href="${dHash(t[0])}">${t[1]}</a> / ${DT.view === "new" ? "Baru" : "Edit"}` : "Dashboard";
+  $("#dbDesc").textContent = isForm ? "Isi kolom di bawah, lalu simpan. Pratinjau di samping menunjukkan tampilan di website." : t[4];
   const B = $("#dbBody");
   B.onclick = null; DT.dirty = false;
   if (isForm) { const list = t[0] === "assets" ? DB.assets : DB.news; const x = DT.view === "edit" ? list.find(y => y.id === DT.id) : null; if (DT.view === "edit" && !x) { B.innerHTML = `<div class="dpanel dempty">${I("warning-circle")}<p>Data tidak ditemukan.</p><a class="dbtn" href="${dHash(t[0])}">Kembali</a></div>`; return; } (t[0] === "assets" ? assetPage : newsPage)(B, x); }
   else ({ overview: dashOverview, assets: dashList, news: dashList, profile: dashProfile, settings: dashSettings, data: dashData })[t[0]](B);
-  if (window.gsap && !reduce) gsap.fromTo(B.children, { y: 18, opacity: 0, filter: "blur(6px)" }, { y: 0, opacity: 1, filter: "blur(0px)", duration: .6, stagger: .05, ease: "power3.out", clearProps: "filter,transform" });
+  if (window.gsap && !reduce) gsap.fromTo(B.querySelectorAll(":scope > *, :scope > .ov > *"), { y: 10, opacity: 0 }, { y: 0, opacity: 1, duration: .45, stagger: .04, ease: "power2.out", clearProps: "transform" });
 }
 function dashOverview(B) {
   const real = DB.assets.filter(a => !a.deleted);
@@ -1055,34 +1055,53 @@ function dashOverview(B) {
   const owners = {}; real.forEach(a => owners[a.owner] = (owners[a.owner] || 0) + 1);
   const ow = Object.entries(owners).sort((a, b) => b[1] - a[1]); const max = Math.max(1, ...ow.map(x => x[1]));
   const ns = news().slice(0, 4);
-  const byMonth = Array.from({ length: 8 }, (_, i) => { const d = new Date(); d.setMonth(d.getMonth() - 7 + i); const k = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; return real.filter(a => (a.date || "").startsWith(k)).length; });
-  const bm = Math.max(1, ...byMonth);
-  const hour = Number(new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", hour: "numeric", hour12: false }).format(new Date()));
+  const now = new Date();
+  const hour = Number(new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", hour: "numeric", hour12: false }).format(now));
   const greet = hour < 11 ? "Selamat pagi" : hour < 15 ? "Selamat siang" : hour < 18 ? "Selamat sore" : "Selamat malam";
+  const today = new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(now);
+  const checks = [
+    { ok: !demo, t: demo ? "Aset contoh masih tampil" : "Hanya data resmi yang tampil", d: demo ? "Matikan aset contoh sebelum website diluncurkan." : "Aset contoh sudah disembunyikan.", href: dHash("data"), cta: "Atur" },
+    { ok: act.length > 0, t: act.length ? `${act.length} jadwal lelang resmi aktif` : "Belum ada jadwal lelang resmi", d: act.length ? "Jadwal ini tampil di beranda." : "Tambahkan aset dengan jadwal lelang terbaru.", href: act.length ? dHash("assets") : dHash("assets", "/baru"), cta: act.length ? "Lihat" : "Tambah" },
+    { ok: true, t: `WhatsApp ${C.waLabel}`, d: "Nomor tujuan semua tombol kontak.", href: dHash("settings"), cta: "Ubah" }
+  ];
+  const todo = checks.filter(c => !c.ok).length;
+  const quick = [
+    ["house-line", "Tambah aset lelang", "Isi foto, harga limit, dan jadwal lelang.", dHash("assets", "/baru")],
+    ["newspaper", "Tulis berita", "Bagikan kegiatan atau kerja sama terbaru.", dHash("news", "/baru")],
+    ["phone", "Ubah kontak", "Nomor WhatsApp, email, dan telepon kantor.", dHash("settings")],
+    ["arrow-square-out", "Lihat website", "Cek tampilan seperti yang dilihat pengunjung.", "#home", true]
+  ];
   B.innerHTML = `
-    <section class="bn">
-      <div class="bn-hello"><div class="bh-glow" aria-hidden="true"></div><p>${greet}, Admin</p><h2>Kelola aset, berita, dan profil perusahaan dari satu tempat.</h2>
-        <div class="dw-acts"><a class="dbtn" href="${dHash("assets", "/baru")}">${I("plus")}Tambah Aset</a><a class="dbtn glass" href="${dHash("news", "/baru")}">${I("plus")}Tambah Berita</a></div></div>
-      ${dCard("Aset aktif", act.length, `dari ${real.length} aset resmi`, "calendar-check", "or", byMonth.map(v => v / bm * 100))}
-      ${dCard("Lelang berakhir", ended.length, "Arsip publik", "clock")}
-      ${dCard("Berita terbit", news().length, "Kemitraan & edukasi", "newspaper")}
-      ${dCard("Kantor layanan", C.offices.length, "Seluruh Indonesia", "buildings")}
-      <div class="dpanel bn-sched"><header><h3>Jadwal lelang terdekat</h3><a class="dlink" href="${dHash("assets")}">Kelola aset ${I("arrow-right")}</a></header>
-        ${nextUp.length ? `<ul class="dw-sched">${nextUp.map(a => { const p = a.date ? parts(a.date) : null; return `<li><span class="dw-date">${p ? `<b>${pad(p.d)}</b><small>${MON[p.m - 1]}</small>` : "<b>—</b>"}</span><span class="dw-t"><b>${esc(a.title)}</b><small>${esc(ownerLabel(a))} · ${esc(timeStr(a))}${a.demo ? " · data demo" : ""}</small></span>${dBadge(a)}</li>`; }).join("")}</ul>`
-        : `<div class="dempty">${I("calendar-blank")}<p>Belum ada jadwal lelang mendatang.</p><a class="dbtn" href="${dHash("assets", "/baru")}">${I("plus")}Tambah Aset</a></div>`}
+    <section class="ov">
+      <header class="ov-head">
+        <div><p class="ov-hi">${greet}, Admin</p><h2>Ringkasan website</h2><p class="ov-sub">${today}</p></div>
+        <div class="ov-cta"><a class="dbtn ghost" href="${dHash("news", "/baru")}">${I("plus")}Tulis berita</a><a class="dbtn" href="${dHash("assets", "/baru")}">${I("plus")}Tambah aset</a></div>
+      </header>
+      <div class="ov-kpi">
+        ${dCard("Lelang aktif", act.length, `dari ${real.length} aset resmi`, "calendar-check", "or")}
+        ${dCard("Lelang selesai", ended.length, "Tetap tampil sebagai arsip", "clock")}
+        ${dCard("Berita terbit", news().length, "Di halaman Berita", "newspaper")}
+        ${dCard("Kantor layanan", C.offices.length, "Di seluruh Indonesia", "buildings")}
       </div>
-      <div class="dpanel bn-own"><header><h3>Aset per Bank / PT</h3></header>
-        <ul class="dw-bars">${ow.map(([k, v]) => `<li><span>${esc(k)}</span><i style="--w:${v / max * 100}%"></i><b>${v}</b></li>`).join("")}</ul>
+      <div class="dpanel ov-quick"><header><div><h3>Mulai dari sini</h3><p>Pekerjaan yang paling sering dilakukan.</p></div></header>
+        <div class="qk">${quick.map(q => `<a href="${q[3]}"${q[4] ? ' target="_blank" rel="noopener"' : ""}><span class="qk-ic">${I(q[0])}</span><b>${q[1]}${I("arrow-right")}</b><small>${q[2]}</small></a>`).join("")}</div>
       </div>
-      <div class="dpanel bn-news"><header><h3>Berita terbaru</h3><a class="dlink" href="${dHash("news")}">Kelola berita ${I("arrow-right")}</a></header>
-        <ul class="dw-news">${ns.map(n => `<li><a href="${dHash("news", "/edit/" + encodeURIComponent(n.id))}">${n.logo ? `<span class="dw-th tx">${esc((n.partner || "K").slice(0, 2))}</span>` : `<img class="dw-th" src="${esc(n.thumb)}" alt="">`}<span><b>${esc(n.title)}</b><small>${fmtDate(n.date)} · ${esc(n.category || "Artikel")}</small></span>${I("pencil-simple")}</a></li>`).join("")}</ul>
+      <div class="ov-grid">
+        <div class="dpanel"><header><div><h3>Jadwal lelang terdekat</h3><p>Urut dari tanggal paling dekat.</p></div><a class="dlink" href="${dHash("assets")}">Semua aset ${I("arrow-right")}</a></header>
+          ${nextUp.length ? `<ul class="dw-sched">${nextUp.map(a => { const p = a.date ? parts(a.date) : null; return `<li><span class="dw-date">${p ? `<b>${pad(p.d)}</b><small>${MON[p.m - 1]}</small>` : "<b>—</b>"}</span><span class="dw-t"><b>${esc(a.title)}</b><small>${esc(ownerLabel(a))} · ${esc(timeStr(a))}${a.demo ? " · contoh" : ""}</small></span>${dBadge(a)}<a class="dib" href="${dHash("assets", "/edit/" + encodeURIComponent(a.id))}">${I("pencil-simple")}<span>Edit</span></a></li>`; }).join("")}</ul>`
+          : `<div class="dempty">${I("calendar-blank")}<p>Belum ada jadwal lelang mendatang.</p><a class="dbtn" href="${dHash("assets", "/baru")}">${I("plus")}Tambah aset</a></div>`}
+        </div>
+        <div class="dpanel"><header><div><h3>Perlu perhatian</h3><p>${todo ? `${todo} hal perlu dicek` : "Semua aman"}</p></div></header>
+          <ul class="dw-check">${checks.map(c => `<li class="${c.ok ? "ok" : "warn"}">${I(c.ok ? "check-circle" : "warning-circle")}<span><b>${esc(c.t)}</b><small>${c.d}</small></span><a class="dlink" href="${c.href}">${c.cta}</a></li>`).join("")}</ul>
+        </div>
       </div>
-      <div class="dpanel bn-stat"><header><h3>Status situs</h3></header>
-        <ul class="dw-check">
-          <li class="${demo ? "warn" : "ok"}">${I(demo ? "info" : "check-circle")}<span><b>Data demo ${demo ? "aktif" : "nonaktif"}</b><small>${demo ? "Matikan sebelum website diluncurkan." : "Hanya data resmi yang tampil."}</small></span></li>
-          <li class="${act.length ? "ok" : "warn"}">${I(act.length ? "check-circle" : "info")}<span><b>${act.length} jadwal resmi aktif</b><small>${act.length ? "Tampil di beranda." : "Tambahkan jadwal lelang terbaru."}</small></span></li>
-          <li class="ok">${I("check-circle")}<span><b>WhatsApp ${esc(C.waLabel)}</b><small>Tujuan semua tombol kontak.</small></span></li>
-        </ul>
+      <div class="ov-grid b">
+        <div class="dpanel"><header><div><h3>Berita terbaru</h3><p>Klik untuk mengubah.</p></div><a class="dlink" href="${dHash("news")}">Semua berita ${I("arrow-right")}</a></header>
+          <ul class="dw-news">${ns.map(n => `<li><a href="${dHash("news", "/edit/" + encodeURIComponent(n.id))}">${n.logo ? `<span class="dw-th tx">${esc((n.partner || "K").slice(0, 2))}</span>` : `<img class="dw-th" src="${esc(n.thumb)}" alt="">`}<span><b>${esc(n.title)}</b><small>${fmtDate(n.date)} · ${esc(n.category || "Artikel")}</small></span>${I("pencil-simple")}</a></li>`).join("")}</ul>
+        </div>
+        <div class="dpanel"><header><div><h3>Aset per bank / PT</h3><p>Jumlah aset dari tiap pemilik.</p></div></header>
+          <ul class="dw-bars">${ow.map(([k, v]) => `<li><span>${esc(k)}</span><i style="--w:${v / max * 100}%"></i><b>${v}</b></li>`).join("")}</ul>
+        </div>
       </div>
     </section>`;
 }
@@ -1115,7 +1134,7 @@ function dashList(B) {
           <span class="dt-main" role="cell">${isA ? `<img src="${esc(IMG(x.photos?.[0], 320) || "assets/img/papan.jpg")}" alt="">` : x.logo ? `<span class="dw-th tx">${esc((x.partner || "K").slice(0, 2))}</span>` : `<img src="${esc(x.thumb || "assets/img/papan.jpg")}" alt="">`}<span><b>${esc(x.title)}</b><small>${isA ? esc(x.owner) + (x.city ? " · " + esc(x.city) : "") + (x.lot ? " · " + esc(x.lot) : "") : esc(x.excerpt || "").slice(0, 80)}</small></span></span>
           <span role="cell" class="dt-c"><em>${isA ? "Jadwal" : "Tanggal"}</em>${isA ? (x.date ? fmtDate(x.date) + `<small>${esc(timeStr(x))}</small>` : "Menunggu jadwal") : fmtDate(x.date)}</span>
           <span role="cell" class="dt-c"><em>${isA ? "Status" : "Kategori"}</em>${isA ? dBadge(x) : `<span class="dbadge">${esc(x.category || "Artikel")}</span>`}</span>
-          <span role="cell" class="dt-act">${x.deleted ? `<button type="button" class="dib" data-restore="${esc(x.id)}" title="Pulihkan">${I("arrow-counter-clockwise")}<span>Pulihkan</span></button>` : `<a class="dib" href="#${isA ? "asset" : "berita"}-${esc(x.id)}" target="_blank" rel="noopener" title="Lihat di website">${I("eye")}<span class="sr">Lihat</span></a><a class="dib" href="${edit(x.id)}" title="Edit">${I("pencil-simple")}<span class="sr">Edit</span></a><button type="button" class="dib danger" data-del="${esc(x.id)}" title="Hapus">${I("trash")}<span class="sr">Hapus</span></button>`}</span>
+          <span role="cell" class="dt-act">${x.deleted ? `<button type="button" class="dib" data-restore="${esc(x.id)}" title="Pulihkan">${I("arrow-counter-clockwise")}<span>Pulihkan</span></button>` : `<a class="dib" href="#${isA ? "asset" : "berita"}-${esc(x.id)}" target="_blank" rel="noopener" title="Lihat di website">${I("eye")}<span class="sr">Lihat</span></a><a class="dib" href="${edit(x.id)}" title="Edit">${I("pencil-simple")}<span>Edit</span></a><button type="button" class="dib danger" data-del="${esc(x.id)}" title="Hapus">${I("trash")}<span class="sr">Hapus</span></button>`}</span>
         </div>`).join("") || `<div class="dempty">${I("magnifying-glass")}<p>Tidak ada data yang cocok.</p></div>`}
       </div>
     </div>`;
