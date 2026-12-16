@@ -120,9 +120,9 @@ function demoAssets() {
   const iso = d => { const x = new Date(t.getFullYear(), t.getMonth(), t.getDate() + d); return `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`; };
   const base = { demo: true, owner: "Lainnya", province: "", method: "Open Bidding", organizer: "KPKNL", platform: "lelang.go.id", limit: null, deposit: null, lot: "", certificate: "", buildingArea: "", floors: "", bedrooms: "", docs: [], description: "Data ilustrasi untuk meninjau desain, bukan aset lelang nyata." };
   return [
-    { ...base, id: "contoh-1", name: "Rumah Modern Dua Lantai", title: "Rumah Tinggal Dua Lantai dengan Kolam Renang", category: "Tanah & Bangunan", address: "Lokasi diumumkan bersama jadwal resmi", city: "Kota Semarang", province: "Jawa Tengah", date: iso(3), time: "10:00", landArea: "", photos: [PH.pool] },
+    { ...base, id: "contoh-1", name: "Rumah Modern Kolam Renang", title: "Rumah Modern Satu Lantai dengan Kolam Renang", category: "Tanah & Bangunan", address: "Lokasi diumumkan bersama jadwal resmi", city: "Kota Semarang", province: "Jawa Tengah", date: iso(3), time: "10:00", landArea: "", photos: [PH.pool] },
     { ...base, id: "contoh-2", name: "Villa Tropis Teras Terbuka", title: "Villa Tropis dengan Teras Terbuka", category: "Tanah & Bangunan", address: "Lokasi diumumkan bersama jadwal resmi", city: "Kab. Bandung Barat", province: "Jawa Barat", date: iso(6), time: "13:30", landArea: "", photos: [PH.villa] },
-    { ...base, id: "contoh-3", name: "Hunian Kontemporer", title: "Rumah Modern di Kawasan Hunian", category: "Tanah & Bangunan", address: "Lokasi diumumkan bersama jadwal resmi", city: "Kota Surabaya", province: "Jawa Timur", date: iso(13), time: "09:00", landArea: "", photos: [PH.dusk] },
+    { ...base, id: "contoh-3", name: "Rumah Klasik Batu Alam", title: "Rumah Klasik Berfasad Batu Alam", category: "Tanah & Bangunan", address: "Lokasi diumumkan bersama jadwal resmi", city: "Kota Surabaya", province: "Jawa Timur", date: iso(13), time: "09:00", landArea: "", photos: [PH.dusk] },
     { ...base, id: "contoh-4", name: "Hunian Siap Huni", title: "Rumah Siap Huni dengan Carport", category: "Tanah & Bangunan", address: "Lokasi diumumkan bersama jadwal resmi", city: "Jakarta Selatan", province: "DKI Jakarta", date: iso(24), time: "", landArea: "", photos: [PH.white] }
   ];
 }
