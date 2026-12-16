@@ -1088,7 +1088,7 @@ function dashOverview(B) {
       </div>
       <div class="ov-grid">
         <div class="dpanel"><header><div><h3>Jadwal lelang terdekat</h3><p>Urut dari tanggal paling dekat.</p></div><a class="dlink" href="${dHash("assets")}">Semua aset ${I("arrow-right")}</a></header>
-          ${nextUp.length ? `<ul class="dw-sched">${nextUp.map(a => { const p = a.date ? parts(a.date) : null; return `<li><span class="dw-date">${p ? `<b>${pad(p.d)}</b><small>${MON[p.m - 1]}</small>` : "<b>—</b>"}</span><span class="dw-t"><b>${esc(a.title)}</b><small>${esc(ownerLabel(a))} · ${esc(timeStr(a))}${a.demo ? " · contoh" : ""}</small></span>${dBadge(a)}<a class="dib" href="${dHash("assets", "/edit/" + encodeURIComponent(a.id))}">${I("pencil-simple")}<span>Edit</span></a></li>`; }).join("")}</ul>`
+          ${nextUp.length ? `<ul class="dw-sched">${nextUp.map(a => { const p = a.date ? parts(a.date) : null; return `<li><span class="dw-date">${p ? `<b>${pad(p.d)}</b><small>${MON[p.m - 1]}</small>` : "<b>—</b>"}</span><span class="dw-t"><b>${esc(a.title)}</b><small>${esc(ownerLabel(a))} · ${esc(timeStr(a))}${a.demo ? " · contoh" : ""}</small></span>${dBadge(a)}<a class="dib" href="${dHash("assets", "/edit/" + encodeURIComponent(a.id))}" aria-label="Edit ${esc(a.title)}" title="Edit">${I("pencil-simple")}<span aria-hidden="true">Edit</span></a></li>`; }).join("")}</ul>`
           : `<div class="dempty">${I("calendar-blank")}<p>Belum ada jadwal lelang mendatang.</p><a class="dbtn" href="${dHash("assets", "/baru")}">${I("plus")}Tambah aset</a></div>`}
         </div>
         <div class="dpanel"><header><div><h3>Perlu perhatian</h3><p>${todo ? `${todo} hal perlu dicek` : "Semua aman"}</p></div></header>
