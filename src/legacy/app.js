@@ -967,13 +967,83 @@ const DTABS = [
   ["data", "Cadangan & Demo", "database", "data", "Unduh cadangan data dan atur aset contoh untuk presentasi.", "Pengaturan"]
 ];
 const dHash = (tab, extra = "") => "#internal" + ((DTABS.find(t => t[0] === tab) || [])[3] ? "/" + DTABS.find(t => t[0] === tab)[3] : "") + extra;
+/* sign-in gate for the internal dashboard. Prototype only: checked in the browser, not on a server. */
+const AUTH_KEY = "kjl.v2.auth";
+const auth = {
+  get() { try { return JSON.parse(sessionStorage.getItem(AUTH_KEY) || "null") || store.get(AUTH_KEY, null); } catch (e) { return store.get(AUTH_KEY, null); } },
+  set(email, remember) { const v = { email, at: Date.now() }; try { sessionStorage.setItem(AUTH_KEY, JSON.stringify(v)); } catch (e) {} if (remember) store.set(AUTH_KEY, v); },
+  clear() { try { sessionStorage.removeItem(AUTH_KEY); } catch (e) {} try { localStorage.removeItem(AUTH_KEY); } catch (e) {} }
+};
+function dashLogin(sub = "") {
+  killAnim(); clearInterval(cdTimer); cdTimer = null;
+  if (document.body.classList.contains("menu-open")) toggleMenu(false);
+  document.body.classList.add("is-dash", "is-login");
+  document.documentElement.dataset.dash = DT.theme;
+  document.title = "Masuk — Dashboard Internal — " + TITLE;
+  const live = DB.assets.filter(a => !a.deleted && !a.demo).length, news = DB.news.filter(n => !n.deleted).length;
+  $("#app").innerHTML = `<div class="lg">
+    <section class="lg-side">
+      <header class="lg-head">
+        <a class="lg-brand" href="#home"><img src="assets/img/mark.svg" alt="" width="36" height="36"><span><b>Kompas Jaya</b><small>Dashboard Internal</small></span></a>
+        <button type="button" class="db-theme" id="dbTheme" aria-label="Ganti mode terang atau gelap"><span class="dt-knob">${I("sun", "dt-sun")}${I("moon", "dt-moon")}</span></button>
+      </header>
+      <div class="lg-box">
+        <h1>Masuk ke dashboard</h1>
+        <p class="lg-sub">Kelola aset lelang, berita, dan kontak yang tampil di website.</p>
+        <form class="lg-form" id="lgForm" novalidate>
+          <div class="lg-f"><label for="lgEmail">Email</label><div class="lg-in">${I("envelope-simple")}<input id="lgEmail" type="email" inputmode="email" autocomplete="username" placeholder="nama@email.com" aria-describedby="lgErr"></div></div>
+          <div class="lg-f"><label for="lgPass">Kata sandi</label><div class="lg-in">${I("lock")}<input id="lgPass" type="password" autocomplete="current-password" placeholder="Minimal 6 karakter" aria-describedby="lgErr"><button type="button" class="lg-eye" id="lgEye" aria-label="Tampilkan kata sandi" aria-pressed="false">${I("eye", "lg-show")}${I("eye-slash", "lg-hide")}</button></div></div>
+          <p class="lg-err" id="lgErr" role="alert" hidden></p>
+          <label class="lg-chk"><input type="checkbox" id="lgRem"><span>Ingat saya di perangkat ini</span></label>
+          <button type="submit" class="dbtn lg-btn" id="lgBtn"><span>Masuk</span>${I("arrow-right")}</button>
+        </form>
+        <p class="lg-note">${I("info")}<span>Versi prototipe, belum terhubung ke server. Email dan kata sandi apa pun dengan format yang benar bisa dipakai untuk mencoba.</span></p>
+      </div>
+      <a class="lg-back" href="#home">${I("arrow-left")}Kembali ke website</a>
+    </section>
+    <aside class="lg-art" aria-hidden="true">
+      <img src="assets/img/hero.jpg" alt="">
+      <div class="lg-cap">
+        <span class="lg-chip">Balai Lelang Kompas Jaya Properti</span>
+        <p>Satu tempat untuk mengatur jadwal lelang, berita, dan kontak di website.</p>
+        <div class="lg-mini"><div><b>${live}</b><small>Aset tercatat</small></div><div><b>${news}</b><small>Berita terbit</small></div></div>
+      </div>
+    </aside>
+  </div>`;
+  $("#dbTheme").onclick = e => switchTheme(e);
+  const f = $("#lgForm"), em = $("#lgEmail"), pw = $("#lgPass"), err = $("#lgErr"), btn = $("#lgBtn");
+  const show = (msg, el) => { err.textContent = msg; err.hidden = !msg; [em, pw].forEach(x => x.removeAttribute("aria-invalid")); if (el) { el.setAttribute("aria-invalid", "true"); el.focus(); } };
+  $("#lgEye").onclick = e => { const on = pw.type === "password"; pw.type = on ? "text" : "password"; e.currentTarget.setAttribute("aria-pressed", on); e.currentTarget.setAttribute("aria-label", on ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"); pw.focus(); };
+  [em, pw].forEach(x => x.addEventListener("input", () => { if (!err.hidden) show(""); }));
+  f.onsubmit = e => {
+    e.preventDefault();
+    const mail = em.value.trim();
+    if (!mail) return show("Masukkan email Anda.", em);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)) return show("Format email belum benar, contoh nama@email.com.", em);
+    if (pw.value.length < 6) return show("Kata sandi minimal 6 karakter.", pw);
+    show(""); btn.disabled = true; btn.classList.add("is-busy"); btn.querySelector("span").textContent = "Memeriksa…";
+    setTimeout(() => { auth.set(mail, $("#lgRem").checked); document.body.classList.remove("is-login"); enterDash(sub); toast("Selamat datang kembali."); }, reduce ? 0 : 550);
+  };
+  window.scrollTo(0, 0);
+  if (window.gsap && !reduce) {
+    gsap.from(".lg-box > *, .lg-head, .lg-back", { y: 12, opacity: 0, duration: .5, stagger: .05, ease: "power2.out", clearProps: "all" });
+    gsap.from(".lg-art img", { scale: 1.06, duration: 1.4, ease: "power2.out", clearProps: "all" });
+  }
+  setTimeout(() => em.focus({ preventScroll: true }), reduce ? 0 : 300);
+}
+function dashLogout() {
+  const go = () => { DT.dirty = false; auth.clear(); history.replaceState(null, "", "#internal"); route._last = "#internal"; dashLogin(""); toast("Anda sudah keluar."); };
+  if (DT.dirty) return confirmBox("Keluar dari dashboard?", "Perubahan yang belum disimpan akan hilang.", "Keluar", go);
+  go();
+}
 function enterDash(sub = "") {
   killAnim(); clearInterval(cdTimer); cdTimer = null;
   if (document.body.classList.contains("menu-open")) toggleMenu(false);
   const fresh = !document.body.classList.contains("is-dash") || !$(".db");
-  document.body.classList.add("is-dash");
+  document.body.classList.add("is-dash"); document.body.classList.remove("is-login");
   document.documentElement.dataset.dash = DT.theme;
   document.title = "Dashboard Internal — " + TITLE;
+  const me = (auth.get() || {}).email || "";
   /* sub-route: "", "aset", "aset/baru", "aset/edit/<id>", "berita", ... */
   const [sec, act, id] = sub.split("/");
   const tab = (DTABS.find(t => t[3] === (sec || "")) || DTABS[0])[0];
@@ -993,7 +1063,8 @@ function enterDash(sub = "") {
           <label class="db-search">${I("magnifying-glass")}<input id="dbGlobal" type="search" placeholder="Cari aset atau berita…" aria-label="Cari di dashboard"></label>
           <div class="db-top-r">
             <button type="button" class="db-theme" id="dbTheme" aria-label="Ganti mode terang atau gelap"><span class="dt-knob">${I("sun", "dt-sun")}${I("moon", "dt-moon")}</span></button>
-            <div class="db-user"><span>AD</span><div><b>Admin</b><small>Kompas Jaya</small></div></div>
+            <div class="db-user" title="${esc(me)}"><span>AD</span><div><b>Admin</b><small>${esc(me || "Kompas Jaya")}</small></div></div>
+            <button type="button" class="db-theme db-out" id="dbOut" aria-label="Keluar dari dashboard" title="Keluar">${I("sign-out")}</button>
           </div>
         </header>
         <div class="db-body" id="dbBody" tabindex="-1"></div>
@@ -1001,6 +1072,7 @@ function enterDash(sub = "") {
       </div>
     </div>`;
     $("#dbTheme").onclick = e => switchTheme(e);
+    $("#dbOut").onclick = dashLogout;
     $("#dbMenu").onclick = () => dashSide(!$(".db").classList.contains("side-open"));
     $("#dbScrim").onclick = () => dashSide(false);
     $("#dbGlobal").addEventListener("keydown", e => { if (e.key === "Enter") { DT.q = e.target.value; location.hash = dHash("assets"); } });
@@ -1030,7 +1102,7 @@ function dashSide(open) {
 }
 function leaveDash() {
   if (!document.body.classList.contains("is-dash")) return;
-  document.body.classList.remove("is-dash"); delete document.documentElement.dataset.dash;
+  document.body.classList.remove("is-dash", "is-login"); delete document.documentElement.dataset.dash;
   renderFooter(); syncContact();
 }
 const dCard = (label, val, sub, ic, tone = "", bars = null) => `<div class="dc-stat ${tone}"><div class="dc-top"><span class="dc-ic">${I(ic)}</span><small>${label}</small></div><b>${val}</b>${sub ? `<em>${sub}</em>` : ""}${bars ? `<span class="dc-spark" aria-hidden="true">${bars.map(v => `<i style="--h:${Math.max(8, v)}%"></i>`).join("")}</span>` : ""}</div>`;
@@ -1980,7 +2052,7 @@ const ALIAS = { "list-asset": "aset", "struktur-organisasi": "profile", "admin":
 function route() {
   let h = decodeURIComponent(location.hash.slice(1)) || "home";
   if (ALIAS[h]) { history.replaceState(null, "", "#" + ALIAS[h]); h = ALIAS[h]; }
-  if (h === "internal" || h.startsWith("internal/")) { if (DT.dirty && document.body.classList.contains("is-dash")) { const want = "#" + h; history.replaceState(null, "", route._last || "#internal"); confirmBox("Buang perubahan?", "Perubahan yang belum disimpan akan hilang.", "Buang", () => { DT.dirty = false; location.hash = want; }); return; } route._last = "#" + h; return enterDash(h.slice(9)); }
+  if (h === "internal" || h.startsWith("internal/")) { if (DT.dirty && document.body.classList.contains("is-dash")) { const want = "#" + h; history.replaceState(null, "", route._last || "#internal"); confirmBox("Buang perubahan?", "Perubahan yang belum disimpan akan hilang.", "Buang", () => { DT.dirty = false; location.hash = want; }); return; } route._last = "#" + h; return auth.get() ? enterDash(h.slice(9)) : dashLogin(h.slice(9)); }
   route._last = "#" + h;
   leaveDash();
   let html, after, key = h, light = false, scrollTo = null, title = TITLE;
