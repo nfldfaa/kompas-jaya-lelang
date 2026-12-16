@@ -1715,6 +1715,10 @@ html[data-dash] .modal-card{border-radius:16px}
   .ov-kpi,.qk{grid-template-columns:repeat(2,minmax(0,1fr))}
   .ov-grid,.ov-grid.b{grid-template-columns:1fr}
   .db-desc{max-width:44ch}
+  .fp-side{order:0}
+  .fp-prev{max-width:none}
+  .fp-side .fpv-body{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:16px;align-items:start}
+  .fp-side .fpv-dl{margin:0}
 }
 @media (max-width:899px){
   .db{grid-template-columns:1fr}
@@ -1737,4 +1741,6 @@ html[data-dash] .modal-card{border-radius:16px}
   .dw-sched li .dib{grid-column:3;grid-row:1/span 2}
   .dw-sched li .dib span{display:none}
   .dw-check li .dlink{align-self:flex-start}
+  .fp-side .fpv-body{grid-template-columns:1fr}
+  .fp-side .fpv-dl{margin:14px 0 0}
 }
