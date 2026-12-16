@@ -501,7 +501,7 @@ function bindContact() {
 function pageProfile() {
   const o = KJ.org;
   const nPos = 3 + o.divisions.reduce((n, d) => n + 1 + d.subs.length, 0);
-  const person = (p, role, cls = "") => `<article class="og-card ${cls}"><span class="og-ph">${p.photo ? `<img src="${esc(p.photo)}" alt="Foto ilustrasi ${esc(p.pos)}" loading="lazy">` : ""}</span><span class="og-t"><small>${esc(role)}</small><b>${esc(p.pos)}</b></span></article>`;
+  const person = (p, role, cls = "") => `<article class="sx-card ${cls}"><span class="sx-ph">${p.photo ? `<img src="${esc(p.photo)}" alt="Foto ilustrasi ${esc(p.pos)}" loading="lazy">` : ""}</span><span class="sx-t"><small>${esc(role)}</small><b>${esc(p.pos)}</b></span></article>`;
   const yrs = new Date().getFullYear() - 1999;
   const misIco = ["seal-check", "handshake", "users-three", "globe", "shield-check"], svcIco = ["file-text", "gavel", "house-line"];
   return `
@@ -534,23 +534,23 @@ function pageProfile() {
     </div>
   </section>
 
-  <section class="vm" id="visi-misi" aria-labelledby="vm-h" style="--n:${C.mission.length}">
-    <div class="vm-stage">
-      <span class="vm-big" aria-hidden="true">01</span>
-      <div class="wrap vm-in">
-        <h2 id="vm-h" class="sr">Visi dan Misi</h2>
-        <div class="vm-vis">
+  <section class="vx" id="visi-misi" aria-labelledby="vx-h" style="--n:${C.mission.length}">
+    <div class="vx-stage">
+      <span class="vx-big" aria-hidden="true">01</span>
+      <div class="wrap vx-in">
+        <h2 id="vx-h" class="sr">Visi dan Misi</h2>
+        <div class="vx-vis">
           <p class="label br gold">Visi</p>
-          <p class="vm-q" data-vq>${esc(C.vision)}</p>
-          <p class="vm-sp">${I("star-four-fill")}<span>Semangat kami: <b>${esc(C.spirit)}</b></span></p>
+          <p class="vx-q" data-vq>${esc(C.vision)}</p>
+          <p class="vx-sp">${I("star-four-fill")}<span>Semangat kami: <b>${esc(C.spirit)}</b></span></p>
         </div>
-        <div class="vm-mis">
-          <div class="vm-head"><p class="label br gold">Misi</p><p class="vm-count" aria-hidden="true"><b>01</b>/${pad(C.mission.length)}</p></div>
-          <ol class="vm-list">${C.mission.map((m, i) => `<li class="vm-it${i ? "" : " on"}" data-vi="${i}"><span class="vm-n">${pad(i + 1)}</span><span class="vm-ico" aria-hidden="true">${I(misIco[i] || "check")}</span><p>${esc(m)}</p></li>`).join("")}</ol>
-          <div class="vm-seg" aria-hidden="true">${C.mission.map(() => `<i><em></em></i>`).join("")}</div>
+        <div class="vx-mis">
+          <div class="vx-head"><p class="label br gold">Misi</p><p class="vx-count" aria-hidden="true"><b>01</b>/${pad(C.mission.length)}</p></div>
+          <ol class="vx-list">${C.mission.map((m, i) => `<li class="vx-it${i ? "" : " on"}" data-vi="${i}"><span class="vx-n">${pad(i + 1)}</span><span class="vx-ico" aria-hidden="true">${I(misIco[i] || "check")}</span><p>${esc(m)}</p></li>`).join("")}</ol>
+          <div class="vx-seg" aria-hidden="true">${C.mission.map(() => `<i><em></em></i>`).join("")}</div>
         </div>
       </div>
-      <p class="vm-hint" aria-hidden="true">${I("arrow-down")} Gulir untuk misi berikutnya</p>
+      <p class="vx-hint" aria-hidden="true">${I("arrow-down")} Gulir untuk misi berikutnya</p>
     </div>
   </section>
 
@@ -564,23 +564,23 @@ function pageProfile() {
     </div>
   </section>
 
-  <section class="sec og" id="struktur" aria-labelledby="og-h">
+  <section class="sec sx" id="struktur" aria-labelledby="sx-h">
     <div class="wrap">
-      <div class="og-head">
-        <div><p class="label br">Struktur Organisasi</p><h2 id="og-h" data-split>${L("Struktur")}${L("Organisasi", "mute")}</h2></div>
-        <p class="og-lead" data-blur>${nPos} posisi dalam ${o.divisions.length} divisi utama, dipimpin Direktur dan diawasi Dewan Komisaris.</p>
+      <div class="sx-head">
+        <div><p class="label br">Struktur Organisasi</p><h2 id="sx-h" data-split>${L("Struktur")}${L("Organisasi", "mute")}</h2></div>
+        <p class="sx-lead" data-blur>${nPos} posisi dalam ${o.divisions.length} divisi utama, dipimpin Direktur dan diawasi Dewan Komisaris.</p>
       </div>
-      <div class="og-body">
-        <i class="og-rail" aria-hidden="true"><em></em></i>
-        <div class="og-lv"><p class="og-tag"><span>01</span>Pengawasan</p><div class="og-row">${person({ pos: o.board, photo: o.boardPhoto }, "Mengawasi jalannya perusahaan", "hl")}</div></div>
-        <div class="og-lv"><p class="og-tag"><span>02</span>Pimpinan</p><div class="og-row">${person(o.director, "Memimpin perusahaan")}</div></div>
-        <div class="og-lv"><p class="og-tag"><span>03</span>Operasional</p><div class="og-row">${person(o.gm, "Koordinator operasional")}<div class="og-staff"><small>Fungsi pendukung</small>${o.staff.map(x => `<span>${I("seal-check-fill")}${esc(x)}</span>`).join("")}</div></div></div>
-        <div class="og-lv"><p class="og-tag"><span>04</span>Divisi</p><div class="og-divs">${o.divisions.map((d, i) => `<div class="og-div">
+      <div class="sx-body">
+        <i class="sx-rail" aria-hidden="true"><em></em></i>
+        <div class="sx-lv"><p class="sx-tag"><span>01</span>Pengawasan</p><div class="sx-row">${person({ pos: o.board, photo: o.boardPhoto }, "Mengawasi jalannya perusahaan", "hl")}</div></div>
+        <div class="sx-lv"><p class="sx-tag"><span>02</span>Pimpinan</p><div class="sx-row">${person(o.director, "Memimpin perusahaan")}</div></div>
+        <div class="sx-lv"><p class="sx-tag"><span>03</span>Operasional</p><div class="sx-row">${person(o.gm, "Koordinator operasional")}<div class="sx-staff"><small>Fungsi pendukung</small>${o.staff.map(x => `<span>${I("seal-check-fill")}${esc(x)}</span>`).join("")}</div></div></div>
+        <div class="sx-lv"><p class="sx-tag"><span>04</span>Divisi</p><div class="sx-divs">${o.divisions.map((d, i) => `<div class="sx-div">
           ${person(d, "Divisi " + pad(i + 1))}
           <ul>${d.subs.map(x => `<li>${x.photo ? `<img src="${esc(x.photo)}" alt="" loading="lazy">` : "<i></i>"}<span><b>${esc(x.pos)}</b><small>${x.chain ? "Membawahi jabatan berikutnya" : "Melapor ke kepala divisi"}</small></span></li>`).join("")}</ul>
         </div>`).join("")}</div></div>
       </div>
-      <p class="og-note">Foto ilustrasi. Foto dan nama personel resmi menyusul dari perusahaan.</p>
+      <p class="sx-note">Foto ilustrasi. Foto dan nama personel resmi menyusul dari perusahaan.</p>
     </div>
   </section>
 
@@ -1613,7 +1613,7 @@ function animate() {
 
 /* profile page: blur → sharp words, a sticky Visi & Misi stage that changes on scroll like the hero, rails that fill */
 function pfSetup() {
-  if (!$(".ab, .vm, .og, .lgx")) return;
+  if (!$(".ab, .vx, .sx, .lgx")) return;
   const amp = innerWidth < 768 ? .55 : 1, sharp = { opacity: 1, filter: "blur(0px)", y: 0, ease: "none" };
   /* Tentang Kami: the photo opens up, the statement sharpens word by word, the numbers count with the scroll */
   if ($(".ab")) {
@@ -1626,15 +1626,15 @@ function pfSetup() {
     $$(".ab-facts [data-count]").forEach(el => { const o = { v: +el.dataset.from || 0 }; el.textContent = o.v; gsap.to(o, { v: +el.dataset.count, ease: "none", onUpdate: () => el.textContent = Math.round(o.v), scrollTrigger: fT }); });
   }
   /* Visi & Misi: the stage holds still while each mission takes its turn, the bar fills like the hero's */
-  const vm = $(".vm");
+  const vm = $(".vx");
   if (vm) {
-    const its = $$(".vm-it", vm), segs = $$(".vm-seg em", vm), cnt = $(".vm-count b", vm), big = $(".vm-big", vm), N = its.length, tall = matchMedia("(min-height: 560px)");
+    const its = $$(".vx-it", vm), segs = $$(".vx-seg em", vm), cnt = $(".vx-count b", vm), big = $(".vx-big", vm), N = its.length, tall = matchMedia("(min-height: 560px)");
     let cur = -1;
     const show = i => { if (i === cur) return; cur = i; its.forEach((el, k) => { el.classList.toggle("on", k === i); el.classList.toggle("was", k < i); }); if (cnt) cnt.textContent = pad(i + 1); if (big) big.textContent = pad(i + 1); };
     vm.classList.add("is-stage"); show(0);
     gsap.fromTo(vm, { clipPath: "inset(0% 3% 0% 3% round 48px)" }, { clipPath: "inset(0% 0% 0% 0% round 28px)", ease: "none", scrollTrigger: { trigger: vm, start: "top bottom", end: "top 30%", scrub: true } });
     gsap.fromTo(blurText($("[data-vq]", vm)), { opacity: .1, filter: "blur(12px)", yPercent: 14 }, { opacity: 1, filter: "blur(0px)", yPercent: 0, ease: "none", stagger: .12, scrollTrigger: { trigger: vm, start: "top 80%", end: "top 5%", scrub: .5 } });
-    gsap.fromTo(".vm-sp, .vm-head", { y: 30 * amp, opacity: 0 }, { y: 0, opacity: 1, ease: "none", stagger: .15, scrollTrigger: { trigger: vm, start: "top 60%", end: "top 10%", scrub: .5 } });
+    gsap.fromTo(".vx-sp, .vx-head", { y: 30 * amp, opacity: 0 }, { y: 0, opacity: 1, ease: "none", stagger: .15, scrollTrigger: { trigger: vm, start: "top 60%", end: "top 10%", scrub: .5 } });
     ScrollTrigger.create({ trigger: vm, start: "top top", end: "bottom bottom", onUpdate: self => {
       if (!tall.matches) return;
       const p = self.progress * N;
@@ -1649,13 +1649,13 @@ function pfSetup() {
       .fromTo([...r.children].filter(c => !c.classList.contains("sv-ln")), { y: 40 * amp, opacity: .1, filter: "blur(10px)" }, { ...sharp, stagger: .12 }, 0);
   });
   /* Struktur Organisasi: the rail fills top to bottom, each level lights up and sharpens as it is reached */
-  const og = $(".og-body");
-  if (og) {
-    gsap.fromTo(".og", { clipPath: "inset(0% 3% 0% 3% round 48px)" }, { clipPath: "inset(0% 0% 0% 0% round 28px)", ease: "none", scrollTrigger: { trigger: ".og", start: "top bottom", end: "top 30%", scrub: true } });
-    gsap.fromTo(".og-rail em", { scaleY: 0 }, { scaleY: 1, ease: "none", scrollTrigger: { trigger: og, start: "top 70%", end: "bottom 70%", scrub: .4 } });
-    $$(".og-lv", og).forEach(lv => {
+  const sx = $(".sx-body");
+  if (sx) {
+    gsap.fromTo(".sx", { clipPath: "inset(0% 3% 0% 3% round 48px)" }, { clipPath: "inset(0% 0% 0% 0% round 28px)", ease: "none", scrollTrigger: { trigger: ".sx", start: "top bottom", end: "top 30%", scrub: true } });
+    gsap.fromTo(".sx-rail em", { scaleY: 0 }, { scaleY: 1, ease: "none", scrollTrigger: { trigger: sx, start: "top 70%", end: "bottom 70%", scrub: .4 } });
+    $$(".sx-lv", sx).forEach(lv => {
       ScrollTrigger.create({ trigger: lv, start: "top 70%", onEnter: () => lv.classList.add("on"), onLeaveBack: () => lv.classList.remove("on") });
-      gsap.fromTo([$(".og-tag", lv), ...$$(".og-row > *, .og-divs > *", lv)], { y: 50 * amp, opacity: .1, filter: "blur(10px)" }, { ...sharp, stagger: .1, scrollTrigger: { trigger: lv, start: "top 92%", end: "top 58%", scrub: .5 } });
+      gsap.fromTo([$(".sx-tag", lv), ...$$(".sx-row > *, .sx-divs > *", lv)], { y: 50 * amp, opacity: .1, filter: "blur(10px)" }, { ...sharp, stagger: .1, scrollTrigger: { trigger: lv, start: "top 92%", end: "top 58%", scrub: .5 } });
     });
   }
   /* Legalitas: the licence slides up and straightens, the stamp lands, the paper trail fills */
