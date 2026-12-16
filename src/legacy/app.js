@@ -992,12 +992,12 @@ function dashLogin(sub = "") {
         <p class="lg-sub">Kelola aset lelang, berita, dan kontak yang tampil di website.</p>
         <form class="lg-form" id="lgForm" novalidate>
           <div class="lg-f"><label for="lgEmail">Email</label><div class="lg-in">${I("envelope-simple")}<input id="lgEmail" type="email" inputmode="email" autocomplete="username" placeholder="nama@email.com" aria-describedby="lgErr"></div></div>
-          <div class="lg-f"><label for="lgPass">Kata sandi</label><div class="lg-in">${I("lock")}<input id="lgPass" type="password" autocomplete="current-password" placeholder="Minimal 6 karakter" aria-describedby="lgErr"><button type="button" class="lg-eye" id="lgEye" aria-label="Tampilkan kata sandi" aria-pressed="false">${I("eye", "lg-show")}${I("eye-slash", "lg-hide")}</button></div></div>
+          <div class="lg-f"><label for="lgPass">Kata sandi</label><div class="lg-in">${I("lock")}<input id="lgPass" type="password" autocomplete="current-password" placeholder="Masukkan kata sandi" aria-describedby="lgErr"><button type="button" class="lg-eye" id="lgEye" aria-label="Tampilkan kata sandi" aria-pressed="false">${I("eye", "lg-show")}${I("eye-slash", "lg-hide")}</button></div></div>
           <p class="lg-err" id="lgErr" role="alert" hidden></p>
           <label class="lg-chk"><input type="checkbox" id="lgRem"><span>Ingat saya di perangkat ini</span></label>
           <button type="submit" class="dbtn lg-btn" id="lgBtn"><span>Masuk</span>${I("arrow-right")}</button>
         </form>
-        <p class="lg-note">${I("info")}<span>Versi prototipe, belum terhubung ke server. Email dan kata sandi apa pun dengan format yang benar bisa dipakai untuk mencoba.</span></p>
+        <p class="lg-note">${I("lock")}<span>Khusus tim Kompas Jaya Properti. Lupa kata sandi? Hubungi pengelola website.</span></p>
       </div>
       <a class="lg-back" href="#home">${I("arrow-left")}Kembali ke website</a>
     </section>
@@ -1020,9 +1020,20 @@ function dashLogin(sub = "") {
     const mail = em.value.trim();
     if (!mail) return show("Masukkan email Anda.", em);
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)) return show("Format email belum benar, contoh nama@email.com.", em);
-    if (pw.value.length < 6) return show("Kata sandi minimal 6 karakter.", pw);
-    show(""); btn.disabled = true; btn.classList.add("is-busy"); btn.querySelector("span").textContent = "Memeriksa…";
-    setTimeout(() => { auth.set(mail, $("#lgRem").checked); document.body.classList.remove("is-login"); enterDash(sub); toast("Selamat datang kembali."); }, reduce ? 0 : 550);
+    if (!pw.value) return show("Masukkan kata sandi Anda.", pw);
+    const rem = $("#lgRem").checked, label = btn.querySelector("span");
+    const busy = on => { btn.disabled = on; btn.classList.toggle("is-busy", on); label.textContent = on ? "Memeriksa…" : "Masuk"; };
+    show(""); busy(true);
+    fetch("/api/login", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", body: JSON.stringify({ email: mail, password: pw.value, remember: rem }) })
+      .then(r => r.json().catch(() => ({})).then(j => ({ status: r.status, j })))
+      .then(({ status, j }) => {
+        if (status === 200) { pw.value = ""; auth.set(j.email || mail, rem); document.body.classList.remove("is-login"); enterDash(sub); toast("Selamat datang kembali."); return; }
+        busy(false);
+        if (status === 401) { pw.value = ""; return show("Email atau kata sandi salah.", pw); }
+        if (status === 503) return show("Login belum aktif karena kata sandi admin belum diatur di server.");
+        show("Tidak bisa terhubung ke server. Coba lagi sebentar lagi.");
+      })
+      .catch(() => { busy(false); show("Tidak bisa terhubung ke server. Periksa internet Anda lalu coba lagi."); });
   };
   window.scrollTo(0, 0);
   if (window.gsap && !reduce) {
@@ -1031,8 +1042,17 @@ function dashLogin(sub = "") {
   }
   setTimeout(() => em.focus({ preventScroll: true }), reduce ? 0 : 300);
 }
+/* the browser flag only decides what to show first; the server cookie decides who stays in */
+function dashVerify(sub) {
+  if (!window.fetch) return;
+  fetch("/api/session", { credentials: "same-origin", cache: "no-store" }).then(r => {
+    if (r.status === 401 && document.body.classList.contains("is-dash") && !document.body.classList.contains("is-login")) {
+      auth.clear(); DT.dirty = false; dashLogin(sub); toast("Sesi Anda sudah berakhir. Silakan masuk lagi.");
+    }
+  }).catch(() => {});
+}
 function dashLogout() {
-  const go = () => { DT.dirty = false; auth.clear(); history.replaceState(null, "", "#internal"); route._last = "#internal"; dashLogin(""); toast("Anda sudah keluar."); };
+  const go = () => { DT.dirty = false; auth.clear(); try { fetch("/api/logout", { method: "POST", credentials: "same-origin" }).catch(() => {}); } catch (e) {} history.replaceState(null, "", "#internal"); route._last = "#internal"; dashLogin(""); toast("Anda sudah keluar."); };
   if (DT.dirty) return confirmBox("Keluar dari dashboard?", "Perubahan yang belum disimpan akan hilang.", "Keluar", go);
   go();
 }
@@ -1049,6 +1069,7 @@ function enterDash(sub = "") {
   const tab = (DTABS.find(t => t[3] === (sec || "")) || DTABS[0])[0];
   DT.tab = tab; DT.view = act === "baru" ? "new" : act === "edit" ? "edit" : "list"; DT.id = id ? decodeURIComponent(id) : null;
   if (fresh) {
+    dashVerify(sub);
     $("#app").innerHTML = `<div class="db">
       <aside class="db-side" id="dbSide" aria-label="Menu dashboard">
         <a class="db-brand" href="#internal"><img src="assets/img/mark.svg" alt="" width="36" height="36"><span><b>Kompas Jaya</b><small>Dashboard Internal</small></span></a>
