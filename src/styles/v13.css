@@ -1218,3 +1218,14 @@ h2[data-split],.ps-title,.f-h{line-height:1.04!important}
   #kontak.contact{min-height:auto;padding:calc(var(--hd-top,10px) + var(--hd-h,56px) + 20px) 0 56px}
 }
 @media (max-width:380px){.nb-more p{font-size:14px}}
+
+/* ===== round 8: no step counter bar under the procedure, plain WhatsApp button ===== */
+/* the footer row (Langkah X dari 21, bar, checkpoints, katalog link) is gone;
+   only the phone's current-step note stays, because phones hide the step explanations while pinned */
+.pr-foot{display:none}
+@media (max-width:767px){
+  .pr.is-pin .pr-foot{display:block}
+  .pr.is-pin .pf-now{margin:0}
+}
+/* contact: a plain button, text centered, no icon */
+.btn.ct-send{justify-content:center;padding:0 24px;min-height:56px;text-align:center}

@@ -328,10 +328,7 @@ function pageHome() {
           </div>
         </div>
         <div class="pr-foot">
-          <p class="pf-k">Langkah <b>01</b> dari ${steps}</p>
-          <div class="pf-track"><i class="pf-fill" aria-hidden="true"></i>${proc.map((s, i) => { const at = proc.slice(0, i).reduce((t, x) => t + x.items.length, 0); return `<button type="button" class="pf-cp${i ? "" : " on"}" style="--x:${(at / steps * 100).toFixed(2)}%" data-cp="${i}" aria-label="Tahap ${i + 1}: ${esc(s.title)}"><span>${pad(i + 1)}</span><em>${esc(s.title)}</em></button>`; }).join("")}</div>
           <p class="pf-now" aria-hidden="true"><b>${esc(proc[0].items[0][0])}</b><span>${esc(proc[0].items[0][1])}</span></p>
-          <a class="pf-cta" href="#aset">Lihat katalog aset ${I("arrow-up-right-bold")}</a>
         </div>
       </div>
     </div>
@@ -436,7 +433,7 @@ function ctaSection() {
         <fieldset class="ct-needs"><legend>Kebutuhan</legend>${needs.map((n, i) => `<label><input type="radio" name="need" value="${n}" ${i === 0 ? "checked" : ""}><span>${n}</span></label>`).join("")}</fieldset>
         <div class="fld"><label for="ctMsg">Pesan</label><textarea id="ctMsg" placeholder="Contoh: Saya tertarik aset tanah di Semarang."></textarea></div>
         <p class="ct-err" id="ctErr" role="alert"></p>
-        <a class="btn btn-gold ct-send" id="ctSend" href="${waLink()}" target="_blank" rel="noopener">Kirim via WhatsApp ${WA}</a>
+        <a class="btn btn-gold ct-send" id="ctSend" href="${waLink()}" target="_blank" rel="noopener">Kirim via WhatsApp</a>
         <small class="ct-note">Membuka WhatsApp ke ${C.waLabel} dengan pesan yang sudah terisi.</small>
       </form>
     </div>
@@ -1703,24 +1700,20 @@ function prSetup(staticMode) {
   const starts = proc.reduce((a, s, i) => (a.push(i ? a[i - 1] + proc[i - 1].items.length : 0), a), []);
   const stageOf = k => starts.reduce((r, st, i) => k >= st ? i : r, 0);
   const pin = $(".pr-pin", pr), stage = $(".pr-stage", pr), chips = $$("[data-stage]", pr), panes = $$(".pp", pr), steps = $$(".ps", pr);
-  const pics = $$(".pr-ph img", pr), phn = $$(".pr-phn em", pr), fill = $(".pf-fill", pr), cps = $$(".pf-cp", pr), bars = $$(".pc-bar em", pr);
-  const K = $(".pf-k b", pr), nowB = $(".pf-now b", pr), nowS = $(".pf-now span", pr);
+  const pics = $$(".pr-ph img", pr), phn = $$(".pr-phn em", pr), bars = $$(".pc-bar em", pr);
+  const nowB = $(".pf-now b", pr), nowS = $(".pf-now span", pr);
   let cur = -1;
   /* k: the step being read; p: how far along (0 to N) for the bars */
   const show = (k, p = k + 1) => {
     const s = stageOf(k);
     bars.forEach((e, i) => e.style.transform = `scaleX(${Math.max(0, Math.min(1, (p - starts[i]) / proc[i].items.length))})`);
-    if (fill) fill.style.transform = `scaleX(${Math.max(0, Math.min(1, p / N))})`;
-    cps.forEach((c, i) => c.classList.toggle("done", p > starts[i]));
     if (k === cur) return; cur = k;
     steps.forEach((e, i) => { e.classList.toggle("on", i === k); e.classList.toggle("past", i < k); });
-    cps.forEach((c, i) => c.classList.toggle("on", i === s));
     chips.forEach((c, i) => { c.classList.toggle("on", i === s); c.classList.toggle("done", i < s); i === s ? c.setAttribute("aria-current", "step") : c.removeAttribute("aria-current"); });
     panes.forEach((e, i) => e.classList.toggle("on", i === s));
     pics.forEach((e, i) => e.classList.toggle("on", i === s));
     phn.forEach((e, i) => e.classList.toggle("on", i === s));
     const it = proc[s].items[k - starts[s]];
-    if (K) K.textContent = pad(k + 1);
     if (nowB) { nowB.textContent = it[0]; nowS.textContent = it[1]; }
   };
   const fit = () => {
@@ -1736,7 +1729,7 @@ function prSetup(staticMode) {
   if (staticMode || !window.gsap || reduce) {
     pr.classList.add("static");
     show(0);
-    chips.concat(cps).forEach(c => c.onclick = () => toPane(+(c.dataset.stage ?? c.dataset.cp)));
+    chips.forEach(c => c.onclick = () => toPane(+c.dataset.stage));
     return;
   }
 
@@ -1744,7 +1737,7 @@ function prSetup(staticMode) {
   const flow = () => {
     pr.classList.remove("is-pin"); pr.classList.add("flow"); pr.style.setProperty("--prk", 1);
     show(0);
-    chips.concat(cps).forEach(c => c.onclick = () => toPane(+(c.dataset.stage ?? c.dataset.cp)));
+    chips.forEach(c => c.onclick = () => toPane(+c.dataset.stage));
     panes.forEach(pp => gsap.fromTo($$(".pp-k, .pp-h, .pp-d", pp), { opacity: .1, filter: "blur(12px)", y: 18 }, { ...blurIn, ease: "none", stagger: .2, scrollTrigger: { trigger: pp, start: "top 90%", end: "top 55%", scrub: .5 } }));
     steps.forEach(e => gsap.fromTo(e, blurOut, { ...blurIn, ease: "none", scrollTrigger: { trigger: e, start: "top 94%", end: "top 70%", scrub: .5, onEnter: () => show(+e.dataset.step) } }));
     return () => pr.classList.remove("flow");
@@ -1790,8 +1783,8 @@ function prSetup(staticMode) {
     /* the first stage's heading sharpens while the screen scrolls into place */
     gsap.fromTo($$(".pp-k, .pp-h, .pp-d", panes[0]).concat(chips), { opacity: .1, filter: "blur(12px)", y: 20 }, { ...blurIn, ease: "none", stagger: .12, scrollTrigger: { trigger: pin, start: "top 85%", end: "top 15%", scrub: .5 } });
 
-    chips.concat(cps).forEach(c => c.onclick = () => {
-      const i = +(c.dataset.stage ?? c.dataset.cp), st = tl.scrollTrigger; window.scrollTo({ top: Math.ceil(st.start + (st.end - st.start) * (T[i] + .1) / tl.duration()) + 2, behavior: "smooth" });
+    chips.forEach(c => c.onclick = () => {
+      const i = +c.dataset.stage, st = tl.scrollTrigger; window.scrollTo({ top: Math.ceil(st.start + (st.end - st.start) * (T[i] + .1) / tl.duration()) + 2, behavior: "smooth" });
     });
     return () => { pr.classList.remove("is-pin"); pr.style.setProperty("--prk", 1); };
   });
