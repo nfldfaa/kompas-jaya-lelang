@@ -1571,3 +1571,17 @@ h2[data-split],.ps-title,.f-h{line-height:1.04!important}
   .kp .kp-cd{padding:0;border-right:0}
   .kp:not(.kp-end) .kp-cd~.kp-i{padding:0;align-items:flex-end;text-align:right}
 }
+
+/* ===== round 17: hero facts in one row ===== */
+/* countdown on the left; location and asset type side by side on the right */
+@media (max-width:1023px){
+  .kp:not(.kp-end) .kp-row{grid-template-columns:auto minmax(0,1fr) auto auto;justify-content:stretch;column-gap:0;row-gap:0;align-items:end}
+  .kp .kp-cd{grid-column:1;grid-row:1}
+  .kp:not(.kp-end) .kp-cd~.kp-i{grid-row:1;align-items:flex-start;text-align:left}
+  .kp:not(.kp-end) .kp-cd+.kp-i{grid-column:3;padding:0 clamp(14px,2.4vw,24px) 0 16px}
+  .kp:not(.kp-end) .kp-cd+.kp-i+.kp-i{grid-column:4;padding:0 0 0 clamp(14px,2.4vw,24px);border-left:1px solid rgba(255,255,255,.2)}
+}
+@media (max-width:560px){
+  .kp .kp-cd .kp-time{gap:2px 8px}
+  .kp:not(.kp-end) .kp-cd~.kp-i dd{font-size:14px}
+}
