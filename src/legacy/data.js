@@ -1,6 +1,9 @@
 /* Data awal (seed) — dimigrasikan dari kompasjayalelang.com (diakses 8 Des 2026).
    Semua aset, berita, struktur, dan kontak berasal dari situs lama / brosur resmi.
-   Foto aset saat ini adalah foto dummy (Unsplash) untuk tahap desain; ganti dengan foto asli via admin.
+   Foto aset saat ini adalah foto ilustrasi Unsplash (lisensi Unsplash) untuk tahap desain; ganti dengan foto asli via admin.
+   Visi, misi, struktur, kontak, dan alamat kantor disalin apa adanya dari situs resmi (dicek ulang 16 Des 2026). */
+const KJ_UNS = id => "https://images.unsplash.com/" + id + "?fm=jpg&fit=crop&q=90&w=2560";
+/*
    Admin mengelola data melalui dashboard internal (#internal). */
 window.KJ = {
   company: {
@@ -13,13 +16,13 @@ window.KJ = {
     deed: "Akta Pendirian No. 8 · SK Kemenkumham AHU-0027098.AH.01.01.Tahun 2019",
     license: "KMK No. 222/KM.6/2019",
     licenseDate: "2 September 2019",
-    vision: "Menjadi perusahaan Balai Lelang Swasta di Indonesia yang lebih unggul dan terpercaya.",
+    vision: "Menjadi perusahaan Balai Lelang Swasta di Indonesia yang lebih unggul dan terpercaya dalam Jasa Pra Lelang, Pelaksana Lelang dan Pasca Lelang melalui pelayanan yang terbaik bagi pelanggan dan peningkatan nilai bagi pemangku kepentingan (stakeholders).",
     mission: [
-      "Jasa lelang yang berkualitas dan profesional.",
-      "Kemitraan yang saling menguntungkan dengan prinsipal.",
-      "SDM sebagai aset utama dalam melayani mitra.",
-      "Teknologi informasi untuk kebutuhan lelang masyarakat.",
-      "Kontrol internal yang kuat dan patuh aturan."
+      "Menyediakan jasa perlelangan yang berkualitas dan profesional",
+      "Mengembangkan kemitraan yang saling menguntungkan dengan prinsipal pelayanan yang prima",
+      "Memberdayakan seluruh SDM sebagai aset yang berharga untuk memberikan layanan terbaik bagi mitra dan pelanggan",
+      "Meningkatkan kemampuan teknologi informasi dan memenuhi kebutuhan masyarakat dalam jasa perlelangan di Indonesia",
+      "Meningkatkan peran internal control agar pelaksanaan operasional jasa perlelangan berjalan sesuai dan lancar"
     ],
     heroL1: "Transparansi dalam",
     heroL2: "Penawaran Harga",
@@ -47,16 +50,18 @@ window.KJ = {
     phone: "021 8285 0836",
     offices: [
       { type: "Head Office · Operasional", label: "Kantor Pusat", city: "Jakarta Selatan", photo: "assets/img/k-jkt.jpg", addr: "Jl. Keselamatan I No. 12 A, RT 003/RW 001, Manggarai Selatan, Tebet, Jakarta Selatan 12860", tel: "021 8285 0836", map: "https://www.google.com/maps/search/?api=1&query=Jl.+Keselamatan+I+No.+12A+Manggarai+Selatan+Tebet" },
-      { type: "Marketing Office", label: "Kantor Pemasaran", city: "Jakarta Selatan", photo: "assets/img/k-jkt2.jpg", addr: "Gedung Wisma Laena R 602 B, Jl. K.H. Abdullah Syafei No. 7, Manggarai Selatan, Tebet, Jakarta Selatan 12860", tel: "0811 2667 100", map: "https://www.google.com/maps/search/?api=1&query=Wisma+Laena+Jl.+KH+Abdullah+Syafei+No.+7+Tebet" },
+      { type: "Marketing Office", label: "Kantor Pemasaran", city: "Jakarta Selatan", photo: "assets/img/k-jkt2.jpg", addr: "Gedung Wisma Laena R 602 B, Jl. K.H. Abdullah Syafei No. 7, RT 006/RW 002, Manggarai Selatan, Tebet, Jakarta Selatan 12860", tel: "0811 2667 100", map: "https://www.google.com/maps/search/?api=1&query=Wisma+Laena+Jl.+KH+Abdullah+Syafei+No.+7+Tebet" },
       { type: "Kantor Cabang", city: "Surabaya", photo: "assets/img/k-sby.jpg", addr: "Ruko Satelite Town Square, Jl. Sukomanunggal Jaya D6, Sukomanunggal, Surabaya 60188", tel: "+62 812-3453-0121", map: "https://maps.app.goo.gl/XHXjMk8UXt7uHMwN9" },
       { type: "Kantor Cabang", city: "Bandung", photo: "assets/img/k-bdg.jpg", addr: "Apartement Gateway, Ruko Blok D No. 1, Jl. A. Yani No. 669, Bandung", tel: "+62 888-0220-3730", map: "https://www.google.com/maps/search/?api=1&query=Apartemen+Gateway+Jl.+A.+Yani+669+Bandung" },
-      { type: "Kantor Cabang", city: "Semarang", photo: "assets/img/k-smg.jpg", addr: "Jl. Batan Miroto III No. 404, RT 009/RW 002, Miroto, Semarang Tengah 50134", tel: "024 3531 4007", map: "https://maps.app.goo.gl/1EcDaYENV4Sn8s1L8" }
+      { type: "Kantor Cabang", city: "Semarang", photo: "assets/img/k-smg.jpg", addr: "Jl. Batan Miroto III No. 404, RT 009/RW 002, Miroto, Semarang Tengah 50134", tel: "024 35314007", map: "https://maps.app.goo.gl/1EcDaYENV4Sn8s1L8" }
     ],
     partners: [
       { name: "Bank BRI", logo: "assets/img/l-bri.png" },
       { name: "KB Bukopin", logo: "assets/img/l-kbb.png" },
       { name: "JTrust Investments Indonesia", logo: "assets/img/l-jtrust.png" },
-      { name: "Murni Aldana Manajemen", logo: "assets/img/l-murni.png" }
+      { name: "Murni Aldana Manajemen", logo: "assets/img/l-murni.png" },
+      { name: "Bank OK Indonesia" },
+      { name: "OKE Asset" }
     ]
   },
 
@@ -116,7 +121,7 @@ window.KJ = {
       certificate: "SHM Elektronik NIB 10.11.000056853.0", landArea: "2.000 m²", buildingArea: "", floors: "", bedrooms: "",
       description: "Satu bidang tanah berikut bangunan seluas 2.000 m² di Desa Jayanti, Palabuhanratu. Waktu yang tercantum adalah batas akhir penawaran.",
       contact: "087802917797 (Soni)",
-      photos: ["assets/img/d-skb-1.jpg", "assets/img/d-skb-2.jpg", "assets/img/d-skb-3.jpg"],
+      photos: [KJ_UNS("photo-1602813393712-af1ec29c58e3"), KJ_UNS("photo-1667826752941-c51f44e283d9")],
       docs: [{ label: "Brosur pengumuman lelang", img: "assets/img/a-skb-brosur.jpg" }] },
     { id: "bri-ngaliyan-138", title: "Tanah Kosong LT 138 m² di Bringin Lestari, Ngaliyan, Semarang", category: "Tanah", owner: "Bank BRI",
       address: "Bringin Lestari, Kel. Wonosari, Kec. Ngaliyan", city: "Kota Semarang", province: "Jawa Tengah",
@@ -124,21 +129,21 @@ window.KJ = {
       depositDeadline: "", limit: 205000000, deposit: null, lot: "",
       certificate: "", landArea: "138 m²", buildingArea: "", floors: "", bedrooms: "",
       description: "Tanah kosong seluas 138 m² di kawasan Bringin Lestari, Ngaliyan, Kota Semarang.", contact: "082221125424",
-      photos: ["assets/img/d-ngl138.jpg"], docs: [{ label: "Brosur lelang", img: "assets/img/a-ngl205-brosur.jpg" }] },
+      photos: [KJ_UNS("photo-1586803555480-d98e84e39cf2")], docs: [{ label: "Brosur lelang", img: "assets/img/a-ngl205-brosur.jpg" }] },
     { id: "bri-ngaliyan-145", title: "Tanah Kosong LT 145 m² di Bringin Lestari, Ngaliyan, Semarang", category: "Tanah", owner: "Bank BRI",
       address: "Bringin Lestari, Kel. Wonosari, Kec. Ngaliyan", city: "Kota Semarang", province: "Jawa Tengah",
       date: "2026-05-07", time: "10:25", timeEnd: "", method: "Lelang online", organizer: "KPKNL Semarang", platform: "lelang.go.id",
       depositDeadline: "", limit: 220000000, deposit: null, lot: "",
       certificate: "", landArea: "145 m²", buildingArea: "", floors: "", bedrooms: "",
       description: "Tanah kosong seluas 145 m² di kawasan Bringin Lestari, Ngaliyan, Kota Semarang.", contact: "082221125424",
-      photos: ["assets/img/d-ngl145.jpg"], docs: [{ label: "Brosur lelang", img: "assets/img/a-ngl220-brosur.jpg" }] },
+      photos: [KJ_UNS("photo-1794664582619-65da91903e92")], docs: [{ label: "Brosur lelang", img: "assets/img/a-ngl220-brosur.jpg" }] },
     { id: "bri-banyubiru-aomorm", title: "Sebidang Tanah 3.078 m² di Ngrapah, Banyubiru, Kab. Semarang", category: "Tanah", owner: "Bank BRI",
       address: "Desa Ngrapah, Kec. Banyubiru", city: "Kab. Semarang", province: "Jawa Tengah",
       date: "2023-01-18", time: "10:30", timeEnd: "", method: "Close Bidding", organizer: "KPKNL Semarang", platform: "lelang.go.id",
       depositDeadline: "2023-01-17", limit: 231000000, deposit: 50000000, lot: "AOMORM",
       certificate: "SHM No. 607, 29 Juli 2009", landArea: "3.078 m²", buildingArea: "", floors: "", bedrooms: "",
       description: "Aset PT Bank Rakyat Indonesia (Persero) Tbk, Kanwil Semarang.", contact: "",
-      photos: ["assets/img/d-bny-1.jpg", "assets/img/d-bny-2.jpg"],
+      photos: [KJ_UNS("photo-1729778721401-7f1be9917e26"), KJ_UNS("photo-1784061032094-7eb02124ef3c")],
       docs: [{ label: "Halaman lot di lelang.go.id", url: "https://lelang.go.id/lot-lelang/detail/641728/BRI-Ungaran_1b_Sebidang-tanah-luas-3078-m2-SHM-No607-di-DsKel-Ngrapah-Bayubiru-Kab-Semarang.html" }] },
     { id: "bri-salatiga-hcuxwq", title: "Tanah 378 m² berikut Bangunan di Ledok, Kota Salatiga", category: "Tanah & Bangunan", owner: "Bank BRI",
       address: "Kel. Ledok, Kec. Kota Salatiga", city: "Kota Salatiga", province: "Jawa Tengah",
@@ -146,49 +151,49 @@ window.KJ = {
       depositDeadline: "2023-01-17", limit: 967000000, deposit: 200000000, lot: "HCUXWQ",
       certificate: "SHM No. 1225, 24 Februari 1992", landArea: "378 m²", buildingArea: "", floors: "", bedrooms: "",
       description: "Aset PT Bank Rakyat Indonesia (Persero) Tbk, Kanwil Semarang.", contact: "",
-      photos: ["assets/img/d-sal-1.jpg", "assets/img/d-sal-2.jpg"], docs: [] },
+      photos: [KJ_UNS("photo-1643216120728-fa08e985b178"), KJ_UNS("photo-1630699144919-681cf308ae82")], docs: [] },
     { id: "bri-ungaran-frovqg", title: "Tanah 60 m² berikut Bangunan di Leyangan, Ungaran Timur", category: "Tanah & Bangunan", owner: "Bank BRI",
       address: "Desa Leyangan, Kec. Ungaran Timur", city: "Kab. Semarang", province: "Jawa Tengah",
       date: "2023-01-18", time: "10:30", timeEnd: "", method: "Close Bidding", organizer: "KPKNL Semarang", platform: "lelang.go.id",
       depositDeadline: "2023-01-17", limit: 125000000, deposit: 35000000, lot: "FROVQG",
       certificate: "SHGB No. 452, 11 April 2006", landArea: "60 m²", buildingArea: "", floors: "", bedrooms: "",
       description: "Aset PT Bank Rakyat Indonesia (Persero) Tbk, Kanwil Semarang.", contact: "",
-      photos: ["assets/img/d-ung-1.jpg", "assets/img/d-ung-2.jpg"], docs: [] },
+      photos: [KJ_UNS("photo-1622103339748-7890ef7c3d30"), KJ_UNS("photo-1630699375895-fe5996d163ee")], docs: [] },
     { id: "ama-surabaya-manyar", title: "Tanah & Bangunan LT 352 m² di Jl. Manyar Indah, Surabaya", category: "Tanah & Bangunan", owner: "PT Murni Aldana Manajemen",
       address: "Jl. Manyar Indah No. 56, Kel. Menur Pumpungan, Kec. Sukolilo", city: "Kota Surabaya", province: "Jawa Timur",
       date: "2022-12-02", time: "09:20", timeEnd: "10:20", method: "Open Bidding", organizer: "KPKNL Surabaya", platform: "lelang.go.id",
       depositDeadline: "2022-12-01", limit: 3500000000, deposit: 700000000, lot: "",
       certificate: "SHM No. 2744", landArea: "352 m²", buildingArea: "", floors: "", bedrooms: "",
       description: "Sebidang tanah dan bangunan beserta segala sesuatu yang melekat di atasnya. Pada situs lama, lot ini ditandai terjual.", contact: "",
-      photos: ["assets/img/d-sby-1.jpg", "assets/img/d-sby-2.jpg", "assets/img/d-sby-3.jpg"], docs: [] },
+      photos: [KJ_UNS("photo-1627141234469-24711efb373c"), KJ_UNS("photo-1723110994499-df46435aa4b3"), KJ_UNS("photo-1630699144867-37acec97df5a")], docs: [] },
     { id: "ama-pasuruan-randupitu", title: "Paket Tanah & Bangunan 15.686 m² dan Barang Bergerak di Gempol, Pasuruan", category: "Tanah, Bangunan & Barang Bergerak", owner: "PT Murni Aldana Manajemen",
       address: "Desa/Kel. Randupitu, Kec. Gempol", city: "Kab. Pasuruan", province: "Jawa Timur",
       date: "2022-12-02", time: "13:00", timeEnd: "14:00", method: "Open Bidding", organizer: "KPKNL Sidoarjo", platform: "lelang.go.id",
       depositDeadline: "2022-12-01", limit: 14500000000, deposit: 2900000000, lot: "",
       certificate: "12 bidang SHM (No. 86, 87, 90, 91, 294, 297, 364, 367, 370, 373, 377, 379)", landArea: "15.686 m² (total)", buildingArea: "", floors: "", bedrooms: "",
       description: "Dijual dalam satu paket: tanah dan bangunan beserta barang bergerak (antara lain unit mesin gergaji). Pada situs lama, lot ini ditandai terjual.", contact: "",
-      photos: ["assets/img/d-psr-1.jpg", "assets/img/d-psr-2.jpg"], docs: [] },
+      photos: [KJ_UNS("photo-1749572855201-feb5cf658479"), KJ_UNS("photo-1634388848326-62e14242c974")], docs: [] },
     { id: "kbb-denpasar-w8yuav", title: "Tanah berikut Bangunan di Kesiman Petilan, Denpasar Timur", category: "Tanah & Bangunan", owner: "Bank KB Bukopin",
       address: "Kel. Kesiman Petilan, Kec. Denpasar Timur", city: "Kota Denpasar", province: "Bali",
       date: "2024-07-03", time: "10:00", timeEnd: "", method: "Open Bidding", organizer: "KPKNL Denpasar", platform: "lelang.go.id",
       depositDeadline: "2024-07-02", limit: 3253700000, deposit: 650740000, lot: "W8YUAV",
       certificate: "SHM No. 02599", landArea: "423 m² (sesuai SHM)", buildingArea: "", floors: "", bedrooms: "",
       description: "Judul pada sumber menyebut total luas 243 m², sedangkan data sertifikat mencantumkan LT 423 m². Mohon konfirmasi ke tim kami.", contact: "",
-      photos: ["assets/img/d-dps-1.jpg", "assets/img/d-dps-2.jpg"], docs: [] },
+      photos: [KJ_UNS("photo-1787422170657-ac3d712ab756")], docs: [] },
     { id: "kbb-pontianak-5mrieh", title: "Tanah 220 m² berikut Bangunan di Paal Lima, Pontianak Barat", category: "Tanah & Bangunan", owner: "Bank KB Bukopin",
       address: "Kel. Paal Lima, Kec. Pontianak Barat", city: "Kota Pontianak", province: "Kalimantan Barat",
       date: "2024-02-01", time: "09:00", timeEnd: "10:00", method: "Open Bidding", organizer: "KPKNL Pontianak", platform: "lelang.go.id",
       depositDeadline: "2024-01-31", limit: 372800000, deposit: 74560000, lot: "5MRIEH",
       certificate: "SHM No. 13685, 2 Desember 2011", landArea: "220 m²", buildingArea: "", floors: "", bedrooms: "",
       description: "Aset Bank KB Bukopin.", contact: "",
-      photos: ["assets/img/d-ptk-1.jpg"], docs: [] },
+      photos: [KJ_UNS("photo-1784648896812-fbe9999ec87c")], docs: [] },
     { id: "kbb-kuburaya-k8z4tl", title: "Tanah 90 m² berikut Bangunan di Sungai Ambawang, Kubu Raya", category: "Tanah & Bangunan", owner: "Bank KB Bukopin",
       address: "Desa/Kel. Sungai Ambawang Kuala, Kec. Sungai Ambawang", city: "Kab. Kubu Raya", province: "Kalimantan Barat",
       date: "2024-02-01", time: "09:00", timeEnd: "10:00", method: "Open Bidding", organizer: "KPKNL Pontianak", platform: "lelang.go.id",
       depositDeadline: "2024-01-31", limit: 409700000, deposit: 81940000, lot: "K8Z4TL",
       certificate: "SHM No. 11823, 15 September 2017", landArea: "90 m²", buildingArea: "", floors: "", bedrooms: "",
       description: "Aset Bank KB Bukopin.", contact: "",
-      photos: ["assets/img/d-kbr-1.jpg"], docs: [] }
+      photos: [KJ_UNS("photo-1626528496418-16cb98705a8d")], docs: [] }
   ],
 
   news: [

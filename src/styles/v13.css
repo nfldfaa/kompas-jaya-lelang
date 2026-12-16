@@ -1449,3 +1449,30 @@ h2[data-split],.ps-title,.f-h{line-height:1.04!important}
   .vx.is-stage .vx-it p{font-size:clamp(17px,4.8vw,20px);line-height:1.42}
   .of-head{grid-template-columns:1fr}
 }
+
+/* ===================== round 12: filter bar, content fit ===================== */
+/* filter bar: no bottom line; a soft shadow only while it sticks under the navbar */
+.filters{border-bottom:0!important;transition:box-shadow .25s ease}
+.filters.stuck{box-shadow:0 8px 22px -14px rgba(14,11,9,.12),0 1px 0 rgba(14,11,9,.03)}
+@media (prefers-reduced-motion:reduce){.filters{transition:none}}
+/* official vision and missions are longer: smaller type in the newspaper side column so the sheet still fits one screen */
+.hs .np-q{font-size:calc(clamp(15px,1.2vw,18px) * var(--pk));line-height:1.32}
+.hs .np-box ol{font-size:calc(13px * var(--pk));line-height:1.4}
+.hs .np-box li+li{margin-top:calc(4px * var(--pk))}
+/* Visi & Misi stage on shorter phones: tighter type and spacing so the whole vision and one mission fit the screen */
+@media (max-width:767px) and (max-height:760px) and (min-height:560px){
+  .vx.is-stage .vx-stage{padding-bottom:clamp(30px,5vh,44px)}
+  .vx-in{gap:20px!important}
+  .vx-q{margin-top:14px}
+  .vx.is-stage .vx-q,.vx-q{font-size:17px;line-height:1.38}
+  .vx.is-stage .vx-sp{margin-top:12px;padding:7px 14px 7px 10px;font-size:13px}
+  .vx.is-stage .vx-list{margin-top:14px}
+  .vx.is-stage .vx-ico{width:38px;height:38px;border-radius:12px}.vx.is-stage .vx-ico .ph-i{width:19px;height:19px}
+  .vx.is-stage .vx-it p{margin-top:12px;font-size:17px;line-height:1.4}
+  .vx.is-stage .vx-seg{margin-top:16px}
+}
+@media (max-width:767px) and (max-height:640px) and (min-height:560px){
+  .vx.is-stage .vx-q,.vx-q,.vx.is-stage .vx-it p{font-size:15px}
+  .vx.is-stage .vx-ico,.vx.is-stage .vx-hint{display:none}
+  .vx.is-stage .vx-it p{margin-top:0}
+}

@@ -17,6 +17,16 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
 };
 const DB = { assets: store.get("kjl.v1.assets", null) || clone(KJ.assets), news: store.get("kjl.v1.news", null) || clone(KJ.news) };
+/* one-time fix for data saved by older versions: local placeholder photos that no longer exist go back to the seed photos */
+(() => {
+  const old = p => /^assets\/img\/(d-|demo\d)/.test(p || ""); let changed = false;
+  DB.assets.forEach(a => {
+    if (!(a.photos || []).some(old)) return;
+    const seed = KJ.assets.find(x => x.id === a.id), keep = a.photos.filter(p => !old(p));
+    a.photos = keep.length ? keep : clone(seed?.photos || []); changed = true;
+  });
+  if (changed) store.set("kjl.v1.assets", DB.assets);
+})();
 const persist = () => {
   const assetsSaved = store.set("kjl.v1.assets", DB.assets);
   const newsSaved = store.set("kjl.v1.news", DB.news);
@@ -26,7 +36,9 @@ const persist = () => {
 };
 const SITE_KEYS = ["heroL1", "heroL2", "heroSub", "tagline", "motto", "spirit", "wa", "waLabel", "email", "phone", "about", "vision", "mission", "services", "legal", "offices", "license", "licenseDate"];
 const SITE0 = clone(KJ.company), ORG0 = clone(KJ.org);
-(() => { const st = store.get("kjl.v2.site", null); if (st) SITE_KEYS.forEach(k => { if (st[k] !== undefined) KJ.company[k] = st[k]; }); const og = store.get("kjl.v2.org", null); if (og && og.divisions) KJ.org = og; })();
+/* vision and mission saved before they were copied word for word from the official site are dropped, so the official text shows */
+const OLD_VISION = "Menjadi perusahaan Balai Lelang Swasta di Indonesia yang lebih unggul dan terpercaya.", OLD_MISSION0 = "Jasa lelang yang berkualitas dan profesional.";
+(() => { const st = store.get("kjl.v2.site", null); if (st) { if (st.vision === OLD_VISION) delete st.vision; if (Array.isArray(st.mission) && st.mission[0] === OLD_MISSION0) delete st.mission; SITE_KEYS.forEach(k => { if (st[k] !== undefined) KJ.company[k] = st[k]; }); } const og = store.get("kjl.v2.org", null); if (og && og.divisions) KJ.org = JSON.parse(JSON.stringify(og).replace(/assets\/img\/o-/g, "assets/img/p-")); })();
 const saveSite = () => {
   const o = {}; SITE_KEYS.forEach(k => o[k] = C[k]);
   const siteSaved = store.set("kjl.v2.site", o);
@@ -73,21 +85,33 @@ const ownerLabel = a => a.owner === "Lainnya" ? (a.organizer || "Lainnya") : a.o
 const locLabel = a => [a.city, a.province].filter(Boolean).join(", ");
 
 /* Foto Unsplash (lisensi Unsplash, gratis untuk komersial). Dimuat lewat CDN Unsplash agar tajam di layar besar.
-   Rumah kolam: John Fornander · Villa teras & kolam: Rosemary Media · Rumah senja: Michael Brown · Dewi Keadilan: Tingey Injury Law Firm */
+   Hero: Rumah kolam & taman: Salvo Media LLC · Villa teras & kolam: Rosemary Media · Rumah malam: Daniel Barnes · Dewi Keadilan: Tingey Injury Law Firm.
+   Aset (ilustrasi): Vina Rosian, dodohawe show, Ali Köse, Andrew Swarga, Niels Baars, Emanuel Haas, ochimax studio, rafika manullang,
+   Point3D Commercial Imaging, André François McKenzie, Elite prop, Georg Eiermann, Elias Null, Rowan Heuvel, Biki Z, arya Pradana, Salvo Media LLC */
 /* Unsplash photos are served as JPEG at q=90 (no AVIF/WebP re-encode, which smears fine detail),
    in widths up to 3840 plus the photo's own original size, so large and high-DPI screens get a full-detail file */
 const UNS = (id, w = 2560) => `https://images.unsplash.com/${id}?fm=jpg&fit=crop&q=90&w=${w}`;
 const UNS_W = [1280, 1920, 2560, 3840];
-const UNS_ORIG = { "photo-1613977257363-707ba9348227": 7781, "photo-1790276319738-f7b19d7f7e8c": 7914, "photo-1757524492552-d47a66a2b63e": 8256, "photo-1589994965851-a8f479c573a9": 5892 };
+const UNS_ORIG = {
+  "photo-1783125127199-860da9744dcc": 6999, "photo-1790276319738-f7b19d7f7e8c": 7914, "photo-1505843513577-22bb7d21e455": 6000, "photo-1589994965851-a8f479c573a9": 5892,
+  "photo-1783125127341-81112b795c23": 6861, "photo-1602813393712-af1ec29c58e3": 4096, "photo-1667826752941-c51f44e283d9": 6000, "photo-1586803555480-d98e84e39cf2": 5184,
+  "photo-1794664582619-65da91903e92": 4928, "photo-1729778721401-7f1be9917e26": 4032, "photo-1784061032094-7eb02124ef3c": 6000, "photo-1643216120728-fa08e985b178": 6048,
+  "photo-1630699144919-681cf308ae82": 6720, "photo-1622103339748-7890ef7c3d30": 6000, "photo-1630699375895-fe5996d163ee": 6720, "photo-1627141234469-24711efb373c": 4240,
+  "photo-1723110994499-df46435aa4b3": 3000, "photo-1630699144867-37acec97df5a": 6720, "photo-1749572855201-feb5cf658479": 9520, "photo-1634388848326-62e14242c974": 3764,
+  "photo-1787422170657-ac3d712ab756": 8192, "photo-1784648896812-fbe9999ec87c": 6960, "photo-1626528496418-16cb98705a8d": 5397
+};
+/* same photo at a smaller width, for cards and thumbnails; local files are returned as they are */
+const IMG = (src, w) => /^https:\/\/images\.unsplash\.com\//.test(src || "") ? src.replace(/([?&])w=\d+/, "$1w=" + w) : src;
 const srcsetOf = src => {
   const m = /^https:\/\/images\.unsplash\.com\/(photo-[\w-]+)/.exec(src || ""); if (!m) return "";
   const ow = UNS_ORIG[m[1]] || 0, ws = UNS_W.filter(w => !ow || w < ow);
   return ws.map(w => `${src.replace(/([?&])w=\d+/, "$1w=" + w)} ${w}w`).concat(ow ? [`${src.replace(/&w=\d+/, "")} ${ow}w`] : []).join(", ");
 };
 const PH = {
-  pool: UNS("photo-1613977257363-707ba9348227"),
+  pool: UNS("photo-1783125127199-860da9744dcc"),
   villa: UNS("photo-1790276319738-f7b19d7f7e8c"),
-  dusk: UNS("photo-1757524492552-d47a66a2b63e"),
+  dusk: UNS("photo-1505843513577-22bb7d21e455"),
+  white: UNS("photo-1783125127341-81112b795c23"),
   justice: UNS("photo-1589994965851-a8f479c573a9")
 };
 
@@ -96,10 +120,10 @@ function demoAssets() {
   const iso = d => { const x = new Date(t.getFullYear(), t.getMonth(), t.getDate() + d); return `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`; };
   const base = { demo: true, owner: "Lainnya", province: "", method: "Open Bidding", organizer: "KPKNL", platform: "lelang.go.id", limit: null, deposit: null, lot: "", certificate: "", buildingArea: "", floors: "", bedrooms: "", docs: [], description: "Data ilustrasi untuk meninjau desain, bukan aset lelang nyata." };
   return [
-    { ...base, id: "contoh-1", name: "Rumah Modern Dua Lantai", title: "Rumah Tinggal Dua Lantai dengan Kolam Renang", category: "Tanah & Bangunan", address: "Lokasi diumumkan bersama jadwal resmi", city: "Kota Semarang", province: "Jawa Tengah", date: iso(3), time: "10:00", landArea: "", photos: [PH.pool, "assets/img/demo1.jpg"] },
-    { ...base, id: "contoh-2", name: "Villa Tropis Teras Terbuka", title: "Villa Tropis dengan Teras Terbuka", category: "Tanah & Bangunan", address: "Lokasi diumumkan bersama jadwal resmi", city: "Kab. Bandung Barat", province: "Jawa Barat", date: iso(6), time: "13:30", landArea: "", photos: [PH.villa, "assets/img/demo2.jpg"] },
-    { ...base, id: "contoh-3", name: "Hunian Kontemporer", title: "Rumah Modern di Kawasan Hunian", category: "Tanah & Bangunan", address: "Lokasi diumumkan bersama jadwal resmi", city: "Kota Surabaya", province: "Jawa Timur", date: iso(13), time: "09:00", landArea: "", photos: [PH.dusk, "assets/img/demo3.jpg"] },
-    { ...base, id: "contoh-4", name: "Hunian Siap Huni", title: "Hunian dengan Interior Siap Huni", category: "Tanah & Bangunan", address: "Lokasi diumumkan bersama jadwal resmi", city: "Jakarta Selatan", province: "DKI Jakarta", date: iso(24), time: "", landArea: "", photos: ["assets/img/demo4.jpg"] }
+    { ...base, id: "contoh-1", name: "Rumah Modern Dua Lantai", title: "Rumah Tinggal Dua Lantai dengan Kolam Renang", category: "Tanah & Bangunan", address: "Lokasi diumumkan bersama jadwal resmi", city: "Kota Semarang", province: "Jawa Tengah", date: iso(3), time: "10:00", landArea: "", photos: [PH.pool] },
+    { ...base, id: "contoh-2", name: "Villa Tropis Teras Terbuka", title: "Villa Tropis dengan Teras Terbuka", category: "Tanah & Bangunan", address: "Lokasi diumumkan bersama jadwal resmi", city: "Kab. Bandung Barat", province: "Jawa Barat", date: iso(6), time: "13:30", landArea: "", photos: [PH.villa] },
+    { ...base, id: "contoh-3", name: "Hunian Kontemporer", title: "Rumah Modern di Kawasan Hunian", category: "Tanah & Bangunan", address: "Lokasi diumumkan bersama jadwal resmi", city: "Kota Surabaya", province: "Jawa Timur", date: iso(13), time: "09:00", landArea: "", photos: [PH.dusk] },
+    { ...base, id: "contoh-4", name: "Hunian Siap Huni", title: "Rumah Siap Huni dengan Carport", category: "Tanah & Bangunan", address: "Lokasi diumumkan bersama jadwal resmi", city: "Jakarta Selatan", province: "DKI Jakarta", date: iso(24), time: "", landArea: "", photos: [PH.white] }
   ];
 }
 const allAssets = () => DB.assets.filter(a => !a.deleted).concat(demo ? demoAssets() : []);
@@ -127,7 +151,7 @@ function dateTag(a) {
 function card(a, attrs = "") {
   const s = status(a);
   return `<a class="card ${s.k === "ended" ? "ended" : ""}" href="#asset-${esc(a.id)}" data-cursor="Lihat Aset" ${attrs}>
-    <div class="card-img"><img src="${esc(a.photos?.[0] || "assets/img/papan.jpg")}" alt="Foto aset: ${esc(a.title)}" loading="lazy" width="800" height="600">
+    <div class="card-img"><img src="${esc(IMG(a.photos?.[0], 1280) || "assets/img/papan.jpg")}" alt="Foto aset: ${esc(a.title)}" loading="lazy" width="800" height="600">
       <span class="badge s-${s.k}">${s.label}</span>${a.demo ? '<span class="demo-tag">Contoh</span>' : ""}${dateTag(a)}</div>
     <div class="card-body">
       <p class="label"><span>${esc(a.category)}</span><span class="dot">•</span><span>${esc(ownerLabel(a))}</span></p>
@@ -158,14 +182,14 @@ const marquee = (light = false) => {
 function ustep(a, i, n) {
   return `<a class="ustep" href="#asset-${esc(a.id)}" style="--i:${i}">
     <span class="us-n">${pad(i + 1)}<small>/${pad(n)}</small></span>
-    <div class="us-img"><img src="${esc(a.photos?.[0] || "assets/img/papan.jpg")}" alt="" loading="lazy" width="1200" height="700"></div>
+    <div class="us-img"><img src="${esc(IMG(a.photos?.[0], 1920) || "assets/img/papan.jpg")}" alt="" loading="lazy" width="1200" height="700"></div>
     <div class="us-cap"><h3>${esc(a.name || a.title)}</h3><i aria-hidden="true">${I("arrow-up-right-bold")}</i></div>
   </a>`;
 }
 function ucard(a, i = 0, n = 1) {
   return `<a class="ucard" href="#asset-${esc(a.id)}" data-cursor="Lihat Aset">
     <span class="uc-idx">${pad(i + 1)} / ${pad(n)}</span>
-    <div class="uc-img"><img src="${esc(a.photos?.[0] || "assets/img/papan.jpg")}" alt="" loading="lazy" width="900" height="1200"></div>
+    <div class="uc-img"><img src="${esc(IMG(a.photos?.[0], 1280) || "assets/img/papan.jpg")}" alt="" loading="lazy" width="900" height="1200"></div>
     <div class="uc-cap"><h3>${esc(a.name || a.title)}</h3><i aria-hidden="true">${I("arrow-up-right-bold")}</i></div>
   </a>`;
 }
@@ -766,11 +790,11 @@ function pageAsset(a) {
     <div>
       <div class="gal-main">
         <div class="gal-track" id="galTrack" tabindex="0" aria-label="Galeri foto aset, gunakan panah kiri dan kanan">
-          ${a.photos.map((ph, i) => `<button type="button" data-open="${i}" aria-label="Perbesar foto ${i + 1}"><img src="${esc(ph)}" alt="Foto ${i + 1}: ${esc(a.title)}" ${i ? 'loading="lazy"' : ""}></button>`).join("")}
+          ${a.photos.map((ph, i) => `<button type="button" data-open="${i}" aria-label="Perbesar foto ${i + 1}"><img src="${esc(IMG(ph, 1920))}"${srcsetOf(ph) ? ` srcset="${srcsetOf(ph)}" sizes="(min-width: 1100px) 66vw, 100vw"` : ""} alt="Foto ${i + 1}: ${esc(a.title)}" ${i ? 'loading="lazy"' : ""}></button>`).join("")}
         </div>
         ${a.photos.length > 1 ? `<div class="gal-ctrl"><button type="button" data-g="-1" aria-label="Foto sebelumnya">${I("caret-left")}</button><span id="galN">1 / ${a.photos.length}</span><button type="button" data-g="1" aria-label="Foto berikutnya">${I("caret-right")}</button></div>` : ""}
       </div>
-      ${a.photos.length > 1 ? `<div class="gal-thumbs">${a.photos.map((ph, i) => `<button type="button" data-thumb="${i}" aria-label="Foto ${i + 1}" aria-current="${i === 0}"><img src="${esc(ph)}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}
+      ${a.photos.length > 1 ? `<div class="gal-thumbs">${a.photos.map((ph, i) => `<button type="button" data-thumb="${i}" aria-label="Foto ${i + 1}" aria-current="${i === 0}"><img src="${esc(IMG(ph, 480))}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}
     </div>
     <aside class="ainfo" aria-label="Informasi lelang">
       <p class="label">Jadwal lelang</p>
@@ -1068,7 +1092,7 @@ function dashList(B) {
       <div class="dtable" role="table" aria-label="Daftar ${isA ? "aset" : "berita"}">
         <div class="dtr dth" role="row"><span role="columnheader">${isA ? "Aset" : "Judul"}</span><span role="columnheader">${isA ? "Jadwal" : "Tanggal"}</span><span role="columnheader">${isA ? "Status" : "Kategori"}</span><span role="columnheader"><span class="sr">Aksi</span></span></div>
         ${rows.map(x => `<div class="dtr ${x.deleted ? "del" : ""}" role="row">
-          <span class="dt-main" role="cell">${isA ? `<img src="${esc(x.photos?.[0] || "assets/img/papan.jpg")}" alt="">` : x.logo ? `<span class="dw-th tx">${esc((x.partner || "K").slice(0, 2))}</span>` : `<img src="${esc(x.thumb || "assets/img/papan.jpg")}" alt="">`}<span><b>${esc(x.title)}</b><small>${isA ? esc(x.owner) + (x.city ? " · " + esc(x.city) : "") + (x.lot ? " · " + esc(x.lot) : "") : esc(x.excerpt || "").slice(0, 80)}</small></span></span>
+          <span class="dt-main" role="cell">${isA ? `<img src="${esc(IMG(x.photos?.[0], 320) || "assets/img/papan.jpg")}" alt="">` : x.logo ? `<span class="dw-th tx">${esc((x.partner || "K").slice(0, 2))}</span>` : `<img src="${esc(x.thumb || "assets/img/papan.jpg")}" alt="">`}<span><b>${esc(x.title)}</b><small>${isA ? esc(x.owner) + (x.city ? " · " + esc(x.city) : "") + (x.lot ? " · " + esc(x.lot) : "") : esc(x.excerpt || "").slice(0, 80)}</small></span></span>
           <span role="cell" class="dt-c"><em>${isA ? "Jadwal" : "Tanggal"}</em>${isA ? (x.date ? fmtDate(x.date) + `<small>${esc(timeStr(x))}</small>` : "Menunggu jadwal") : fmtDate(x.date)}</span>
           <span role="cell" class="dt-c"><em>${isA ? "Status" : "Kategori"}</em>${isA ? dBadge(x) : `<span class="dbadge">${esc(x.category || "Artikel")}</span>`}</span>
           <span role="cell" class="dt-act">${x.deleted ? `<button type="button" class="dib" data-restore="${esc(x.id)}" title="Pulihkan">${I("arrow-counter-clockwise")}<span>Pulihkan</span></button>` : `<a class="dib" href="#${isA ? "asset" : "berita"}-${esc(x.id)}" target="_blank" rel="noopener" title="Lihat di website">${I("eye")}<span class="sr">Lihat</span></a><a class="dib" href="${edit(x.id)}" title="Edit">${I("pencil-simple")}<span class="sr">Edit</span></a><button type="button" class="dib danger" data-del="${esc(x.id)}" title="Hapus">${I("trash")}<span class="sr">Hapus</span></button>`}</span>
@@ -1267,7 +1291,7 @@ function assetPage(B, x) {
     const d = { ...a, ...read(), id: a.id || "pratinjau" }; if (!d.photos.length) d.photos = ["assets/img/papan.jpg"]; if (!d.title) d.title = "Judul aset";
     $("#fpPrev").innerHTML = `${card(d, 'tabindex="-1" onclick="return false"')}<dl class="fpv-dl"><div><dt>Nilai limit</dt><dd>${rupiah(d.limit) || "—"}</dd></div><div><dt>Jaminan</dt><dd>${rupiah(d.deposit) || "—"}</dd></div><div><dt>Lokasi</dt><dd>${esc(locLabel(d) || d.address || "—")}</dd></div><div><dt>Status</dt><dd>${status(d).label}</dd></div></dl>`;
   };
-  const drawPh = () => { $("#phs").innerHTML = a.photos.map((p, i) => `<div><img src="${esc(p)}" alt="Foto ${i + 1}">${i === 0 ? "<span>Utama</span>" : ""}<button type="button" data-rm="${i}" aria-label="Hapus foto ${i + 1}">${I("x")}</button></div>`).join(""); draw(); };
+  const drawPh = () => { $("#phs").innerHTML = a.photos.map((p, i) => `<div><img src="${esc(IMG(p, 480))}" alt="Foto ${i + 1}">${i === 0 ? "<span>Utama</span>" : ""}<button type="button" data-rm="${i}" aria-label="Hapus foto ${i + 1}">${I("x")}</button></div>`).join(""); draw(); };
   const mark = () => { DT.dirty = true; $("#fpState").textContent = "Ada perubahan belum disimpan"; $("#fpState").classList.add("dirty"); };
   drawPh();
   $("#fp").addEventListener("input", () => { mark(); draw(); }); $("#fp").addEventListener("change", draw);
@@ -1963,7 +1987,7 @@ const allSiteImages = () => {
   const set = new Set();
   $$("img").forEach(i => i.currentSrc ? set.add(i.currentSrc) : i.getAttribute("src") && set.add(i.src));
   ["assets/img/paper.jpg", "assets/img/step-1.jpg", "assets/img/step-2.jpg", "assets/img/step-3.jpg", "assets/img/process.jpg", "assets/img/cta.jpg", "assets/img/list-hero.jpg", "assets/img/news-hero.jpg", "assets/img/org-hero.jpg", "assets/img/papan.jpg"].forEach(x => set.add(new URL(x, location.href).href));
-  DB.assets.concat(demoAssets()).forEach(a => (a.photos || []).forEach(p => set.add(new URL(p, location.href).href)));
+  DB.assets.concat(demoAssets()).forEach(a => (a.photos || []).forEach(p => set.add(new URL(IMG(p, 1280), location.href).href)));
   DB.news.forEach(n => n.thumb && set.add(new URL(n.thumb, location.href).href));
   C.offices.forEach(o => o.photo && set.add(new URL(o.photo, location.href).href));
   Object.values(KJ.org).flat().forEach(o => o && o.photo && set.add(new URL(o.photo, location.href).href));
