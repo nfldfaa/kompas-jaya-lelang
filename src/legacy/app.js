@@ -1574,9 +1574,9 @@ function animate() {
   const amp0 = innerWidth < 768 ? .55 : 1;
   $$("[data-b]").forEach((el, i) => {
     const d = el.dataset.b; const from = d === "left" ? { x: -90 * amp0 } : d === "right" ? { x: 90 * amp0 } : { y: 110 * amp0 };
-    gsap.fromTo(el, { ...from, opacity: 0, filter: "blur(12px)", rotate: d === "right" ? 2 : d === "left" ? -2 : 0 }, { x: 0, y: 0, rotate: 0, opacity: 1, filter: "blur(0px)", ease: "none", scrollTrigger: { trigger: el, start: `top ${100 - i * 3}%`, end: "top 58%", scrub: .7 } });
+    gsap.fromTo(el, { ...from, opacity: 0, filter: "blur(12px)", rotate: d === "right" ? 2 : d === "left" ? -2 : 0 }, { x: 0, y: 0, rotate: 0, opacity: 1, filter: "blur(0px)", ease: "none", scrollTrigger: { trigger: el, start: amp0 < 1 ? "top 100%" : `top ${100 - i * 3}%`, end: amp0 < 1 ? "top 82%" : "top 58%", scrub: .7 } });
   });
-  if ($(".b-list")) gsap.fromTo(".b-list a", { x: 40, opacity: 0, filter: "blur(6px)" }, { x: 0, opacity: 1, filter: "blur(0px)", ease: "none", stagger: .15, scrollTrigger: { trigger: ".b-list", start: "top 92%", end: "top 55%", scrub: .6 } });
+  if ($(".b-list")) gsap.fromTo(".b-list a", { x: 40, opacity: 0, filter: "blur(6px)" }, { x: 0, opacity: 1, filter: "blur(0px)", ease: "none", stagger: .15, scrollTrigger: { trigger: ".b-list", start: "top 92%", end: amp0 < 1 ? "top 72%" : "top 55%", scrub: .6 } });
   $$("#berita-home .nb-more").forEach(el => gsap.fromTo(el, { y: 30, opacity: 0 }, { y: 0, opacity: 1, ease: "none", scrollTrigger: { trigger: el, start: "top 100%", end: "top 85%", scrub: .4 } }));
   /* ---- contact: the text sharpens line by line, the form rises and straightens ---- */
   if ($("#kontak")) {
