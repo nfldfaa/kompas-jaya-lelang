@@ -737,9 +737,12 @@ function pageList() {
         </form>
         <button class="ftoggle" type="button" id="ftog" aria-haspopup="dialog" aria-expanded="false"></button>
       </div>
-      <div class="fchips-w"><div class="fchips" id="fchips" role="group" aria-label="Pemilik aset"></div></div>
+      <div class="fbot">
+        <div class="fchips-w"><div class="fchips" id="fchips" role="group" aria-label="Pemilik aset"></div></div>
+        <div class="fsum" id="fsum" aria-live="polite" hidden></div>
+      </div>
     </div></div>
-    <section class="cat-sec"><div class="wrap"><div class="fsum" id="fsum" aria-live="polite" hidden></div><div id="results"></div></div></section>
+    <section class="cat-sec"><div class="wrap"><div id="results"></div></div></section>
   </div>
   ${ctaSection()}`;
 }
@@ -765,7 +768,7 @@ function fSummary(n) {
   if (!fBusy()) { el.hidden = true; el.innerHTML = ""; return; }
   const q = LS.q.trim().replace(/\s+/g, " ");
   el.hidden = false;
-  el.innerHTML = `<p><b>${n}</b> aset ditemukan${q ? ` untuk “${esc(q)}”` : ""}</p><button class="clear" type="button" id="fclear">Reset</button>`;
+  el.innerHTML = `<p><b>${n}</b> aset ditemukan${q ? ` untuk <q>${esc(q)}</q>` : ""}</p><span class="fsum-dot" aria-hidden="true"></span><button class="clear" type="button" id="fclear">Reset</button>`;
 }
 const fpActive = st => [st.cat, st.prov, st.stat, st.sort !== "near"].filter(Boolean).length;
 const fNorm = v => String(v || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
