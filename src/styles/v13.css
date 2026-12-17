@@ -2015,3 +2015,9 @@ html[data-dash]:not([data-dash=light]) .dbtn.ghost.dbtn-del{color:#FF8F85}
   .fsum{max-width:none;margin-top:6px;font-size:14px}
   .fsum .clear{min-height:44px}
 }
+
+/* round 26: on tablets the count needs its own line so the owner chips keep the full width */
+@media (max-width:1099px){
+  .fbot{display:block}
+  .fsum{max-width:none;margin-top:8px}
+}
