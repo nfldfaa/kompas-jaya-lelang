@@ -1921,3 +1921,20 @@ html.flt-open body{padding-right:var(--sbw,0px)}
   .fbar2{flex-wrap:wrap}
 }
 @media (prefers-reduced-motion:reduce){.flt-scrim,.flt-card{transition:none!important}}
+
+/* --- round 23 — dashboard CRUD: add and remove rows, permanent delete --- */
+.dlist{display:grid;gap:14px}
+.drow-acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:12px}
+.dbtn.ghost.dbtn-del{color:#B3261E}
+html[data-dash]:not([data-dash=light]) .dbtn.ghost.dbtn-del{color:#FF8F85}
+.dbtn.ghost.dbtn-del:disabled{opacity:.4;cursor:not-allowed}
+.dadd{justify-self:start;border-style:dashed}
+.dorg-div .dorg-p{align-items:flex-start;flex-wrap:wrap}
+.dorg-div .dorg-p .fgrid{flex:1;min-width:min(100%,260px)}
+.dsave span.dirty{color:var(--d-acc);font-weight:600}
+.dempty .dtools{justify-content:center;margin-top:6px}
+@media (max-width:767px){
+  .drow-acts{justify-content:stretch}
+  .drow-acts .dbtn{flex:1 1 auto;justify-content:center}
+  .dadd{justify-self:stretch;justify-content:center}
+}

@@ -17,36 +17,79 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
 };
 const DB = { assets: store.get("kjl.v1.assets", null) || clone(KJ.assets), news: store.get("kjl.v1.news", null) || clone(KJ.news) };
-/* one-time fix for data saved by older versions: local placeholder photos that no longer exist go back to the seed photos */
-(() => {
+/* fix for data saved by older versions: local placeholder photos that no longer exist go back to the seed photos */
+const fixPhotos = list => {
   const old = p => /^assets\/img\/(d-|demo\d)/.test(p || ""); let changed = false;
-  DB.assets.forEach(a => {
+  list.forEach(a => {
     if (!(a.photos || []).some(old)) return;
     const seed = KJ.assets.find(x => x.id === a.id), keep = a.photos.filter(p => !old(p));
     a.photos = keep.length ? keep : clone(seed?.photos || []); changed = true;
   });
-  if (changed) store.set("kjl.v1.assets", DB.assets);
-})();
-const persist = () => {
-  const assetsSaved = store.set("kjl.v1.assets", DB.assets);
-  const newsSaved = store.set("kjl.v1.news", DB.news);
-  const ok = assetsSaved && newsSaved;
-  if (!ok) toast("Penyimpanan browser penuh. Kurangi jumlah atau ukuran foto yang diunggah.");
-  return ok;
+  return changed;
 };
+if (fixPhotos(DB.assets)) store.set("kjl.v1.assets", DB.assets);
 const SITE_KEYS = ["heroL1", "heroL2", "heroSub", "tagline", "motto", "spirit", "wa", "waLabel", "email", "phone", "about", "vision", "mission", "services", "legal", "offices", "license", "licenseDate"];
 const SITE0 = clone(KJ.company), ORG0 = clone(KJ.org);
 /* vision and mission saved before they were copied word for word from the official site are dropped, so the official text shows */
 const OLD_VISION = "Menjadi perusahaan Balai Lelang Swasta di Indonesia yang lebih unggul dan terpercaya.", OLD_MISSION0 = "Jasa lelang yang berkualitas dan profesional.";
-(() => { const st = store.get("kjl.v2.site", null); if (st) { if (st.vision === OLD_VISION) delete st.vision; if (Array.isArray(st.mission) && st.mission[0] === OLD_MISSION0) delete st.mission; SITE_KEYS.forEach(k => { if (st[k] !== undefined) KJ.company[k] = st[k]; }); } const og = store.get("kjl.v2.org", null); if (og && og.divisions) KJ.org = JSON.parse(JSON.stringify(og).replace(/assets\/img\/o-/g, "assets/img/p-")); })();
-const saveSite = () => {
-  const o = {}; SITE_KEYS.forEach(k => o[k] = C[k]);
-  const siteSaved = store.set("kjl.v2.site", o);
-  const orgSaved = store.set("kjl.v2.org", KJ.org);
-  const ok = siteSaved && orgSaved;
-  if (!ok) toast("Penyimpanan browser penuh. Kurangi ukuran foto.");
-  return ok;
+const fixSite = st => { if (st.vision === OLD_VISION) delete st.vision; if (Array.isArray(st.mission) && st.mission[0] === OLD_MISSION0) delete st.mission; return st; };
+const fixOrg = og => JSON.parse(JSON.stringify(og).replace(/assets\/img\/o-/g, "assets/img/p-"));
+(() => { const st = store.get("kjl.v2.site", null); if (st) { fixSite(st); SITE_KEYS.forEach(k => { if (st[k] !== undefined) KJ.company[k] = st[k]; }); } const og = store.get("kjl.v2.org", null); if (og && og.divisions) KJ.org = fixOrg(og); })();
+/* Dashboard data lives in IndexedDB: localStorage stops at about 5 MB, which a handful of uploaded photos fills.
+   localStorage keeps a copy for browsers without IndexedDB. Every save writes everything at once. */
+const idb = (() => {
+  let p;
+  const open = () => p || (p = new Promise((res, rej) => {
+    if (!window.indexedDB) return rej(new Error("IndexedDB tidak tersedia"));
+    const r = indexedDB.open("kjl", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("kv");
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); r.onblocked = () => rej(new Error("blocked"));
+  }).catch(e => { p = null; throw e; }));
+  const run = (mode, fn) => open().then(db => new Promise((res, rej) => {
+    const t = db.transaction("kv", mode), req = fn(t.objectStore("kv"));
+    t.oncomplete = () => res(req.result); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error);
+  }));
+  return { get: k => run("readonly", st => st.get(k)), set: (k, v) => run("readwrite", st => st.put(v, k)) };
+})();
+const LS_KEYS = ["kjl.v1.assets", "kjl.v1.news", "kjl.v2.site", "kjl.v2.org"];
+const snapshot = () => ({ assets: DB.assets, news: DB.news, site: Object.fromEntries(SITE_KEYS.map(k => [k, C[k]])), org: KJ.org });
+/* KJ.org is replaced in place, so forms that hold a reference to it keep writing to the live object */
+const applyData = d => {
+  if (Array.isArray(d.assets)) DB.assets = d.assets;
+  if (Array.isArray(d.news)) DB.news = d.news;
+  if (d.site) SITE_KEYS.forEach(k => { if (d.site[k] !== undefined) C[k] = d.site[k]; });
+  if (d.org && Array.isArray(d.org.divisions)) { Object.keys(KJ.org).forEach(k => delete KJ.org[k]); Object.assign(KJ.org, d.org); }
 };
+let saveQ = Promise.resolve(true);
+const saveAll = () => (saveQ = saveQ.catch(() => false).then(async () => {
+  const d = clone(snapshot());
+  let inIdb = false;
+  try { await idb.set("data", { ...d, at: Date.now() }); inIdb = true; } catch (e) {}
+  const inLs = [d.assets, d.news, d.site, d.org].map((v, i) => store.set(LS_KEYS[i], v)).every(Boolean);
+  /* a partial localStorage copy would be older than IndexedDB, so it is dropped */
+  if (inIdb && !inLs) LS_KEYS.forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+  return inIdb || inLs;
+}));
+const FULL_MSG = "Gagal menyimpan karena penyimpanan browser penuh. Kurangi jumlah atau ukuran foto, lalu coba lagi.";
+const persist = () => saveAll().then(ok => { if (!ok) toast(FULL_MSG); return ok; });
+const saveSite = persist;
+/* change the data, save it, and undo the change in memory if the browser refuses to store it */
+const commit = (change, done) => {
+  const before = clone(snapshot());
+  try { change(); } catch (e) { applyData(before); toast("Perubahan gagal diproses. Coba lagi."); return Promise.resolve(false); }
+  return saveAll().then(ok => {
+    if (!ok) { applyData(before); saveAll(); toast(FULL_MSG); }
+    else if (done) toast(done);
+    return ok;
+  });
+};
+/* read the IndexedDB copy before the first render; it wins over localStorage */
+const loadStored = () => idb.get("data").then(d => {
+  if (!d || !Array.isArray(d.assets) || !Array.isArray(d.news)) return false;
+  fixPhotos(d.assets);
+  applyData({ assets: d.assets, news: d.news, site: d.site ? fixSite(d.site) : null, org: d.org && d.org.divisions ? fixOrg(d.org) : null });
+  return true;
+}).catch(() => false);
 let demo = true;
 try { demo = sessionStorage.getItem("kjl.demo") !== "0"; } catch (e) {}
 const setDemo = v => { demo = v; try { sessionStorage.setItem("kjl.demo", v ? "1" : "0"); } catch (e) {} route(); };
@@ -200,7 +243,7 @@ function bento(ns) {
   const [f, b, c, ...rest] = ns;
   const meta = n => `<div class="meta"><span class="label">${esc(n.category || "Artikel")}</span><span class="label">${fmtDate(n.date)}</span></div>`;
   return `<div class="bento">
-    ${f ? `<a class="b-feat" href="#berita-${esc(f.id)}" data-b="left" data-cursor="Baca"><img src="${esc(f.thumb)}" alt="" loading="lazy"><div class="b-ov">${meta(f)}<h3>${esc(f.title)}</h3><p>${esc(f.excerpt)}</p><span class="link">Baca Selengkapnya <span aria-hidden="true">${I("arrow-up-right-bold")}</span></span></div></a>` : ""}
+    ${f ? `<a class="b-feat" href="#berita-${esc(f.id)}" data-b="left" data-cursor="Baca"><img src="${esc(f.thumb || "assets/img/papan.jpg")}" alt="" loading="lazy"><div class="b-ov">${meta(f)}<h3>${esc(f.title)}</h3><p>${esc(f.excerpt)}</p><span class="link">Baca Selengkapnya <span aria-hidden="true">${I("arrow-up-right-bold")}</span></span></div></a>` : ""}
     ${b ? `<a class="b-card" href="#berita-${esc(b.id)}" data-b="up" data-cursor="Baca">${thumb(b)}${meta(b)}<h3>${esc(b.title)}</h3></a>` : ""}
     ${c ? `<a class="b-grad" href="#berita-${esc(c.id)}" data-b="right">${I("star-four-fill", "b-star")}${meta(c)}<h3>${esc(c.title)}</h3><span class="b-go">Baca ${I("arrow-up-right-bold")}</span></a>` : ""}
     ${rest.length ? `<div class="b-list" data-b="up"><p class="label">Berita lainnya</p>${rest.slice(0, 3).map((n, i) => `<a href="#berita-${esc(n.id)}"><span class="b-n">${pad(i + 1)}</span><span><b>${esc(n.title)}</b><small>${fmtDate(n.date)} · ${esc(n.category || "Artikel")}</small></span>${I("arrow-up-right-bold")}</a>`).join("")}</div>` : ""}
@@ -1206,7 +1249,8 @@ function dashRender() {
   $("#dbDesc").textContent = isForm ? "Isi kolom di bawah, lalu simpan. Pratinjau di samping menunjukkan tampilan di website." : t[4];
   const B = $("#dbBody");
   B.onclick = null; DT.dirty = false;
-  if (isForm) { const list = t[0] === "assets" ? DB.assets : DB.news; const x = DT.view === "edit" ? list.find(y => y.id === DT.id) : null; if (DT.view === "edit" && !x) { B.innerHTML = `<div class="dpanel dempty">${I("warning-circle")}<p>Data tidak ditemukan.</p><a class="dbtn" href="${dHash(t[0])}">Kembali</a></div>`; return; } (t[0] === "assets" ? assetPage : newsPage)(B, x); }
+  if (isForm) { const list = t[0] === "assets" ? DB.assets : DB.news; const x = DT.view === "edit" ? list.find(y => y.id === DT.id) : null; if (DT.view === "edit" && !x) { B.innerHTML = `<div class="dpanel dempty">${I("warning-circle")}<p>Data tidak ditemukan. Mungkin sudah dihapus permanen.</p><a class="dbtn" href="${dHash(t[0])}">Kembali ke daftar</a></div>`; return; }
+    if (x && x.deleted) { B.innerHTML = `<div class="dpanel dempty">${I("trash")}<p>“${esc(x.title)}” sudah dihapus. Pulihkan dulu agar bisa diedit.</p><div class="dtools"><a class="dbtn ghost" href="${dHash(t[0])}">Kembali ke daftar</a><button type="button" class="dbtn" id="dRestoreOne">${I("arrow-counter-clockwise")}Pulihkan</button></div></div>`; $("#dRestoreOne").onclick = () => commit(() => { delete (t[0] === "assets" ? DB.assets : DB.news).find(y => y.id === x.id).deleted; }, "Data dipulihkan.").then(ok => ok && dashRender()); return; } (t[0] === "assets" ? assetPage : newsPage)(B, x); }
   else ({ overview: dashOverview, assets: dashList, news: dashList, profile: dashProfile, settings: dashSettings, data: dashData })[t[0]](B);
   if (window.gsap && !reduce) gsap.fromTo(B.querySelectorAll(":scope > *, :scope > .ov > *"), { y: 10, opacity: 0 }, { y: 0, opacity: 1, duration: .45, stagger: .04, ease: "power2.out", clearProps: "transform" });
 }
@@ -1259,7 +1303,7 @@ function dashOverview(B) {
       </div>
       <div class="ov-grid b">
         <div class="dpanel"><header><div><h3>Berita terbaru</h3><p>Klik untuk mengubah.</p></div><a class="dlink" href="${dHash("news")}">Semua berita ${I("arrow-right")}</a></header>
-          <ul class="dw-news">${ns.map(n => `<li><a href="${dHash("news", "/edit/" + encodeURIComponent(n.id))}">${n.logo ? `<span class="dw-th tx">${esc((n.partner || "K").slice(0, 2))}</span>` : `<img class="dw-th" src="${esc(n.thumb)}" alt="">`}<span><b>${esc(n.title)}</b><small>${fmtDate(n.date)} · ${esc(n.category || "Artikel")}</small></span>${I("pencil-simple")}</a></li>`).join("")}</ul>
+          <ul class="dw-news">${ns.map(n => `<li><a href="${dHash("news", "/edit/" + encodeURIComponent(n.id))}">${n.logo ? `<span class="dw-th tx">${esc((n.partner || "K").slice(0, 2))}</span>` : `<img class="dw-th" src="${esc(n.thumb || "assets/img/papan.jpg")}" alt="">`}<span><b>${esc(n.title)}</b><small>${fmtDate(n.date)} · ${esc(n.category || "Artikel")}</small></span>${I("pencil-simple")}</a></li>`).join("")}</ul>
         </div>
         <div class="dpanel"><header><div><h3>Aset per bank / PT</h3><p>Jumlah aset dari tiap pemilik.</p></div></header>
           <ul class="dw-bars">${ow.map(([k, v]) => `<li><span>${esc(k)}</span><i style="--w:${v / max * 100}%"></i><b>${v}</b></li>`).join("")}</ul>
@@ -1277,7 +1321,7 @@ function dashList(B) {
           <span class="dt-main" role="cell">${isA ? `<img src="${esc(IMG(x.photos?.[0], 320) || "assets/img/papan.jpg")}" alt="">` : x.logo ? `<span class="dw-th tx">${esc((x.partner || "K").slice(0, 2))}</span>` : `<img src="${esc(x.thumb || "assets/img/papan.jpg")}" alt="">`}<span><b>${esc(x.title)}</b><small>${isA ? esc(x.owner) + (x.city ? " · " + esc(x.city) : "") + (x.lot ? " · " + esc(x.lot) : "") : esc(x.excerpt || "").slice(0, 80)}</small></span></span>
           <span role="cell" class="dt-c"><em>${isA ? "Jadwal" : "Tanggal"}</em>${isA ? (x.date ? fmtDate(x.date) + `<small>${esc(timeStr(x))}</small>` : "Menunggu jadwal") : fmtDate(x.date)}</span>
           <span role="cell" class="dt-c"><em>${isA ? "Status" : "Kategori"}</em>${isA ? dBadge(x) : `<span class="dbadge">${esc(x.category || "Artikel")}</span>`}</span>
-          <span role="cell" class="dt-act">${x.deleted ? `<button type="button" class="dib" data-restore="${esc(x.id)}" title="Pulihkan">${I("arrow-counter-clockwise")}<span>Pulihkan</span></button>` : `<a class="dib" href="#${isA ? "asset" : "berita"}-${esc(x.id)}" target="_blank" rel="noopener" title="Lihat di website">${I("eye")}<span class="sr">Lihat</span></a><a class="dib" href="${edit(x.id)}" title="Edit">${I("pencil-simple")}<span>Edit</span></a><button type="button" class="dib danger" data-del="${esc(x.id)}" title="Hapus">${I("trash")}<span class="sr">Hapus</span></button>`}</span>
+          <span role="cell" class="dt-act">${x.deleted ? `<button type="button" class="dib" data-restore="${esc(x.id)}" title="Pulihkan">${I("arrow-counter-clockwise")}<span>Pulihkan</span></button><button type="button" class="dib danger" data-purge="${esc(x.id)}" title="Hapus permanen">${I("trash")}<span>Hapus permanen</span></button>` : `<a class="dib" href="#${isA ? "asset" : "berita"}-${esc(x.id)}" target="_blank" rel="noopener" title="Lihat di website">${I("eye")}<span class="sr">Lihat</span></a><a class="dib" href="${edit(x.id)}" title="Edit">${I("pencil-simple")}<span>Edit</span></a><button type="button" class="dib danger" data-del="${esc(x.id)}" title="Hapus">${I("trash")}<span class="sr">Hapus</span></button>`}</span>
         </div>`).join("") || `<div class="dempty">${I("magnifying-glass")}<p>Tidak ada data yang cocok.</p></div>`;
   const add = dHash(DT.tab, "/baru"), edit = id => dHash(DT.tab, "/edit/" + encodeURIComponent(id));
   B.innerHTML = `
@@ -1305,21 +1349,41 @@ function dashList(B) {
   if (isA) { $("#dStat").onchange = e => { DT.stat = e.target.value; dashRender(); }; $("#dOwn").onchange = e => { DT.owner = e.target.value; dashRender(); }; }
   $("#dDel").onchange = e => { DT.showDel = e.target.checked; dashRender(); };
   B.onclick = e => {
-    const dl = e.target.closest("[data-del]"), rs = e.target.closest("[data-restore]");
-    if (dl) { const x = list.find(y => y.id === dl.dataset.del); confirmBox(`Hapus “${x.title}”?`, "Data disembunyikan dari website dan dapat dipulihkan lewat “Tampilkan terhapus”.", "Hapus", () => { x.deleted = true; persist(); toast("Data dihapus."); dashRender(); }); }
-    if (rs) { const x = list.find(y => y.id === rs.dataset.restore); delete x.deleted; persist(); toast("Data dipulihkan."); dashRender(); }
+    const dl = e.target.closest("[data-del]"), rs = e.target.closest("[data-restore]"), pg = e.target.closest("[data-purge]");
+    const arr = () => isA ? DB.assets : DB.news, find = id => arr().find(y => y.id === id);
+    if (dl) { const x = find(dl.dataset.del); if (!x) return; confirmBox(`Hapus “${x.title}”?`, "Data disembunyikan dari website. Anda masih bisa memulihkannya lewat “Tampilkan terhapus”.", "Hapus", () => commit(() => { find(x.id).deleted = true; }, "Data dihapus. Pulihkan lewat “Tampilkan terhapus” bila perlu.").then(dashRender)); }
+    if (rs) { const id = rs.dataset.restore; commit(() => { delete find(id).deleted; }, "Data dipulihkan dan tampil lagi di website.").then(dashRender); }
+    if (pg) { const x = find(pg.dataset.purge); if (!x) return; confirmBox(`Hapus permanen “${x.title}”?`, "Data dan fotonya dihapus dari browser ini dan tidak bisa dipulihkan.", "Hapus permanen", () => commit(() => { const a = arr(); a.splice(a.findIndex(y => y.id === x.id), 1); }, "Data dihapus permanen.").then(dashRender)); }
   };
 }
 const dfld = (id, label, val = "", type = "text", extra = "", full = false, hint = "") => fld(id, label, val, type, extra, full, hint);
 const lines = v => String(v || "").split("\n").map(x => x.trim()).filter(Boolean);
-function photoPick(id, cur) { return `<div class="dph-pick"><span class="dph" id="${id}-pv">${cur ? `<img src="${esc(cur)}" alt="">` : I("user")}</span><label class="dbtn ghost sm">${I("upload-simple")}Ganti foto<input type="file" accept="image/*" id="${id}" hidden></label></div>`; }
+function photoPick(id, cur, icon = "user") { return `<div class="dph-pick"><span class="dph" id="${id}-pv">${cur ? `<img src="${esc(cur)}" alt="">` : I(icon)}</span><label class="dbtn ghost sm">${I("upload-simple")}Ganti foto<input type="file" accept="image/*" id="${id}" hidden></label></div>`; }
 function dashProfile(B) {
   const o = KJ.org;
+  /* offices and divisions are edited on working copies with stable keys, so rows can be added or removed before saving */
+  let kn = 0; const key = () => "r" + (++kn);
+  const W = { offs: C.offices.map(x => ({ ...clone(x), _k: key() })), divs: o.divisions.map(d => ({ ...clone(d), _k: key() })) };
+  const ph = {};
+  const pv = (id, cur) => ph[id] !== undefined ? ph[id] : cur;
+  const offHTML = () => W.offs.map((x, i) => `<fieldset class="dorg-div" data-k="${x._k}"><legend>${i === 0 ? "Kantor pusat" : esc(x.label || x.city || "Kantor baru")}</legend>
+      <div class="dorg-p">${photoPick(`of-${x._k}-ph`, pv(`of-${x._k}-ph`, x.photo), "buildings")}<div class="fgrid">
+        ${dfld(`of-${x._k}-label`, "Nama tampilan", x.label || "")}${dfld(`of-${x._k}-type`, "Jenis kantor", x.type || "", "text", 'placeholder="Kantor Cabang"')}
+        ${dfld(`of-${x._k}-city`, "Kota <em>*</em>", x.city || "")}${dfld(`of-${x._k}-tel`, "Telepon", x.tel || "", "tel")}
+      </div></div>
+      <div class="fgrid">${dfld(`of-${x._k}-addr`, "Alamat", x.addr || "", "text", "", true)}${dfld(`of-${x._k}-map`, "Tautan Google Maps", x.map || "", "url", 'placeholder="https://…"', true)}</div>
+      <div class="drow-acts">${i ? `<button type="button" class="dbtn ghost sm" data-hq="${x._k}">${I("arrow-up")}Jadikan kantor pusat</button>` : ""}<button type="button" class="dbtn ghost sm dbtn-del" data-rm-off="${x._k}" ${W.offs.length < 2 ? "disabled" : ""}>${I("trash")}Hapus kantor</button></div>
+    </fieldset>`).join("") + `<button type="button" class="dbtn ghost dadd" id="addOff">${I("plus")}Tambah kantor</button>`;
+  const divHTML = () => W.divs.map((d, i) => `<fieldset class="dorg-div" data-k="${d._k}"><legend>Divisi ${pad(i + 1)}</legend>
+      <div class="dorg-p">${photoPick(`od-${d._k}-ph`, pv(`od-${d._k}-ph`, d.photo))}${dfld(`od-${d._k}`, "Nama divisi <em>*</em>", d.pos || "")}</div>
+      ${dfld(`od-${d._k}-s`, "Jabatan di bawahnya", d._subs !== undefined ? d._subs : d.subs.map(x => x.pos).join("\n"), "textarea", 'style="min-height:70px"', true, "Satu jabatan per baris.")}
+      <div class="drow-acts"><button type="button" class="dbtn ghost sm dbtn-del" data-rm-div="${d._k}" ${W.divs.length < 2 ? "disabled" : ""}>${I("trash")}Hapus divisi</button></div>
+    </fieldset>`).join("") + `<button type="button" class="dbtn ghost dadd" id="addDiv">${I("plus")}Tambah divisi</button>`;
   B.innerHTML = `
     <form class="dform" id="pfForm" novalidate>
       <div class="dpanel"><header><h3>Tentang perusahaan</h3><p>Tampil di halaman Profile.</p></header>
         <div class="fgrid">
-          ${dfld("p-about", "Paragraf tentang kami", C.about.join("\n\n"), "textarea", 'style="min-height:140px"', true, "Pisahkan paragraf dengan satu baris kosong.")}
+          ${dfld("p-about", "Paragraf tentang kami <em>*</em>", C.about.join("\n\n"), "textarea", 'style="min-height:140px"', true, "Pisahkan paragraf dengan satu baris kosong.")}
           ${dfld("p-vis", "Visi", C.vision, "textarea", 'style="min-height:80px"', true)}
           ${dfld("p-mis", "Misi", C.mission.join("\n"), "textarea", 'style="min-height:130px"', true, "Satu misi per baris.")}
           ${dfld("p-svc", "Layanan", C.services.map(x => `${x.t} | ${x.d}`).join("\n"), "textarea", 'style="min-height:100px"', true, "Format: Nama layanan | deskripsi singkat.")}
@@ -1333,10 +1397,7 @@ function dashProfile(B) {
             <div class="dorg-p">${photoPick("o-gm-ph", o.gm.photo)}${dfld("o-gm", "Koordinator operasional", o.gm.pos)}</div>
           </div>
           ${dfld("o-staff", "Fungsi pendukung", o.staff.join("\n"), "textarea", 'style="min-height:70px"', true, "Satu fungsi per baris.")}
-          ${o.divisions.map((d, i) => `<fieldset class="dorg-div"><legend>Divisi ${pad(i + 1)}</legend>
-            <div class="dorg-p">${photoPick(`o-d${i}-ph`, d.photo)}${dfld(`o-d${i}`, "Nama divisi", d.pos)}</div>
-            ${dfld(`o-d${i}-s`, "Jabatan di bawahnya", d.subs.map(x => x.pos).join("\n"), "textarea", 'style="min-height:70px"', true, "Satu jabatan per baris.")}
-          </fieldset>`).join("")}
+          <div class="dlist" id="pfDivs">${divHTML()}</div>
         </div>
       </div>
       <div class="dpanel"><header><h3>Legalitas</h3></header>
@@ -1346,30 +1407,50 @@ function dashProfile(B) {
         </div>
       </div>
       <div class="dpanel"><header><h3>Kantor</h3><p>Urutan pertama tampil sebagai kantor pusat.</p></header>
-        <div class="doff">${C.offices.map((x, i) => `<fieldset class="dorg-div"><legend>${esc(x.label || x.city)}</legend><div class="fgrid">
-          ${dfld(`of${i}-label`, "Nama tampilan", x.label || x.city)}${dfld(`of${i}-type`, "Jenis kantor", x.type)}
-          ${dfld(`of${i}-city`, "Kota", x.city)}${dfld(`of${i}-tel`, "Telepon", x.tel)}
-          ${dfld(`of${i}-addr`, "Alamat", x.addr, "text", "", true)}${dfld(`of${i}-map`, "Tautan Google Maps", x.map, "url", "", true)}
-        </div></fieldset>`).join("")}</div>
+        <div class="doff dlist" id="pfOffs">${offHTML()}</div>
       </div>
-      <div class="dsave"><span>Perubahan tampil di website setelah disimpan.</span><button type="button" class="dbtn ghost" id="pfReset">Kembalikan awal</button><button type="submit" class="dbtn">${I("check")}Simpan Perubahan</button></div>
+      <div class="dsave"><span id="pfState">Perubahan tampil di website setelah disimpan.</span><button type="button" class="dbtn ghost" id="pfReset">Kembalikan awal</button><button type="submit" class="dbtn">${I("check")}Simpan Perubahan</button></div>
     </form>`;
-  const ph = {};
-  $$('#pfForm input[type=file]').forEach(inp => inp.onchange = async () => { const f = inp.files[0]; if (!f) return; try { ph[inp.id] = await compress(f, 900); $("#" + inp.id + "-pv").innerHTML = `<img src="${ph[inp.id]}" alt="">`; } catch (e) { toast("Gagal memproses foto."); } });
-  $("#pfReset").onclick = () => confirmBox("Kembalikan profil ke data awal?", "Tentang, struktur organisasi, legalitas, dan kantor kembali seperti semula.", "Kembalikan", () => { ["about", "vision", "mission", "services", "legal", "offices", "license", "licenseDate"].forEach(k => C[k] = clone(SITE0[k])); KJ.org = clone(ORG0); saveSite(); toast("Profil dikembalikan."); dashRender(); });
-  $("#pfForm").onsubmit = e => {
-    e.preventDefault();
-    const v = id => $("#" + id).value.trim();
-    C.about = v("p-about").split(/\n\s*\n/).map(x => x.replace(/\s+/g, " ").trim()).filter(Boolean);
-    C.vision = v("p-vis"); C.mission = lines(v("p-mis"));
-    C.services = lines(v("p-svc")).map(l => { const [t, ...d] = l.split("|"); return { t: t.trim(), d: d.join("|").trim() }; });
-    C.license = v("l-lic"); C.licenseDate = v("l-licd");
-    C.legal = lines(v("l-list")).map(l => { const [t, n, s] = l.split("|").map(x => (x || "").trim()); return { t, n, s }; });
-    C.offices = C.offices.map((x, i) => ({ ...x, label: v(`of${i}-label`), type: v(`of${i}-type`), city: v(`of${i}-city`), tel: v(`of${i}-tel`), addr: v(`of${i}-addr`), map: v(`of${i}-map`) }));
-    o.board = v("o-board"); o.director.pos = v("o-dir"); o.gm.pos = v("o-gm"); o.staff = lines(v("o-staff"));
-    if (ph["o-dir-ph"]) o.director.photo = ph["o-dir-ph"]; if (ph["o-gm-ph"]) o.gm.photo = ph["o-gm-ph"];
-    o.divisions.forEach((d, i) => { d.pos = v(`o-d${i}`); if (ph[`o-d${i}-ph`]) d.photo = ph[`o-d${i}-ph`]; const names = lines(v(`o-d${i}-s`)); d.subs = names.map((n, k) => ({ ...(d.subs[k] || {}), pos: n })); });
-    if (saveSite()) toast("Profil & organisasi disimpan.");
+  const F = $("#pfForm"), val = id => { const el = $("#" + id); return el ? el.value.trim() : ""; };
+  const mark = () => { DT.dirty = true; $("#pfState").textContent = "Ada perubahan belum disimpan."; $("#pfState").classList.add("dirty"); };
+  const sync = () => {
+    W.offs.forEach(x => ["label", "type", "city", "tel", "addr", "map"].forEach(f => { const el = $(`#of-${x._k}-${f}`); if (el) x[f] = el.value.trim(); }));
+    W.divs.forEach(d => { const a = $(`#od-${d._k}`), b = $(`#od-${d._k}-s`); if (a) d.pos = a.value.trim(); if (b) d._subs = b.value; });
+  };
+  const redraw = (which, focusSel) => { sync(); if (which === "off") $("#pfOffs").innerHTML = offHTML(); else $("#pfDivs").innerHTML = divHTML(); mark(); const f = focusSel && $(focusSel); f && f.focus(); };
+  F.addEventListener("input", mark);
+  F.addEventListener("change", async e => {
+    const inp = e.target; if (inp.type !== "file") return; const f = inp.files[0]; if (!f) return;
+    try { ph[inp.id] = await compress(f, 900); $("#" + inp.id + "-pv").innerHTML = `<img src="${ph[inp.id]}" alt="">`; mark(); } catch (er) { toast("Gagal memproses foto."); }
+    inp.value = "";
+  });
+  F.addEventListener("click", e => {
+    const t = e.target.closest("button"); if (!t) return;
+    if (t.id === "addOff") { sync(); const k = key(); W.offs.push({ _k: k, label: "", type: "Kantor Cabang", city: "", tel: "", addr: "", map: "", photo: "" }); redraw("off", `#of-${k}-city`); }
+    else if (t.id === "addDiv") { sync(); const k = key(); W.divs.push({ _k: k, pos: "", photo: "", subs: [], _subs: "" }); redraw("div", `#od-${k}`); }
+    else if (t.dataset.rmOff) { sync(); const x = W.offs.find(y => y._k === t.dataset.rmOff); W.offs = W.offs.filter(y => y !== x); redraw("off", "#addOff"); toast(`${x.label || x.city || "Kantor"} dihapus dari daftar. Tekan Simpan untuk menerapkan.`); }
+    else if (t.dataset.rmDiv) { sync(); const d = W.divs.find(y => y._k === t.dataset.rmDiv); W.divs = W.divs.filter(y => y !== d); redraw("div", "#addDiv"); toast(`Divisi ${d.pos || "baru"} dihapus dari daftar. Tekan Simpan untuk menerapkan.`); }
+    else if (t.dataset.hq) { sync(); const x = W.offs.find(y => y._k === t.dataset.hq); W.offs = [x, ...W.offs.filter(y => y !== x)]; redraw("off"); toast(`${x.label || x.city} kini kantor pusat. Tekan Simpan untuk menerapkan.`); }
+  });
+  $("#pfReset").onclick = () => confirmBox("Kembalikan profil ke data awal?", "Tentang, struktur organisasi, legalitas, dan kantor kembali seperti semula.", "Kembalikan", () => commit(() => { ["about", "vision", "mission", "services", "legal", "offices", "license", "licenseDate"].forEach(k => C[k] = clone(SITE0[k])); applyData({ org: clone(ORG0) }); }, "Profil dikembalikan.").then(() => { DT.dirty = false; renderFooter(); dashRender(); }));
+  F.onsubmit = e => {
+    e.preventDefault(); sync();
+    const need = (sel, msg) => { toast(msg); const el = $(sel); el && (el.focus(), el.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" })); };
+    if (!val("p-about")) return need("#p-about", "Paragraf tentang kami wajib diisi.");
+    const noCity = W.offs.find(x => !x.city); if (noCity) return need(`#of-${noCity._k}-city`, "Kota setiap kantor wajib diisi.");
+    const badMap = W.offs.find(x => x.map && !safeUrl(x.map)); if (badMap) return need(`#of-${badMap._k}-map`, "Tautan Google Maps harus diawali https://");
+    const noDiv = W.divs.find(d => !d.pos); if (noDiv) return need(`#od-${noDiv._k}`, "Nama setiap divisi wajib diisi.");
+    commit(() => {
+      C.about = val("p-about").split(/\n\s*\n/).map(x => x.replace(/\s+/g, " ").trim()).filter(Boolean);
+      C.vision = val("p-vis"); C.mission = lines(val("p-mis"));
+      C.services = lines(val("p-svc")).map(l => { const [t, ...d] = l.split("|"); return { t: t.trim(), d: d.join("|").trim() }; });
+      C.license = val("l-lic"); C.licenseDate = val("l-licd");
+      C.legal = lines(val("l-list")).map(l => { const [t, n, st] = l.split("|").map(x => (x || "").trim()); return { t, n, s: st }; });
+      C.offices = W.offs.map(({ _k, ...x }) => ({ ...x, label: x.label || x.city, photo: pv(`of-${_k}-ph`, x.photo || "") }));
+      o.board = val("o-board"); o.director.pos = val("o-dir"); o.gm.pos = val("o-gm"); o.staff = lines(val("o-staff"));
+      if (ph["o-dir-ph"]) o.director.photo = ph["o-dir-ph"]; if (ph["o-gm-ph"]) o.gm.photo = ph["o-gm-ph"];
+      o.divisions = W.divs.map(({ _k, _subs, ...d }) => { const names = lines(_subs !== undefined ? _subs : d.subs.map(x => x.pos).join("\n")); return { ...d, photo: pv(`od-${_k}-ph`, d.photo || ""), subs: names.map((n, k) => ({ ...(d.subs[k] || {}), pos: n })) }; });
+    }, "Profil & organisasi disimpan dan tampil di website.").then(ok => { if (ok) { DT.dirty = false; $("#pfState").textContent = "Semua perubahan tersimpan."; $("#pfState").classList.remove("dirty"); renderFooter(); } });
   };
 }
 function dashSettings(B) {
@@ -1391,16 +1472,17 @@ function dashSettings(B) {
       </div>
       <div class="dsave"><span>Perubahan tampil di website setelah disimpan.</span><button type="button" class="dbtn ghost" id="stReset">Kembalikan awal</button><button type="submit" class="dbtn">${I("check")}Simpan Pengaturan</button></div>
     </form>`;
-  $("#stReset").onclick = () => confirmBox("Kembalikan pengaturan awal?", "Kontak dan teks hero kembali seperti semula.", "Kembalikan", () => { ["wa", "waLabel", "email", "phone", "heroL1", "heroL2", "heroSub", "tagline", "motto"].forEach(k => C[k] = SITE0[k]); saveSite(); toast("Pengaturan dikembalikan."); dashRender(); });
+  $("#stReset").onclick = () => confirmBox("Kembalikan pengaturan awal?", "Kontak dan teks hero kembali seperti semula.", "Kembalikan", () => commit(() => { ["wa", "waLabel", "email", "phone", "heroL1", "heroL2", "heroSub", "tagline", "motto"].forEach(k => C[k] = clone(SITE0[k])); }, "Pengaturan dikembalikan.").then(() => { syncContact(); renderFooter(); dashRender(); }));
   $("#stForm").onsubmit = e => {
     e.preventDefault();
     const v = id => $("#" + id).value.trim();
     const wa = v("s-wa").replace(/\D/g, "");
     if (!/^62\d{8,13}$/.test(wa)) { toast("Nomor WhatsApp harus diawali 62, contoh 628112667100."); $("#s-wa").focus(); return; }
-    if (!v("s-h1") || !v("s-h2")) { toast("Judul hero wajib diisi."); return; }
-    Object.assign(C, { wa, waLabel: v("s-wal") || wa, email: v("s-mail"), phone: v("s-tel"), heroL1: v("s-h1"), heroL2: v("s-h2"), heroSub: v("s-sub"), tagline: v("s-tag"), motto: v("s-motto") });
-    if (saveSite()) toast("Pengaturan disimpan.");
+    if (v("s-mail") && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v("s-mail"))) { toast("Format email belum benar, contoh nama@domain.com."); $("#s-mail").focus(); return; }
+    if (!v("s-h1") || !v("s-h2")) { toast("Judul hero wajib diisi."); $(!v("s-h1") ? "#s-h1" : "#s-h2").focus(); return; }
+    commit(() => Object.assign(C, { wa, waLabel: v("s-wal") || wa, email: v("s-mail"), phone: v("s-tel"), heroL1: v("s-h1"), heroL2: v("s-h2"), heroSub: v("s-sub"), tagline: v("s-tag"), motto: v("s-motto") }), "Pengaturan disimpan dan tampil di website.").then(ok => { if (ok) { DT.dirty = false; syncContact(); renderFooter(); } });
   };
+  $("#stForm").addEventListener("input", () => { DT.dirty = true; });
 }
 function dashData(B) {
   const json = JSON.stringify({ assets: DB.assets, news: DB.news, site: Object.fromEntries(SITE_KEYS.map(k => [k, C[k]])), org: KJ.org }, null, 1);
@@ -1421,10 +1503,10 @@ function dashData(B) {
   $("#dImp").onchange = async e => {
     const f = e.target.files[0]; if (!f) return;
     try { const d = JSON.parse(await f.text()); if (!Array.isArray(d.assets) || !Array.isArray(d.news)) throw 0;
-      confirmBox("Impor data ini?", `${d.assets.length} aset dan ${d.news.length} berita akan menggantikan data di browser ini.`, "Impor", () => { DB.assets = d.assets; DB.news = d.news; if (d.site) SITE_KEYS.forEach(k => { if (d.site[k] !== undefined) C[k] = d.site[k]; }); if (d.org && d.org.divisions) KJ.org = d.org; persist(); saveSite(); toast("Data diimpor."); dashRender(); });
-    } catch (er) { toast("File JSON tidak valid."); }
+      confirmBox("Impor data ini?", `${d.assets.length} aset dan ${d.news.length} berita akan menggantikan data di browser ini.`, "Impor", () => commit(() => applyData(d), "Data diimpor.").then(() => { e.target.value = ""; syncContact(); renderFooter(); dashRender(); }));
+    } catch (er) { e.target.value = ""; toast("File JSON tidak valid. Pakai file cadangan yang diunduh dari halaman ini."); }
   };
-  $("#dRst").onclick = () => confirmBox("Kembalikan semua data awal?", "Aset, berita, profil, dan pengaturan yang diubah di browser ini akan hilang.", "Kembalikan", () => { DB.assets = clone(KJ.assets); DB.news = clone(KJ.news); SITE_KEYS.forEach(k => C[k] = clone(SITE0[k])); KJ.org = clone(ORG0); persist(); saveSite(); toast("Semua data dikembalikan."); dashRender(); });
+  $("#dRst").onclick = () => confirmBox("Kembalikan semua data awal?", "Aset, berita, profil, dan pengaturan yang diubah di browser ini akan hilang.", "Kembalikan", () => commit(() => applyData({ assets: clone(KJ.assets), news: clone(KJ.news), site: clone(SITE0), org: clone(ORG0) }), "Semua data dikembalikan.").then(() => { syncContact(); renderFooter(); dashRender(); }));
 }
 const fld = (id, label, val = "", type = "text", extra = "", full = false, hint = "") => `<div class="fld ${full ? "full" : ""}"><label for="${id}">${label}</label>${type === "textarea" ? `<textarea id="${id}" ${extra}>${esc(val)}</textarea>` : `<input id="${id}" type="${type}" value="${esc(val ?? "")}" ${extra}>`}${hint ? `<small>${hint}</small>` : ""}</div>`;
 const slug = t => String(t).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48) + "-" + Math.random().toString(36).slice(2, 6);
@@ -1503,15 +1585,24 @@ function assetPage(B, x) {
     e.preventDefault();
     if (!v("f-title") || !v("f-owner")) { toast("Judul dan Bank/PT wajib diisi."); (!v("f-title") ? $("#f-title") : $("#f-owner")).focus(); return; }
     const nv = read();
+    const bad = (id, msg) => { toast(msg); const el = $("#" + id); el.focus(); el.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" }); };
+    if (nv.date && nv.depositDeadline && nv.depositDeadline > nv.date) return bad("f-dep", "Batas setor jaminan harus sebelum atau sama dengan tanggal lelang.");
+    if (nv.time && nv.timeEnd && nv.timeEnd <= nv.time) return bad("f-tend", "Jam selesai harus setelah jam mulai.");
+    if (nv.limit !== null && (!isFinite(nv.limit) || nv.limit < 0)) return bad("f-limit", "Nilai limit harus angka dan tidak boleh minus.");
+    if (nv.deposit !== null && (!isFinite(nv.deposit) || nv.deposit < 0)) return bad("f-depo", "Uang jaminan harus angka dan tidak boleh minus.");
+    const badDoc = v("f-docs").split("\n").map(l => l.trim()).filter(Boolean).find(l => { const q = l.split("|"); return q.length < 2 || !safeUrl(q.slice(1).join("|").trim()); });
+    if (badDoc) return bad("f-docs", `Tautan dokumen “${badDoc.slice(0, 40)}” tidak valid. Pakai format Label | https://…`);
     const docs = (a.docs || []).filter(d => d.img).concat(v("f-docs").split("\n").map(l => l.split("|")).filter(p => p.length > 1 && safeUrl(p.slice(1).join("|").trim())).map(p => ({ label: p[0].trim() || "Dokumen", url: p.slice(1).join("|").trim() })));
     const rows = F.map(([, k, label]) => [label, orig[k] ?? "", nv[k] ?? ""]).map(r => [r[0], String(r[1]), String(r[2])]);
     if (a.photos.join() !== (orig.photos || []).join()) rows.push(["Foto", `${(orig.photos || []).length} foto`, `${a.photos.length} foto`]);
     if (docsTxt !== v("f-docs")) rows.push(["Dokumen", docsTxt, v("f-docs")]);
     reviewBox(rows, !x, () => {
-      Object.assign(a, nv, { docs });
-      if (!a.photos.length) a.photos = ["assets/img/papan.jpg"];
-      if (x) Object.assign(x, a); else { a.id = slug(a.title); DB.assets.unshift(a); }
-      if (persist()) { DT.dirty = false; toast(x ? "Aset diperbarui." : "Aset ditambahkan."); location.hash = dHash("assets"); }
+      const rec = { ...clone(a), ...nv, docs };
+      if (!rec.photos.length) rec.photos = ["assets/img/papan.jpg"];
+      commit(() => {
+        if (x) { const id = x.id, cur = DB.assets.find(y => y.id === id); if (!cur) throw new Error("hilang"); Object.keys(cur).forEach(k => delete cur[k]); Object.assign(cur, rec, { id }); }
+        else { rec.id = slug(rec.title); DB.assets.unshift(rec); }
+      }, x ? "Aset diperbarui." : "Aset ditambahkan dan tampil di website.").then(ok => { if (ok) { DT.dirty = false; location.hash = dHash("assets"); } });
     });
   };
 }
@@ -1524,26 +1615,31 @@ function newsPage(B, x) {
       ${fld("n-title", "Judul <em>*</em>", n.title, "text", 'required maxlength="140"', true)}
       ${fld("n-date", "Tanggal terbit <em>*</em>", n.date, "date", "required")}${fld("n-cat", "Kategori", n.category, "text", 'list="ncl"')}<datalist id="ncl"><option value="Kemitraan"><option value="Edukasi"><option value="Pengumuman"><option value="Kegiatan"></datalist>
       ${fld("n-ex", "Ringkasan <em>*</em>", n.excerpt, "textarea", 'required maxlength="260" style="min-height:90px"', true)}` },
-    { t: "Thumbnail", html: `<div class="fld full"><label class="fdrop" for="n-th">${I("image")}<b>Pilih gambar thumbnail</b><small>Rasio lanskap disarankan</small><input id="n-th" type="file" accept="image/*"></label><div class="phs" id="nth">${n.thumb ? `<div><img src="${esc(n.thumb)}" alt="Thumbnail"></div>` : ""}</div></div>` },
+    { t: "Thumbnail", html: `<div class="fld full"><label class="fdrop" for="n-th">${I("image")}<b>Pilih gambar thumbnail</b><small>Rasio lanskap disarankan</small><input id="n-th" type="file" accept="image/*"></label><div class="phs" id="nth"></div></div>` },
     { t: "Isi artikel", html: `${fld("n-body", "Isi artikel", n.body, "textarea", 'style="min-height:240px"', true, "Pisahkan paragraf dengan satu baris kosong.")}${fld("n-src", "Tautan sumber (opsional)", n.source, "url", "", true)}` }
   ] });
   const v = id => $("#" + id).value.trim();
   const read = () => { const o = {}; F.forEach(([id, k]) => o[k] = v(id)); return o; };
   const draw = () => { const d = { ...n, ...read(), id: n.id || "pratinjau" }; if (!d.title) d.title = "Judul berita"; if (!d.excerpt) d.excerpt = "Ringkasan berita tampil di sini."; $("#fpPrev").innerHTML = ncard(d, "feat").replace("<a ", '<a tabindex="-1" onclick="return false" '); };
   const mark = () => { DT.dirty = true; $("#fpState").textContent = "Ada perubahan belum disimpan"; $("#fpState").classList.add("dirty"); };
-  draw();
+  const drawTh = () => { $("#nth").innerHTML = n.thumb && !n.logo ? `<div><img src="${esc(n.thumb)}" alt="Thumbnail"><button type="button" data-rmth aria-label="Hapus thumbnail">${I("x")}</button></div>` : ""; draw(); };
+  drawTh();
   $("#fp").addEventListener("input", () => { mark(); draw(); });
-  $("#n-th").onchange = async e => { const f = e.target.files[0]; if (!f) return; try { n.thumb = await compress(f, 1400); n.logo = false; $("#nth").innerHTML = `<div><img src="${n.thumb}" alt="Thumbnail"></div>`; mark(); draw(); } catch (er) { toast("Gagal memproses gambar."); } };
+  $("#nth").onclick = e => { if (e.target.closest("[data-rmth]")) { n.thumb = ""; mark(); drawTh(); toast("Thumbnail dihapus. Website memakai gambar bawaan sampai Anda memilih yang baru."); } };
+  $("#n-th").onchange = async e => { const f = e.target.files[0]; if (!f) return; try { n.thumb = await compress(f, 1400); n.logo = false; e.target.value = ""; mark(); drawTh(); } catch (er) { toast("Gagal memproses gambar."); } };
   $("#fp").onsubmit = e => {
     e.preventDefault();
-    if (!v("n-title") || !v("n-date") || !v("n-ex")) { toast("Judul, tanggal, dan ringkasan wajib diisi."); return; }
+    if (!v("n-title") || !v("n-date") || !v("n-ex")) { toast("Judul, tanggal, dan ringkasan wajib diisi."); $(!v("n-title") ? "#n-title" : !v("n-date") ? "#n-date" : "#n-ex").focus(); return; }
+    if (v("n-src") && !safeUrl(v("n-src"))) { toast("Tautan sumber harus diawali https://"); $("#n-src").focus(); return; }
     const nv = read();
     const rows = F.map(([, k, label]) => [label, String(orig[k] ?? ""), String(nv[k] ?? "")]);
-    if (n.thumb !== orig.thumb) rows.push(["Thumbnail", orig.thumb ? "Gambar lama" : "", "Gambar baru"]);
+    if ((n.thumb || "") !== (orig.thumb || "")) rows.push(["Thumbnail", orig.thumb ? "Gambar lama" : "", n.thumb ? "Gambar baru" : "Dihapus, memakai gambar bawaan"]);
     reviewBox(rows, !x, () => {
-      Object.assign(n, nv);
-      if (x) Object.assign(x, n); else { n.id = slug(n.title); DB.news.unshift(n); }
-      if (persist()) { DT.dirty = false; toast(x ? "Berita diperbarui." : "Berita ditambahkan."); location.hash = dHash("news"); }
+      const rec = { ...clone(n), ...nv };
+      commit(() => {
+        if (x) { const id = x.id, cur = DB.news.find(y => y.id === id); if (!cur) throw new Error("hilang"); Object.keys(cur).forEach(k => delete cur[k]); Object.assign(cur, rec, { id }); }
+        else { rec.id = slug(rec.title); DB.news.unshift(rec); }
+      }, x ? "Berita diperbarui." : "Berita ditambahkan dan tampil di website.").then(ok => { if (ok) { DT.dirty = false; location.hash = dHash("news"); } });
     });
   };
 }
@@ -2251,6 +2347,5 @@ if (matchMedia("(hover: hover) and (pointer: fine)").matches && window.gsap) {
   addEventListener("hashchange", () => { cur = null; cEl.classList.remove("on"); setTimeout(update, 400); });
 }
 
-route();
-boot();
+loadStored().then(got => { if (got) { renderFooter(); syncContact(); } }).finally(() => { route(); boot(); });
 }
