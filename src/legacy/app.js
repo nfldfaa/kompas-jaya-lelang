@@ -1146,7 +1146,8 @@ function dashLogin(sub = "") {
   </div>`;
   $("#dbTheme").onclick = e => switchTheme(e);
   const f = $("#lgForm"), em = $("#lgEmail"), pw = $("#lgPass"), err = $("#lgErr"), btn = $("#lgBtn");
-  const show = (msg, el) => { err.textContent = msg; err.hidden = !msg; [em, pw].forEach(x => x.removeAttribute("aria-invalid")); if (el) { el.setAttribute("aria-invalid", "true"); el.focus(); } };
+  /* the message sits right under the field it is about; server messages sit under the password */
+  const show = (msg, el) => { err.textContent = msg; err.hidden = !msg; [em, pw].forEach(x => x.removeAttribute("aria-invalid")); (el || pw).closest(".lg-f").appendChild(err); if (el) { el.setAttribute("aria-invalid", "true"); el.focus(); } };
   $("#lgEye").onclick = e => { const on = pw.type === "password"; pw.type = on ? "text" : "password"; e.currentTarget.setAttribute("aria-pressed", on); e.currentTarget.setAttribute("aria-label", on ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"); pw.focus(); };
   [em, pw].forEach(x => x.addEventListener("input", () => { if (!err.hidden) show(""); }));
   f.onsubmit = e => {
@@ -2298,10 +2299,10 @@ let first = true, booting = true;
 const ALIAS = { "list-asset": "aset", "struktur-organisasi": "profile", "admin": "internal", "profil-perusahaan": "profile" };
 function route() {
   let h = decodeURIComponent(location.hash.slice(1)) || "home";
+  fpClose(true);
   if (ALIAS[h]) { history.replaceState(null, "", "#" + ALIAS[h]); h = ALIAS[h]; }
   if (h === "internal" || h.startsWith("internal/")) { if (DT.dirty && document.body.classList.contains("is-dash")) { const want = "#" + h; history.replaceState(null, "", route._last || "#internal"); confirmBox("Buang perubahan?", "Perubahan yang belum disimpan akan hilang.", "Buang", () => { DT.dirty = false; location.hash = want; }); return; } route._last = "#" + h; return auth.get() ? enterDash(h.slice(9)) : dashLogin(h.slice(9)); }
   route._last = "#" + h;
-  fpClose(true);
   leaveDash();
   let html, after, key = h, light = false, scrollTo = null, title = TITLE;
   if (["home", "kontak", "profil", "prosedur"].includes(h)) { html = pageHome(); key = h === "kontak" ? "kontak" : "home"; light = true; if (h !== "home") scrollTo = h; }
