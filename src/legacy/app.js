@@ -1461,7 +1461,8 @@ function dashProfile(B) {
   $("#pfReset").onclick = () => confirmBox("Kembalikan profil ke data awal?", "Tentang, struktur organisasi, legalitas, dan kantor kembali seperti semula.", "Kembalikan", () => commit(() => { ["about", "vision", "mission", "services", "legal", "offices", "license", "licenseDate"].forEach(k => C[k] = clone(SITE0[k])); applyData({ org: clone(ORG0) }); }, "Profil dikembalikan.").then(() => { DT.dirty = false; renderFooter(); dashRender(); }));
   F.onsubmit = e => {
     e.preventDefault(); sync();
-    const need = (sel, msg) => { toast(msg); const el = $(sel); el && (el.focus(), el.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" })); };
+    clearErrs(F);
+    const need = (sel, msg) => { toast(msg); fieldErr(sel, msg); };
     if (!val("p-about")) return need("#p-about", "Paragraf tentang kami wajib diisi.");
     const noCity = W.offs.find(x => !x.city); if (noCity) return need(`#of-${noCity._k}-city`, "Kota setiap kantor wajib diisi.");
     const badMap = W.offs.find(x => x.map && !safeUrl(x.map)); if (badMap) return need(`#of-${badMap._k}-map`, "Tautan Google Maps harus diawali https://");
@@ -1503,9 +1504,13 @@ function dashSettings(B) {
     e.preventDefault();
     const v = id => $("#" + id).value.trim();
     const wa = v("s-wa").replace(/\D/g, "");
-    if (!/^62\d{8,13}$/.test(wa)) { toast("Nomor WhatsApp harus diawali 62, contoh 628112667100."); $("#s-wa").focus(); return; }
-    if (v("s-mail") && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v("s-mail"))) { toast("Format email belum benar, contoh nama@domain.com."); $("#s-mail").focus(); return; }
-    if (!v("s-h1") || !v("s-h2")) { toast("Judul hero wajib diisi."); $(!v("s-h1") ? "#s-h1" : "#s-h2").focus(); return; }
+    clearErrs($("#stForm"));
+    const bad = (id, msg) => { fieldErr("#" + id, msg); toast(msg); };
+    if (!/^62\d{8,13}$/.test(wa)) return bad("s-wa", "Nomor WhatsApp harus diawali 62, contoh 628112667100.");
+    if (v("s-mail") && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v("s-mail"))) return bad("s-mail", "Format email belum benar, contoh nama@domain.com.");
+    if (v("s-tel") && !/^[0-9 +()\-]{6,20}$/.test(v("s-tel"))) return bad("s-tel", "Telepon hanya boleh angka, spasi, +, -, dan tanda kurung.");
+    if (!v("s-h1")) return bad("s-h1", "Judul baris 1 wajib diisi.");
+    if (!v("s-h2")) return bad("s-h2", "Judul baris 2 wajib diisi.");
     commit(() => Object.assign(C, { wa, waLabel: v("s-wal") || wa, email: v("s-mail"), phone: v("s-tel"), heroL1: v("s-h1"), heroL2: v("s-h2"), heroSub: v("s-sub"), tagline: v("s-tag"), motto: v("s-motto") }), "Pengaturan disimpan dan tampil di website.").then(ok => { if (ok) { DT.dirty = false; syncContact(); renderFooter(); } });
   };
   $("#stForm").addEventListener("input", () => { DT.dirty = true; });
@@ -1562,7 +1567,7 @@ function reviewBox(rows, isNew, ok) {
   if (!ch.length) { toast("Belum ada perubahan untuk disimpan."); return; }
   modal(`<div class="rv"><span class="rv-ic">${I("check-square-offset")}</span><h3>${isNew ? "Tinjau data baru" : "Tinjau perubahan"}</h3><p class="mute">Periksa sekali lagi. Data baru tampil di website setelah Anda mengonfirmasi.</p>
     <ul class="rv-list">${ch.map(([label, from, to]) => `<li><small>${esc(label)}</small>${isNew ? "" : `<s>${esc(String(from || "—")).slice(0, 140)}</s>`}<b>${esc(String(to || "—")).slice(0, 180)}</b></li>`).join("")}</ul>
-    <div class="acts"><button class="btn btn-ghost on-light" type="button" data-close>Kembali edit</button><button class="btn btn-dark" type="button" id="rvOk">Konfirmasi &amp; Simpan</button></div></div>`, () => { $("#rvOk").onclick = () => { closeModal(); ok(); }; });
+    <div class="acts"><button class="btn btn-ghost on-light" type="button" data-close>Kembali edit</button><button class="btn btn-dark" type="button" id="rvOk">Konfirmasi &amp; Simpan</button></div></div>`, () => { $("#rvOk").onclick = () => { closeModal(); ok(); }; }, "modal-rv");
 }
 function assetPage(B, x) {
   const a = x ? clone(x) : { photos: [], docs: [], category: "Tanah & Bangunan", platform: "lelang.go.id" };
@@ -1609,9 +1614,13 @@ function assetPage(B, x) {
   $("#f-ph").onchange = async e => { for (const f of e.target.files) { try { a.photos.push(await compress(f)); } catch (er) { toast("Gagal memproses " + f.name); } } e.target.value = ""; mark(); drawPh(); };
   $("#fp").onsubmit = e => {
     e.preventDefault();
-    if (!v("f-title") || !v("f-owner")) { toast("Judul dan Bank/PT wajib diisi."); (!v("f-title") ? $("#f-title") : $("#f-owner")).focus(); return; }
+    clearErrs($("#fp"));
+    const miss = [["f-title", "Judul aset wajib diisi."], ["f-owner", "Bank / PT wajib diisi."]].filter(([id]) => !v(id));
+    if (miss.length) { miss.forEach(([id, m], i) => fieldErr("#" + id, m, i === 0)); toast(miss.length > 1 ? "Lengkapi kolom yang ditandai." : miss[0][1]); return; }
     const nv = read();
-    const bad = (id, msg) => { toast(msg); const el = $("#" + id); el.focus(); el.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" }); };
+    const bad = (id, msg) => { fieldErr("#" + id, msg); toast(msg); };
+    if (v("f-title").length < 5) return bad("f-title", "Judul aset terlalu pendek, minimal 5 karakter.");
+    if (nv.year && !/^(19|20)\d{2}$/.test(nv.year)) return bad("f-year", "Tahun harus 4 angka, contoh 2018.");
     if (nv.date && nv.depositDeadline && nv.depositDeadline > nv.date) return bad("f-dep", "Batas setor jaminan harus sebelum atau sama dengan tanggal lelang.");
     if (nv.time && nv.timeEnd && nv.timeEnd <= nv.time) return bad("f-tend", "Jam selesai harus setelah jam mulai.");
     if (nv.limit !== null && (!isFinite(nv.limit) || nv.limit < 0)) return bad("f-limit", "Nilai limit harus angka dan tidak boleh minus.");
@@ -1655,8 +1664,13 @@ function newsPage(B, x) {
   $("#n-th").onchange = async e => { const f = e.target.files[0]; if (!f) return; try { n.thumb = await compress(f, 1400); n.logo = false; e.target.value = ""; mark(); drawTh(); } catch (er) { toast("Gagal memproses gambar."); } };
   $("#fp").onsubmit = e => {
     e.preventDefault();
-    if (!v("n-title") || !v("n-date") || !v("n-ex")) { toast("Judul, tanggal, dan ringkasan wajib diisi."); $(!v("n-title") ? "#n-title" : !v("n-date") ? "#n-date" : "#n-ex").focus(); return; }
-    if (v("n-src") && !safeUrl(v("n-src"))) { toast("Tautan sumber harus diawali https://"); $("#n-src").focus(); return; }
+    clearErrs($("#fp"));
+    const miss = [["n-title", "Judul berita wajib diisi."], ["n-date", "Tanggal terbit wajib diisi."], ["n-ex", "Ringkasan wajib diisi."]].filter(([id]) => !v(id));
+    if (miss.length) { miss.forEach(([id, m], i) => fieldErr("#" + id, m, i === 0)); toast(miss.length > 1 ? "Lengkapi kolom yang ditandai." : miss[0][1]); return; }
+    const bad = (id, msg) => { fieldErr("#" + id, msg); toast(msg); };
+    if (v("n-title").length < 5) return bad("n-title", "Judul berita terlalu pendek, minimal 5 karakter.");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v("n-date")) || isNaN(new Date(v("n-date")))) return bad("n-date", "Tanggal terbit belum benar.");
+    if (v("n-src") && !safeUrl(v("n-src"))) return bad("n-src", "Tautan sumber harus diawali https://");
     const nv = read();
     const rows = F.map(([, k, label]) => [label, String(orig[k] ?? ""), String(nv[k] ?? "")]);
     if ((n.thumb || "") !== (orig.thumb || "")) rows.push(["Thumbnail", orig.thumb ? "Gambar lama" : "", n.thumb ? "Gambar baru" : "Dihapus, memakai gambar bawaan"]);
@@ -1674,17 +1688,35 @@ function newsPage(B, x) {
    UI: modal, confirm, toast, lightbox
    ========================================================= */
 let lastFocus = null;
-function modal(html, bind) {
+function modal(html, bind, cls = "") {
   lastFocus = document.activeElement;
-  $("#modalCard").innerHTML = html; $("#modal").hidden = false; document.body.style.overflow = "hidden";
+  const mc = $("#modalCard"); mc.className = "modal-card" + (cls ? " " + cls : ""); mc.innerHTML = html; $("#modal").dataset.kind = cls;
+  const h = $("h3", mc); if (h) { h.id = "modalTitle"; $("#modal").setAttribute("aria-labelledby", "modalTitle"); } else $("#modal").removeAttribute("aria-labelledby");
+  $("#modal").hidden = false; document.body.style.overflow = "hidden";
   bind && bind();
   const f = $("#modalCard input, #modalCard button, #modalCard select"); f && f.focus();
 }
 function closeModal() { $("#modal").hidden = true; document.body.style.overflow = ""; lastFocus && lastFocus.focus && lastFocus.focus(); }
 $("#modal").addEventListener("click", e => { if (e.target.id === "modal" || e.target.closest("[data-close]")) closeModal(); });
-function confirmBox(title, text, okLabel, ok) {
-  modal(`<h3>${esc(title)}</h3><p class="mute" style="margin-top:8px">${esc(text)}</p><div class="acts"><button class="btn btn-ghost on-light" type="button" data-close>Batal</button><button class="btn btn-dark" type="button" id="okb">${esc(okLabel)}</button></div>`, () => { $("#okb").onclick = () => { closeModal(); ok(); }; });
+function confirmBox(title, text, okLabel, ok, danger = /^(Hapus|Buang|Keluar)/.test(okLabel)) {
+  modal(`<h3>${esc(title)}</h3><p class="mute">${esc(text)}</p><div class="acts"><button class="btn btn-ghost on-light" type="button" data-close>Batal</button><button class="btn btn-dark${danger ? " btn-danger" : ""}" type="button" id="okb">${esc(okLabel)}</button></div>`, () => { $("#okb").onclick = () => { closeModal(); ok(); }; }, "modal-cf");
 }
+/* inline form errors: message under the field, aria-invalid, focus; cleared as soon as the field changes */
+function fieldErr(target, msg, focus = true) {
+  const el = typeof target === "string" ? $(target) : target; if (!el) return;
+  const box = el.closest(".fld") || el.parentElement; const id = (el.id || "f") + "-err";
+  let p = document.getElementById(id); if (!p) { p = document.createElement("p"); p.className = "ferr"; p.id = id; p.setAttribute("role", "alert"); box.appendChild(p); }
+  p.textContent = msg; el.setAttribute("aria-invalid", "true");
+  const d = (el.getAttribute("aria-describedby") || "").split(" ").filter(x => x && x !== id); el.setAttribute("aria-describedby", d.concat(id).join(" "));
+  if (focus) { try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); } el.scrollIntoView && el.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" }); }
+}
+function clearErr(el) {
+  if (!el || !el.hasAttribute || !el.hasAttribute("aria-invalid")) return;
+  el.removeAttribute("aria-invalid"); const id = el.id + "-err"; const p = document.getElementById(id); p && p.parentNode.removeChild(p);
+  const d = (el.getAttribute("aria-describedby") || "").split(" ").filter(x => x && x !== id); d.length ? el.setAttribute("aria-describedby", d.join(" ")) : el.removeAttribute("aria-describedby");
+}
+function clearErrs(root) { root && $$("[aria-invalid]", root).forEach(clearErr); }
+["input", "change"].forEach(t => document.addEventListener(t, e => { const el = e.target; if (el && el.closest && el.closest(".db, .modal")) clearErr(el); }));
 let toastT;
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2800); }
 const LB = { items: [], i: 0, from: null };
