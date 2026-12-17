@@ -756,151 +756,175 @@ function bindList() {
 let cdTimer = null;
 const ASK_TOPICS = [["Jadwal & cara ikut", "jadwal dan cara mengikuti lelangnya"], ["Dokumen & kondisi", "dokumen dan kondisi asetnya"], ["Nilai limit & jaminan", "nilai limit dan uang jaminannya"], ["Lainnya", ""]];
 const askMsg = (a, i) => `Halo Balai Lelang Kompas Jaya Properti, saya ingin menanyakan aset "${a.title}"${a.lot ? ` (kode lot ${a.lot})` : ""} di website Kompas Jaya Properti.${ASK_TOPICS[i][1] ? ` Saya ingin tahu ${ASK_TOPICS[i][1]}.` : ""}`;
-function pageAsset(a) {
-  const s = status(a), t = times(a);
-  const p = a.date ? parts(a.date) : null;
+/* ---------- Asset detail: pop up over the current page ---------- */
+const AD = { open: false, base: "", pushed: false, awaitBack: null, t: null, from: null, a: null, title: "", hideT: null };
+function adSpecs(a) {
   const isProp = /tanah|bangunan|rumah|ruko|apartemen|gudang|properti/i.test(a.category);
+  const SI = { "Jenis properti": "house-line", "Kategori": "tag", "Luas tanah": "ruler", "Luas bangunan": "arrows-out", "Jumlah lantai": "buildings", "Kamar tidur": "house-line", "Bukti kepemilikan": "certificate", "Bank / PT": "briefcase", "Merek / tipe": "tag", "Tahun": "calendar-blank", "Keterangan": "info" };
   const spec = [];
-  const SI = { "Jenis properti": "house-line", "Kategori": "tag", "Luas tanah": "ruler", "Luas bangunan": "arrows-out", "Jumlah lantai": "buildings", "Kamar tidur": "house-line", "Bukti kepemilikan": "certificate", "Bank / PT": "briefcase", "Alamat": "map-pin", "Keterangan": "info", "Merek / tipe": "tag", "Tahun": "calendar-blank" };
   const add = (k, v, wide) => { if (v) spec.push(`<div class="${wide ? "wide" : ""}"><dt>${I(SI[k] || "info")}${k}</dt><dd>${esc(v)}</dd></div>`); };
   add(isProp ? "Jenis properti" : "Kategori", a.category);
   if (isProp) { add("Luas tanah", a.landArea); add("Luas bangunan", a.buildingArea); add("Jumlah lantai", a.floors); add("Kamar tidur", a.bedrooms); add("Bukti kepemilikan", a.certificate); }
   else { add("Merek / tipe", a.brand); add("Tahun", a.year); add("Bukti kepemilikan", a.certificate); }
-  add("Bank / PT", ownerLabel(a)); add("Alamat", [a.address, a.city, a.province].filter(Boolean).join(", "), true);
+  add("Bank / PT", ownerLabel(a));
   if (a.description) add("Keterangan", a.description, true);
-  const docs = (a.docs || []).filter(d => d.img || safeUrl(d.url));
-  const msg = `Halo Balai Lelang Kompas Jaya Properti, saya ingin menanyakan aset "${a.title}"${a.lot ? ` (kode lot ${a.lot})` : ""} di website Kompas Jaya Properti.`;
-  const rel = allAssets().filter(x => x.id !== a.id).map(x => ({ x, w: (x.owner === a.owner ? 3 : 0) + (x.category === a.category ? 2 : 0) + (isActive(x) ? 1 : 0) })).sort((m, n) => n.w - m.w || byDateDesc(m.x, n.x)).slice(0, 3).map(m => m.x);
-  const kv = [["Metode", a.method, "gavel"], ["Penyelenggara", a.organizer, "buildings"], ["Platform", a.platform, "globe"], ["Batas setor jaminan", a.depositDeadline ? fmtDate(a.depositDeadline) : "", "wallet"], ["Kode lot", a.lot, "hash"], ["Status", s.label, "info"]].filter(r => r[1]);
-  const q = encodeURIComponent([a.address, a.city, a.province].filter(Boolean).join(", "));
-  return `
-  <section class="dhero ${s.k === "ended" ? "ended" : ""}">
-    <img src="${esc(a.photos?.[0] || "assets/img/papan.jpg")}"${srcsetOf(a.photos?.[0]) ? ` srcset="${srcsetOf(a.photos[0])}" sizes="100vw"` : ""} alt="" data-hero-img>
-    <div class="wrap">
-      <nav class="crumb" aria-label="Breadcrumb"><a href="#home">Beranda</a><span>/</span><a href="#aset">Aset</a><span>/</span><span aria-current="page">Detail Aset</span></nav>
-      <h1 data-reveal>${esc(a.title)}</h1>
-      <div class="dmeta" data-reveal>
-        <div><span class="label">Kategori</span><b>${esc(a.category)}</b></div>
-        <div><span class="label">Bank / PT</span><b>${esc(ownerLabel(a))}</b></div>
-        <div><span class="label">Lokasi</span><b>${esc(locLabel(a) || a.address || "—")}</b></div>
-        <div class="dmeta-st"><span class="label">Status</span><span class="badge s-${s.k}">${s.label}</span></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="sec" style="padding-top:clamp(28px,4vw,56px)"><div class="wrap dmain">
-    <div>
-      <div class="gal-main">
-        <div class="gal-track" id="galTrack" tabindex="0" aria-label="Galeri foto aset, gunakan panah kiri dan kanan">
-          ${a.photos.map((ph, i) => `<button type="button" data-open="${i}" aria-label="Perbesar foto ${i + 1}"><img src="${esc(IMG(ph, 1920))}"${srcsetOf(ph) ? ` srcset="${srcsetOf(ph)}" sizes="(min-width: 1100px) 66vw, 100vw"` : ""} alt="Foto ${i + 1}: ${esc(a.title)}" ${i ? 'loading="lazy"' : ""}></button>`).join("")}
-        </div>
-        ${a.photos.length > 1 ? `<div class="gal-ctrl"><button type="button" data-g="-1" aria-label="Foto sebelumnya">${I("caret-left")}</button><span id="galN">1 / ${a.photos.length}</span><button type="button" data-g="1" aria-label="Foto berikutnya">${I("caret-right")}</button></div>` : ""}
-      </div>
-      ${a.photos.length > 1 ? `<div class="gal-thumbs">${a.photos.map((ph, i) => `<button type="button" data-thumb="${i}" aria-label="Foto ${i + 1}" aria-current="${i === 0}"><img src="${esc(IMG(ph, 480))}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}
-    </div>
-    <aside class="ainfo" aria-label="Informasi lelang">
-      <p class="label">Jadwal lelang</p>
-      ${p ? `<div class="adate"><b>${pad(p.d)}</b><div>${MONL[p.m - 1]} ${p.y}<small>${I("clock")} ${DAY[p.wd]} · ${esc(timeStr(a))}</small></div></div>` : `<div class="adate"><b>—</b><div>Jadwal belum dikonfirmasi<small>Tanggal akan diumumkan</small></div></div>`}
-      <div id="cd"></div>
-      <dl class="kv">${kv.map(r => `<div><dt>${I(r[2])}${r[0]}</dt><dd>${esc(r[1])}</dd></div>`).join("")}</dl>
-      <div class="price"><span class="label">Nilai limit</span>${a.limit ? `<b>${rupiah(a.limit)}</b>${a.deposit ? `<small>Uang jaminan ${rupiah(a.deposit)}</small>` : ""}` : `<b style="font-size:18px;white-space:normal">Diumumkan bersama pengumuman resmi</b>`}</div>
-      <a class="btn btn-gold btn-plain" href="${waLink(msg)}" target="_blank" rel="noopener">Tanya Aset via WhatsApp</a>
-    </aside>
-  </div></section>
-
-  <section class="dsec"><div class="wrap dsec-g">
-    <div><p class="label br">Informasi Aset</p><h2 data-split style="margin-top:14px">${L("Detail")}${L("Aset")}</h2></div>
-    <dl class="specs" data-reveal>${spec.join("")}</dl>
-  </div></section>
-
-  <section class="dsec"><div class="wrap dsec-g">
-    <div><p class="label br">Lokasi</p><h2 data-split style="margin-top:14px">${L("Lokasi")}</h2></div>
-    <div class="locbox" data-reveal>
-      <div class="specs" style="grid-template-columns:1fr">
-        <div><dt>Alamat</dt><dd>${esc(a.address || "—")}</dd></div>
-        <div><dt>Kota / kabupaten</dt><dd>${esc(a.city || "—")}</dd></div>
-        <div><dt>Provinsi</dt><dd>${esc(a.province || "—")}</dd></div>
-      </div>
-      <div class="locmap">
-        <svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="gp" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="#d3d3cf" stroke-width="1"/></pattern></defs><rect width="400" height="260" fill="url(#gp)"/><path d="M-10 190 C80 150 140 210 230 160 S360 90 420 120" fill="none" stroke="#c9c9c4" stroke-width="10"/><path d="M120 -10 L170 280" stroke="#c9c9c4" stroke-width="6"/><circle cx="200" cy="112" r="34" fill="rgba(185,154,98,.18)"/><path d="M200 132s-18-16-18-30a18 18 0 0 1 36 0c0 14-18 30-18 30z" fill="#080A0B"/><circle cx="200" cy="102" r="6" fill="#B99A62"/></svg>
-        <a class="link" href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">Cari alamat di Google Maps <span>${UP}</span></a>
-        <p>Peta tampil setelah koordinat lokasi diverifikasi.</p>
-      </div>
-    </div>
-  </div></section>
-
-  <section class="dsec"><div class="wrap dsec-g">
-    <div><p class="label br">Dokumen</p><h2 data-split style="margin-top:14px">${L("Dokumen &amp;")}${L("Persyaratan")}</h2></div>
-    <div data-reveal>
-      ${docs.length ? `<div class="docs">${docs.map((d, i) => d.img ? `<button type="button" class="doc" data-doc="${i}"><i>${I("image")}</i><div><b>${esc(d.label)}</b><span>Lihat dokumen resmi yang dipublikasikan</span></div></button>` : `<a class="doc" href="${esc(safeUrl(d.url))}" target="_blank" rel="noopener"><i>${I("file-text")}</i><div><b>${esc(d.label)}</b><span>Buka tautan resmi</span></div></a>`).join("")}</div>`
-        : `<p class="body mute">Dokumen belum dipublikasikan. Hubungi tim kami untuk informasinya.</p>`}
-      <div class="req">
-        <div><b>Uang jaminan</b><p>Wajib disetor${a.depositDeadline ? ` paling lambat ${fmtDate(a.depositDeadline)}` : " sesuai pengumuman"}.</p></div>
-        <div><b>Kondisi apa adanya</b><p>Periksa fisik dan dokumen aset sebelum menawar.</p></div>
-        <div><b>Pajak &amp; bea</b><p>Mengikuti ketentuan. Daftar via ${esc(a.platform || "lelang.go.id")}.</p></div>
-      </div>
-    </div>
-  </div></section>
-
-  <section class="sec ask" aria-labelledby="ask-h"><div class="wrap ct-grid">
-    <div class="ct-left">
-      <p class="label br">Tanya Aset</p>
-      <h2 id="ask-h" data-split>${L("Tertarik dengan")}${L("aset ini?", "mute")}</h2>
-      <p class="lead">Tim kami bantu menjelaskan jadwal, dokumen, dan cara ikut lelang untuk aset ini.</p>
-      <ol class="ask-steps">
-        <li><b>01</b><span>Pilih hal yang ingin ditanyakan</span></li>
-        <li><b>02</b><span>Kirim pesan lewat WhatsApp</span></li>
-        <li><b>03</b><span>Tim kami membalas pertanyaan Anda</span></li>
-      </ol>
-      <div class="ct-mini">
-        <div><small>WhatsApp</small><a href="${waLink()}" target="_blank" rel="noopener">${C.waLabel}</a></div>
-        <div><small>Telepon kantor</small><a href="tel:02182850836">${C.phone}</a></div>
-      </div>
-    </div>
-    <div class="ct-form ask-card">
-      <div class="ask-asset">
-        <img src="${esc(IMG(a.photos?.[0] || "assets/img/papan.jpg", 480))}" alt="" loading="lazy">
-        <div><small>Aset yang ditanyakan</small><b>${esc(a.title)}</b><span>${esc([locLabel(a), p ? fmtDate(a.date) : "Jadwal menyusul"].filter(Boolean).join(" · "))}</span></div>
-      </div>
-      <fieldset class="ct-needs ask-topics"><legend>Yang ingin ditanyakan</legend>${ASK_TOPICS.map((n, i) => `<label><input type="radio" name="askTopic" value="${i}" ${i === 0 ? "checked" : ""}><span>${n[0]}</span></label>`).join("")}</fieldset>
-      <a class="btn btn-gold btn-plain" id="askSend" href="${waLink(askMsg(a, 0))}" target="_blank" rel="noopener">Tanya Aset via WhatsApp</a>
-      <small class="ct-note">Membuka WhatsApp ke ${C.waLabel} dengan pesan yang sudah terisi.${a.contact ? ` Kontak pada brosur: ${esc(a.contact)}.` : ""}</small>
-      <small class="ct-note">Website ini tidak menerima penawaran atau pembayaran.</small>
-    </div>
-  </div></section>
-
-  ${rel.length ? `<section class="sec gray"><div class="wrap">
-    <div class="shead"><div class="side"><p class="label br">Aset Terkait</p><p>Dari Bank/PT atau kategori yang sama.</p></div><h2 data-split>${L("Lihat Juga")}</h2></div>
-    <div class="cards c3" data-stagger>${rel.map(x => card(x)).join("")}</div>
-    <div class="more-row"><p class="mute">Lihat seluruh aset di katalog</p><a class="btn btn-dark" href="#aset">Kembali ke Aset ${AR}</a></div>
-  </div></section>` : ""}`;
+  return spec.join("");
 }
-function bindAsset(a) {
-  const track = $("#galTrack"), n = a.photos.length;
-  let idx = 0;
-  const go = i => { idx = (i + n) % n; track.scrollTo({ left: track.clientWidth * idx, behavior: reduce ? "auto" : "smooth" }); };
-  const sync = () => { const i = Math.round(track.scrollLeft / track.clientWidth); idx = i; const g = $("#galN"); if (g) g.textContent = `${i + 1} / ${n}`; $$("[data-thumb]").forEach((b, k) => b.setAttribute("aria-current", k === i)); };
-  track.addEventListener("scroll", () => { clearTimeout(track._t); track._t = setTimeout(sync, 80); });
-  track.addEventListener("keydown", e => { if (e.key === "ArrowRight") { e.preventDefault(); go(idx + 1); } if (e.key === "ArrowLeft") { e.preventDefault(); go(idx - 1); } });
-  $$("[data-g]").forEach(b => b.onclick = () => go(idx + Number(b.dataset.g)));
-  $$("[data-thumb]").forEach(b => b.onclick = () => go(Number(b.dataset.thumb)));
-  $$("[data-open]").forEach(b => b.onclick = () => lightbox(a.photos.map((src, i) => ({ src, cap: `${a.title} — foto ${i + 1} dari ${n}` })), Number(b.dataset.open), b));
+function adHTML(a) {
+  const s = status(a), p = a.date ? parts(a.date) : null, n = a.photos.length;
+  const kv = [["Metode", a.method, "gavel"], ["Penyelenggara", a.organizer, "buildings"], ["Platform", a.platform, "globe"], ["Batas setor jaminan", a.depositDeadline ? fmtDate(a.depositDeadline) : "", "wallet"], ["Kode lot", a.lot, "hash"]].filter(r => r[1]);
   const docs = (a.docs || []).filter(d => d.img || safeUrl(d.url));
-  $$("[data-doc]").forEach(b => b.onclick = () => { const d = docs[Number(b.dataset.doc)]; lightbox([{ src: d.img, cap: d.label }], 0, b); });
-  const cd = $("#cd");
-  const tick = () => {
-    const s = status(a), t = times(a);
-    if (s.k === "tba" || !t) { cd.innerHTML = `<div class="cd-state">Jadwal belum dikonfirmasi. Hitung mundur tampil setelah tanggal lelang ditetapkan.</div>`; return stop(); }
-    if (s.k === "ended") { cd.innerHTML = `<div class="cd-state"><b>Lelang telah berakhir</b> pada ${fmtDate(a.date, true)}. Hubungi kami untuk informasi aset serupa.</div>`; return stop(); }
-    if (s.k === "live") { const [hh, mi] = (a.timeEnd || a.time || "00:00").split(":").map(Number); const em = a.timeEnd ? hh * 60 + mi : hh * 60 + mi + 60; cd.innerHTML = `<div class="cd-state"><b>Lelang sedang berlangsung</b>${a.time ? ` hingga sekitar ${pad(Math.floor(em / 60) % 24)}:${pad(em % 60)} WIB` : ""}.</div>`; return; }
-    let d = Math.max(0, t.start - Date.now());
-    const D = Math.floor(d / 864e5); d -= D * 864e5; const H = Math.floor(d / 36e5); d -= H * 36e5; const M = Math.floor(d / 6e4); const S = Math.floor((d - M * 6e4) / 1000);
-    cd.innerHTML = `<div class="cd" role="timer" aria-label="Hitung mundur menuju lelang">${[[D, "Hari"], [H, "Jam"], [M, "Menit"], [S, "Detik"]].map(x => `<div><b>${pad(x[0])}</b><span>${x[1]}</span></div>`).join("")}</div>`;
+  const addr = [a.address, a.city, a.province].filter(Boolean).join(", ");
+  const q = encodeURIComponent(addr);
+  return `
+  <header class="ad-top" id="adTop">
+    <span class="ad-grip" aria-hidden="true"></span>
+    <span class="badge s-${s.k}">${s.label}</span>
+    <div class="ad-acts">
+      <button type="button" class="ad-ib" id="adShare">${I("link-simple")}<span>Bagikan</span></button>
+      <button type="button" class="ad-ib ad-x" data-adx aria-label="Tutup detail aset">${I("x")}</button>
+    </div>
+  </header>
+  <div class="ad-body" id="adBody">
+    <div class="ad-grid">
+      <div class="ad-media">
+        <div class="ad-gal">
+          <div class="ad-track" id="adTrack" tabindex="0" aria-label="Galeri foto aset. Geser atau gunakan panah kiri dan kanan">
+            ${a.photos.map((ph, i) => `<button type="button" data-aopen="${i}" aria-label="Perbesar foto ${i + 1} dari ${n}"><img src="${esc(IMG(ph, 1280))}"${srcsetOf(ph) ? ` srcset="${srcsetOf(ph)}" sizes="(min-width: 900px) 560px, 100vw"` : ""} alt="Foto ${i + 1}: ${esc(a.title)}" ${i ? 'loading="lazy"' : ""} decoding="async"></button>`).join("") || `<span class="ad-nophoto">${I("image")}Foto belum tersedia</span>`}
+          </div>
+          ${n > 1 ? `<button type="button" class="ad-nav prev" data-ag="-1" aria-label="Foto sebelumnya">${I("caret-left")}</button><button type="button" class="ad-nav next" data-ag="1" aria-label="Foto berikutnya">${I("caret-right")}</button><span class="ad-count" id="adN" aria-live="polite">1 / ${n}</span>` : ""}
+        </div>
+        ${n > 1 ? `<div class="ad-thumbs">${a.photos.map((ph, i) => `<button type="button" data-athumb="${i}" aria-label="Lihat foto ${i + 1}" aria-current="${i === 0}"><img src="${esc(IMG(ph, 320))}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}
+      </div>
+      <div class="ad-info">
+        <p class="ad-kick">${esc([a.category, ownerLabel(a)].filter(Boolean).join(" · "))}</p>
+        <h2 id="adT">${esc(a.title)}</h2>
+        ${locLabel(a) || a.address ? `<p class="ad-loc">${I("map-pin")}<span>${esc(locLabel(a) || a.address)}</span></p>` : ""}
+        <div class="ad-when">
+          ${p ? `<div class="ad-date"><b>${pad(p.d)}</b><div><span>${MONL[p.m - 1]} ${p.y}</span><small>${DAY[p.wd]} · ${esc(timeStr(a))}</small></div></div>` : `<div class="ad-date"><b>—</b><div><span>Jadwal belum dikonfirmasi</span><small>Tanggal akan diumumkan</small></div></div>`}
+          <div id="adCd"></div>
+        </div>
+        <div class="ad-price">
+          <div><span class="label">Nilai limit</span><b>${a.limit ? rupiah(a.limit) : "Diumumkan resmi"}</b></div>
+          <div><span class="label">Uang jaminan</span><b>${a.deposit ? rupiah(a.deposit) : "Sesuai pengumuman"}</b></div>
+        </div>
+        ${kv.length ? `<dl class="ad-kv">${kv.map(r => `<div><dt>${I(r[2])}${r[0]}</dt><dd>${esc(r[1])}</dd></div>`).join("")}</dl>` : ""}
+        <section class="ad-sec" aria-labelledby="adS1"><h3 id="adS1">Detail aset</h3><dl class="ad-specs">${adSpecs(a)}</dl></section>
+        <section class="ad-sec" aria-labelledby="adS2"><h3 id="adS2">Lokasi</h3>
+          <p class="ad-addr">${esc(addr || "Alamat belum dicantumkan")}</p>
+          ${addr ? `<a class="ad-link" href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">Buka di Google Maps ${I("arrow-square-out")}</a>` : ""}
+        </section>
+        <section class="ad-sec" aria-labelledby="adS3"><h3 id="adS3">Dokumen</h3>
+          ${docs.length ? `<div class="ad-docs">${docs.map((d, i) => d.img ? `<button type="button" class="ad-doc" data-adoc="${i}">${I("image")}<span><b>${esc(d.label)}</b><small>Lihat dokumen</small></span></button>` : `<a class="ad-doc" href="${esc(safeUrl(d.url))}" target="_blank" rel="noopener">${I("file-text")}<span><b>${esc(d.label)}</b><small>Buka tautan resmi</small></span></a>`).join("")}</div>` : `<p class="ad-muted">Dokumen belum dipublikasikan. Tanyakan ke tim kami lewat WhatsApp.</p>`}
+        </section>
+        <section class="ad-sec" aria-labelledby="adS4"><h3 id="adS4">Sebelum ikut lelang</h3>
+          <ul class="ad-req">
+            <li><b>Setor uang jaminan</b><span>${a.depositDeadline ? `Paling lambat ${fmtDate(a.depositDeadline)}.` : "Sesuai pengumuman resmi."}</span></li>
+            <li><b>Kondisi apa adanya</b><span>Periksa fisik dan dokumen aset sebelum menawar.</span></li>
+            <li><b>Daftar di ${esc(a.platform || "lelang.go.id")}</b><span>Pajak dan bea mengikuti ketentuan yang berlaku.</span></li>
+          </ul>
+        </section>
+        <fieldset class="ad-sec ad-topics"><legend>Yang ingin ditanyakan</legend>
+          <div>${ASK_TOPICS.map((t, i) => `<label><input type="radio" name="adTopic" value="${i}" ${i === 0 ? "checked" : ""}><span>${t[0]}</span></label>`).join("")}</div>
+        </fieldset>
+      </div>
+    </div>
+  </div>
+  <footer class="ad-foot">
+    <a class="btn btn-gold btn-plain" id="adSend" href="${waLink(askMsg(a, 0))}" target="_blank" rel="noopener">Tanya Aset via WhatsApp</a>
+    <small>Website ini tidak menerima penawaran atau pembayaran.</small>
+  </footer>`;
+}
+function adEl() {
+  let el = $("#ad");
+  if (!el) {
+    el = document.createElement("div"); el.id = "ad"; el.className = "ad"; el.hidden = true;
+    el.innerHTML = `<div class="ad-scrim" data-adx></div><div class="ad-card" id="adCard" role="dialog" aria-modal="true" aria-labelledby="adT" tabindex="-1"></div>`;
+    document.body.appendChild(el);
+    el.addEventListener("click", e => { if (e.target.closest("[data-adx]")) closeAd(); });
+  }
+  return el;
+}
+function adTick() {
+  const a = AD.a, box = $("#adCd"); if (!a || !box) return adStop();
+  const s = status(a), t = times(a);
+  if (s.k === "tba" || !t) { box.innerHTML = `<p class="ad-state">Hitung mundur tampil setelah tanggal lelang ditetapkan.</p>`; return adStop(); }
+  if (s.k === "ended") { box.innerHTML = `<p class="ad-state"><b>Lelang sudah selesai</b> pada ${fmtDate(a.date, true)}. Tanyakan aset serupa lewat WhatsApp.</p>`; return adStop(); }
+  if (s.k === "live") { box.innerHTML = `<p class="ad-state live"><b>Lelang sedang berlangsung.</b> Ikuti lewat ${esc(a.platform || "lelang.go.id")}.</p>`; return; }
+  let d = Math.max(0, t.start - Date.now());
+  const D = Math.floor(d / 864e5); d -= D * 864e5; const H = Math.floor(d / 36e5); d -= H * 36e5; const M = Math.floor(d / 6e4); const S = Math.floor((d - M * 6e4) / 1000);
+  box.innerHTML = `<div class="ad-cd" role="timer" aria-label="Hitung mundur menuju lelang: ${D} hari ${H} jam ${M} menit">${[[D, "Hari"], [H, "Jam"], [M, "Menit"], [S, "Detik"]].map(x => `<div><b>${pad(x[0])}</b><span>${x[1]}</span></div>`).join("")}</div>`;
+}
+function adStop() { clearInterval(AD.t); AD.t = null; }
+function openAd(a, pushed, base) {
+  const el = adEl(), card = $("#adCard");
+  clearTimeout(AD.hideT); adStop();
+  const wasOpen = AD.open;
+  if (!wasOpen) { AD.from = document.activeElement; AD.title = document.title; }
+  Object.assign(AD, { open: true, a, pushed, base });
+  card.innerHTML = adHTML(a); card.scrollTop = 0; card.style.transform = "";
+  document.title = a.title + " — " + TITLE;
+  if (!wasOpen) {
+    const sbw = innerWidth - document.documentElement.clientWidth;
+    document.documentElement.style.setProperty("--sbw", (sbw > 0 ? sbw : 0) + "px");
+    document.documentElement.classList.add("ad-open");
+    el.hidden = false; void el.offsetWidth; el.classList.add("on");
+  }
+  bindAd(a);
+  setTimeout(() => { if (AD.open) ($(".ad-x") || card).focus({ preventScroll: true }); }, 40);
+}
+function hideAd() {
+  if (!AD.open) return;
+  const el = $("#ad"); AD.open = false; adStop();
+  el.classList.remove("on");
+  const done = () => { el.hidden = true; $("#adCard").innerHTML = ""; };
+  if (reduce) done(); else AD.hideT = setTimeout(done, 320);
+  document.documentElement.classList.remove("ad-open");
+  if ($("#lb") && !$("#lb").hidden) closeLb();
+  document.title = AD.pushed ? AD.title : "Aset — " + TITLE;
+  const f = AD.from; AD.from = null; AD.a = null;
+  if (f && f.isConnected && f !== document.body) f.focus({ preventScroll: true });
+}
+function closeAd() {
+  if (!AD.open) return;
+  if (AD.pushed) { AD.awaitBack = AD.base; hideAd(); history.back(); }
+  else { const b = AD.base || "#aset"; hideAd(); history.replaceState(null, "", b); route._last = b; }
+}
+function bindAd(a) {
+  const card = $("#adCard"), track = $("#adTrack"), n = a.photos.length;
+  let idx = 0;
+  const go = i => { if (!n) return; idx = (i + n) % n; track.scrollTo({ left: track.clientWidth * idx, behavior: reduce ? "auto" : "smooth" }); };
+  const sync = () => { const i = Math.round(track.scrollLeft / Math.max(1, track.clientWidth)); idx = i; const g = $("#adN"); if (g) g.textContent = `${i + 1} / ${n}`; $$("[data-athumb]", card).forEach((b, k) => b.setAttribute("aria-current", k === i)); };
+  track.addEventListener("scroll", () => { clearTimeout(track._t); track._t = setTimeout(sync, 80); }, { passive: true });
+  track.addEventListener("keydown", e => { if (e.key === "ArrowRight") { e.preventDefault(); go(idx + 1); } if (e.key === "ArrowLeft") { e.preventDefault(); go(idx - 1); } });
+  $$("[data-ag]", card).forEach(b => b.onclick = () => go(idx + Number(b.dataset.ag)));
+  $$("[data-athumb]", card).forEach(b => b.onclick = () => go(Number(b.dataset.athumb)));
+  $$("[data-aopen]", card).forEach(b => b.onclick = () => lightbox(a.photos.map((src, i) => ({ src, cap: `${a.title} — foto ${i + 1} dari ${n}` })), Number(b.dataset.aopen), b));
+  const docs = (a.docs || []).filter(d => d.img || safeUrl(d.url));
+  $$("[data-adoc]", card).forEach(b => b.onclick = () => { const d = docs[Number(b.dataset.adoc)]; lightbox([{ src: d.img, cap: d.label }], 0, b); });
+  const send = $("#adSend");
+  $$("input[name=adTopic]", card).forEach(r => r.onchange = () => { send.href = waLink(askMsg(a, Number(r.value))); });
+  $("#adShare").onclick = async () => {
+    const url = location.href.split("#")[0] + "#asset-" + a.id;
+    try {
+      if (navigator.share) { await navigator.share({ title: a.title, url }); return; }
+      await navigator.clipboard.writeText(url); toast("Tautan aset disalin.");
+    } catch (e) { if (e && e.name !== "AbortError") toast("Tautan belum bisa disalin. Salin dari bilah alamat."); }
   };
-  const stop = () => { clearInterval(cdTimer); cdTimer = null; };
-  tick(); if (!["ended", "tba"].includes(status(a).k)) cdTimer = setInterval(tick, 1000);
-  const send = $("#askSend");
-  $$("input[name=askTopic]").forEach(r => r.onchange = () => { send.href = waLink(askMsg(a, Number(r.value))); });
+  adTick(); if (!["ended", "tba"].includes(status(a).k)) AD.t = setInterval(adTick, 1000);
+  /* drag the header down to close on touch screens */
+  const top = $("#adTop"); let y0 = null, dy = 0;
+  top.addEventListener("touchstart", e => { if (e.target.closest("button")) return; y0 = e.touches[0].clientY; dy = 0; card.style.transition = "none"; }, { passive: true });
+  top.addEventListener("touchmove", e => { if (y0 == null) return; dy = Math.max(0, e.touches[0].clientY - y0); card.style.transform = `translateY(${dy}px)`; }, { passive: true });
+  const end = () => { if (y0 == null) return; y0 = null; card.style.transition = ""; if (dy > 110) closeAd(); else card.style.transform = ""; };
+  top.addEventListener("touchend", end); top.addEventListener("touchcancel", end);
+}
+function adTrap(e) {
+  const f = $$('#adCard a[href], #adCard button:not([disabled]), #adCard input, #adCard [tabindex="0"]').filter(x => x.offsetParent !== null || x === document.activeElement);
+  if (!f.length) return;
+  const a = f[0], z = f[f.length - 1];
+  if (e.shiftKey && (document.activeElement === a || document.activeElement === $("#adCard"))) { e.preventDefault(); z.focus(); }
+  else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
 }
 
 /* ---------- Berita ---------- */
@@ -1118,12 +1142,16 @@ function switchTheme(e) {
 }
 function dashSide(open) {
   const d = $(".db"); if (!d) return;
+  const was = d.classList.contains("side-open");
   d.classList.toggle("side-open", open); $("#dbScrim").hidden = !open;
   $("#dbMenu").setAttribute("aria-expanded", open);
+  document.documentElement.classList.toggle("db-lock", open);
+  if (open && !was) setTimeout(() => { const a = $("#dbSide [aria-current=page]") || $("#dbSide a"); a && a.focus({ preventScroll: true }); }, 60);
+  if (!open && was && $("#dbSide").contains(document.activeElement)) $("#dbMenu").focus({ preventScroll: true });
 }
 function leaveDash() {
   if (!document.body.classList.contains("is-dash")) return;
-  document.body.classList.remove("is-dash", "is-login"); delete document.documentElement.dataset.dash;
+  document.body.classList.remove("is-dash", "is-login"); delete document.documentElement.dataset.dash; document.documentElement.classList.remove("db-lock");
   renderFooter(); syncContact();
 }
 const dCard = (label, val, sub, ic, tone = "", bars = null) => `<div class="dc-stat ${tone}"><div class="dc-top"><span class="dc-ic">${I(ic)}</span><small>${label}</small></div><b>${val}</b>${sub ? `<em>${sub}</em>` : ""}${bars ? `<span class="dc-spark" aria-hidden="true">${bars.map(v => `<i style="--h:${Math.max(8, v)}%"></i>`).join("")}</span>` : ""}</div>`;
@@ -1201,9 +1229,15 @@ function dashOverview(B) {
 function dashList(B) {
   const isA = DT.tab === "assets", list = isA ? DB.assets : DB.news;
   const owners = [...new Set(DB.assets.filter(a => !a.deleted).map(a => a.owner))].sort();
-  const q = DT.q.toLowerCase();
-  const rows = list.filter(x => (DT.showDel || !x.deleted) && (!q || [x.title, x.owner, x.city, x.lot, x.category].join(" ").toLowerCase().includes(q)) && (!isA || ((!DT.stat || status(x).k === DT.stat) && (!DT.owner || x.owner === DT.owner)))).slice().sort(byDateDesc);
+  const getRows = () => { const q = DT.q.toLowerCase(); return list.filter(x => (DT.showDel || !x.deleted) && (!q || [x.title, x.owner, x.city, x.lot, x.category].join(" ").toLowerCase().includes(q)) && (!isA || ((!DT.stat || status(x).k === DT.stat) && (!DT.owner || x.owner === DT.owner)))).slice().sort(byDateDesc); };
+  const rows = getRows();
   const live = list.filter(x => !x.deleted);
+  const rowHTML = rs => rs.map(x => `<div class="dtr ${x.deleted ? "del" : ""}" role="row">
+          <span class="dt-main" role="cell">${isA ? `<img src="${esc(IMG(x.photos?.[0], 320) || "assets/img/papan.jpg")}" alt="">` : x.logo ? `<span class="dw-th tx">${esc((x.partner || "K").slice(0, 2))}</span>` : `<img src="${esc(x.thumb || "assets/img/papan.jpg")}" alt="">`}<span><b>${esc(x.title)}</b><small>${isA ? esc(x.owner) + (x.city ? " · " + esc(x.city) : "") + (x.lot ? " · " + esc(x.lot) : "") : esc(x.excerpt || "").slice(0, 80)}</small></span></span>
+          <span role="cell" class="dt-c"><em>${isA ? "Jadwal" : "Tanggal"}</em>${isA ? (x.date ? fmtDate(x.date) + `<small>${esc(timeStr(x))}</small>` : "Menunggu jadwal") : fmtDate(x.date)}</span>
+          <span role="cell" class="dt-c"><em>${isA ? "Status" : "Kategori"}</em>${isA ? dBadge(x) : `<span class="dbadge">${esc(x.category || "Artikel")}</span>`}</span>
+          <span role="cell" class="dt-act">${x.deleted ? `<button type="button" class="dib" data-restore="${esc(x.id)}" title="Pulihkan">${I("arrow-counter-clockwise")}<span>Pulihkan</span></button>` : `<a class="dib" href="#${isA ? "asset" : "berita"}-${esc(x.id)}" target="_blank" rel="noopener" title="Lihat di website">${I("eye")}<span class="sr">Lihat</span></a><a class="dib" href="${edit(x.id)}" title="Edit">${I("pencil-simple")}<span>Edit</span></a><button type="button" class="dib danger" data-del="${esc(x.id)}" title="Hapus">${I("trash")}<span class="sr">Hapus</span></button>`}</span>
+        </div>`).join("") || `<div class="dempty">${I("magnifying-glass")}<p>Tidak ada data yang cocok.</p></div>`;
   const add = dHash(DT.tab, "/baru"), edit = id => dHash(DT.tab, "/edit/" + encodeURIComponent(id));
   B.innerHTML = `
     ${isA ? `<section class="dw-stats sm">
@@ -1220,18 +1254,13 @@ function dashList(B) {
         <label class="dchk"><input type="checkbox" id="dDel" ${DT.showDel ? "checked" : ""}> Tampilkan terhapus</label>
         <a class="dbtn" href="${add}">${I("plus")}Tambah ${isA ? "Aset" : "Berita"}</a>
       </div>
-      <p class="dcount">${rows.length} ${isA ? "aset" : "berita"}</p>
+      <p class="dcount" id="dCount" aria-live="polite">${rows.length} ${isA ? "aset" : "berita"}</p>
       <div class="dtable" role="table" aria-label="Daftar ${isA ? "aset" : "berita"}">
         <div class="dtr dth" role="row"><span role="columnheader">${isA ? "Aset" : "Judul"}</span><span role="columnheader">${isA ? "Jadwal" : "Tanggal"}</span><span role="columnheader">${isA ? "Status" : "Kategori"}</span><span role="columnheader"><span class="sr">Aksi</span></span></div>
-        ${rows.map(x => `<div class="dtr ${x.deleted ? "del" : ""}" role="row">
-          <span class="dt-main" role="cell">${isA ? `<img src="${esc(IMG(x.photos?.[0], 320) || "assets/img/papan.jpg")}" alt="">` : x.logo ? `<span class="dw-th tx">${esc((x.partner || "K").slice(0, 2))}</span>` : `<img src="${esc(x.thumb || "assets/img/papan.jpg")}" alt="">`}<span><b>${esc(x.title)}</b><small>${isA ? esc(x.owner) + (x.city ? " · " + esc(x.city) : "") + (x.lot ? " · " + esc(x.lot) : "") : esc(x.excerpt || "").slice(0, 80)}</small></span></span>
-          <span role="cell" class="dt-c"><em>${isA ? "Jadwal" : "Tanggal"}</em>${isA ? (x.date ? fmtDate(x.date) + `<small>${esc(timeStr(x))}</small>` : "Menunggu jadwal") : fmtDate(x.date)}</span>
-          <span role="cell" class="dt-c"><em>${isA ? "Status" : "Kategori"}</em>${isA ? dBadge(x) : `<span class="dbadge">${esc(x.category || "Artikel")}</span>`}</span>
-          <span role="cell" class="dt-act">${x.deleted ? `<button type="button" class="dib" data-restore="${esc(x.id)}" title="Pulihkan">${I("arrow-counter-clockwise")}<span>Pulihkan</span></button>` : `<a class="dib" href="#${isA ? "asset" : "berita"}-${esc(x.id)}" target="_blank" rel="noopener" title="Lihat di website">${I("eye")}<span class="sr">Lihat</span></a><a class="dib" href="${edit(x.id)}" title="Edit">${I("pencil-simple")}<span>Edit</span></a><button type="button" class="dib danger" data-del="${esc(x.id)}" title="Hapus">${I("trash")}<span class="sr">Hapus</span></button>`}</span>
-        </div>`).join("") || `<div class="dempty">${I("magnifying-glass")}<p>Tidak ada data yang cocok.</p></div>`}
+        <div id="dRows">${rowHTML(rows)}</div>
       </div>
     </div>`;
-  $("#dQ").oninput = e => { DT.q = e.target.value; const pos = e.target.selectionStart; dashRender(); const i = $("#dQ"); i.focus(); i.setSelectionRange(pos, pos); };
+  $("#dQ").oninput = e => { DT.q = e.target.value; const r = getRows(); $("#dCount").textContent = `${r.length} ${isA ? "aset" : "berita"}`; $("#dRows").innerHTML = rowHTML(r); };
   if (isA) { $("#dStat").onchange = e => { DT.stat = e.target.value; dashRender(); }; $("#dOwn").onchange = e => { DT.owner = e.target.value; dashRender(); }; }
   $("#dDel").onchange = e => { DT.showDel = e.target.checked; dashRender(); };
   B.onclick = e => {
@@ -1514,6 +1543,8 @@ document.addEventListener("keydown", e => {
     if (e.key === "ArrowRight" && LB.items.length > 1) { LB.i = (LB.i + 1) % LB.items.length; drawLb(); }
     if (e.key === "ArrowLeft" && LB.items.length > 1) { LB.i = (LB.i - 1 + LB.items.length) % LB.items.length; drawLb(); }
   } else if (!$("#modal").hidden && e.key === "Escape") closeModal();
+  else if (AD.open) { if (e.key === "Escape") closeAd(); else if (e.key === "Tab") adTrap(e); }
+  else if (e.key === "Escape" && $(".db.side-open")) dashSide(false);
   else if (!$("#mnav").hidden && e.key === "Escape") toggleMenu(false);
 });
 
@@ -2073,14 +2104,26 @@ const ALIAS = { "list-asset": "aset", "struktur-organisasi": "profile", "admin":
 function route() {
   let h = decodeURIComponent(location.hash.slice(1)) || "home";
   if (ALIAS[h]) { history.replaceState(null, "", "#" + ALIAS[h]); h = ALIAS[h]; }
+  const hh = "#" + h;
+  if (AD.open || AD.awaitBack) {
+    const back = AD.awaitBack; AD.awaitBack = null;
+    if (hh === AD.base || hh === back) { if (AD.open) hideAd(); route._last = hh; return; }
+    const na = h.startsWith("asset-") && findAsset(h.slice(6));
+    if (AD.open && na) { route._last = hh; openAd(na, AD.pushed, AD.base); return; }
+    if (AD.open) hideAd();
+  }
   if (h === "internal" || h.startsWith("internal/")) { if (DT.dirty && document.body.classList.contains("is-dash")) { const want = "#" + h; history.replaceState(null, "", route._last || "#internal"); confirmBox("Buang perubahan?", "Perubahan yang belum disimpan akan hilang.", "Buang", () => { DT.dirty = false; location.hash = want; }); return; } route._last = "#" + h; return auth.get() ? enterDash(h.slice(9)) : dashLogin(h.slice(9)); }
-  route._last = "#" + h;
+  if (h.startsWith("asset-") && !first && !document.body.classList.contains("is-dash") && route._last && !/^#(asset-|internal)/.test(route._last)) {
+    const na = findAsset(h.slice(6));
+    if (na) { const base = route._last; route._last = hh; openAd(na, true, base); return; }
+  }
+  route._last = hh;
   leaveDash();
   let html, after, key = h, light = false, scrollTo = null, title = TITLE;
   if (["home", "kontak", "profil", "prosedur"].includes(h)) { html = pageHome(); key = h === "kontak" ? "kontak" : "home"; light = true; if (h !== "home") scrollTo = h; }
   else if (h === "profile") { html = pageProfile(); after = bindProfile; title = "Struktur Organisasi — " + TITLE; }
   else if (h === "aset") { html = pageList(); after = bindList; title = "Aset — " + TITLE; }
-  else if (h.startsWith("asset-")) { const a = findAsset(h.slice(6)); key = "aset"; if (a) { html = pageAsset(a); after = () => bindAsset(a); title = a.title + " — " + TITLE; } else html = page404(); }
+  else if (h.startsWith("asset-")) { const a = findAsset(h.slice(6)); key = "aset"; if (a) { html = pageList(); after = () => { bindList(); openAd(a, false, "#aset"); }; title = "Aset — " + TITLE; } else html = page404(); }
   else if (h === "berita") { html = pageNews(); title = "Berita — " + TITLE; }
   else if (h.startsWith("berita-")) { const n = news().find(x => x.id === h.slice(7)); key = "berita"; light = true; if (n) { html = pageArticle(n); title = n.title + " — " + TITLE; } else { html = page404(); light = false; } }
   else { html = page404(); key = ""; }
