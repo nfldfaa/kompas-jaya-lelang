@@ -68,8 +68,8 @@ main:focus{outline:none}
 
 /* ---------- nav ---------- */
 .nav{position:fixed;inset:0 0 auto;z-index:60;padding:22px calc(var(--px) + 10px);transition:padding .4s var(--ease)}
-.nav-in{max-width:calc(var(--max) + 40px);margin:0 auto;display:flex;align-items:center;gap:24px;height:64px;padding:0 10px 0 22px;border-radius:999px;border:1px solid rgba(247,244,239,.14);background:rgba(14,11,9,.18);backdrop-filter:blur(10px);color:var(--white);transition:background .45s var(--ease),box-shadow .45s}
-.nav.solid{padding-top:12px}.nav.solid .nav-in{background:rgba(14,11,9,.9);box-shadow:0 10px 40px rgba(0,0,0,.18);backdrop-filter:blur(6px)}
+.nav-in{max-width:calc(var(--max) + 40px);margin:0 auto;display:flex;align-items:center;gap:24px;height:64px;padding:0 10px 0 22px;border-radius:999px;border:1px solid rgba(247,244,239,.14);background:rgba(14,11,9,.18);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--white);transition:background .45s var(--ease),box-shadow .45s}
+.nav.solid{padding-top:12px}.nav.solid .nav-in{background:rgba(14,11,9,.9);box-shadow:0 10px 40px rgba(0,0,0,.18);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .nav.on-light:not(.solid) .nav-in{color:var(--black);border-color:var(--line);background:rgba(247,244,239,.7)}
 
 .brand{display:flex;align-items:center;flex:none}
@@ -114,7 +114,7 @@ main:focus{outline:none}
 .hero-meta strong{display:block;font:700 clamp(34px,4vw,56px)/1 var(--fd);letter-spacing:-.05em;margin-top:8px}
 .hero-title{grid-column:1/-1;align-self:end;font-size:var(--fs-hero);line-height:.88;letter-spacing:-.045em;font-weight:900;text-transform:uppercase}
 .hero-title .line:last-child>span{background:linear-gradient(90deg,#FFD2A8,#F7A35C 30%,#F26A1B 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero-tag{display:inline-flex;align-items:center;min-height:28px;padding:0 12px;border-radius:999px;background:rgba(247,244,239,.12);border:1px solid var(--line-d);font:600 10.5px var(--fb);letter-spacing:.08em;text-transform:uppercase;margin-bottom:14px;backdrop-filter:blur(6px)}
+.hero-tag{display:inline-flex;align-items:center;min-height:28px;padding:0 12px;border-radius:999px;background:rgba(247,244,239,.12);border:1px solid var(--line-d);font:600 10.5px var(--fb);letter-spacing:.08em;text-transform:uppercase;margin-bottom:14px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 
 .hero-foot{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:24px;padding-top:18px;border-top:1px solid var(--line-d)}
 .hero-foot p{max-width:440px;font-size:15px;line-height:1.55;color:rgba(247,244,239,.82)}
@@ -191,12 +191,12 @@ main:focus{outline:none}
 .proc-visual::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,11,9,.85),rgba(120,40,10,.35) 60%,rgba(14,11,9,.55));z-index:0}
 .proc-visual>*{position:relative;z-index:1}
 .stats{display:flex;gap:12px;flex-wrap:wrap}
-.stats div{display:flex;flex-direction:column;justify-content:flex-end;gap:6px;width:clamp(130px,13vw,170px);aspect-ratio:1;padding:16px;border-radius:20px;background:rgba(247,244,239,.1);border:1px solid var(--line-d);backdrop-filter:blur(10px)}
+.stats div{display:flex;flex-direction:column;justify-content:flex-end;gap:6px;width:clamp(130px,13vw,170px);aspect-ratio:1;padding:16px;border-radius:20px;background:rgba(247,244,239,.1);border:1px solid var(--line-d);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .stats div:first-child{background:var(--grad);border:0}
 .stats div b{font:600 clamp(34px,3.4vw,48px)/1 var(--fd);letter-spacing:-.04em}.stats div span{font-size:12.5px;line-height:1.35;color:rgba(247,244,239,.85)}
 .pv-foot{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap}
 .pv-foot p{max-width:360px;font-size:14.5px;color:rgba(247,244,239,.82);margin-top:16px}
-.mini{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:center;width:min(440px,100%);padding:10px;border-radius:var(--rs);background:rgba(36,38,38,.72);backdrop-filter:blur(8px);border:1px solid var(--line-d);transition:background .3s}
+.mini{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:center;width:min(440px,100%);padding:10px;border-radius:var(--rs);background:rgba(36,38,38,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid var(--line-d);transition:background .3s}
 .mini:hover{background:rgba(36,38,38,.92)}
 .mini img{width:120px;height:84px;object-fit:cover;border-radius:8px}
 .mini .label{color:var(--peach)}
@@ -319,7 +319,7 @@ main:focus{outline:none}
 .crumb a:hover{color:var(--gold)}.crumb span[aria-current]{color:var(--white)}
 
 /* ---------- catalog ---------- */
-.filters{position:sticky;top:84px;z-index:20;background:rgba(247,244,239,.96);backdrop-filter:blur(8px);padding:14px 0;border-bottom:1px solid var(--line)}
+.filters{position:sticky;top:84px;z-index:20;background:rgba(247,244,239,.96);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:14px 0;border-bottom:1px solid var(--line)}
 .fchips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
 .fchips::-webkit-scrollbar{display:none}
 .fchip{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:transparent;cursor:pointer;font:700 14.5px var(--fd);white-space:nowrap;transition:background .3s,color .3s,border-color .3s}
@@ -865,7 +865,7 @@ body.flying .np-ph img{opacity:0}
 .htrack{display:flex;gap:clamp(14px,1.8vw,26px);padding-left:max(var(--px),calc((100% - var(--max))/2 + var(--px)));width:max-content;will-change:transform}
 .htrack .ucard{flex:0 0 clamp(300px,42vw,680px)}
 .htrack .uc-img{aspect-ratio:16/11}
-.uc-idx{position:absolute;top:16px;left:18px;z-index:2;font:700 12px var(--fd);letter-spacing:.1em;color:var(--white);padding:6px 10px;border-radius:999px;background:rgba(14,11,9,.45);backdrop-filter:blur(6px)}
+.uc-idx{position:absolute;top:16px;left:18px;z-index:2;font:700 12px var(--fd);letter-spacing:.1em;color:var(--white);padding:6px 10px;border-radius:999px;background:rgba(14,11,9,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .htrack .uc-cap h3{font-size:clamp(22px,2.2vw,34px);max-width:18ch}
 
 /* footer name in capitals */
