@@ -2046,3 +2046,6 @@ html[data-dash]:not([data-dash=light]) .fld [aria-invalid=true]{border-color:#FF
   .modal-cf .acts .btn{flex:1;min-width:0}
   .modal-rv .acts .btn{flex:1 1 100%}
 }
+
+/* round 28: login message under the field it is about */
+.lg-f .lg-err{margin:8px 0 0}
