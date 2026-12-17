@@ -1938,3 +1938,59 @@ html[data-dash]:not([data-dash=light]) .dbtn.ghost.dbtn-del{color:#FF8F85}
   .drow-acts .dbtn{flex:1 1 auto;justify-content:center}
   .dadd{justify-self:stretch;justify-content:center}
 }
+
+/* ===================== round 24 — asset search, tidy filter bar ===================== */
+.vh{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.filters{--fbg:#F7F4EF;padding:12px 0!important}
+.filters.stuck{--fbg:#fff}
+.ftop{display:flex;align-items:center;gap:10px}
+.fsrch{position:relative;flex:1;min-width:0;max-width:620px;display:flex;align-items:center;margin:0}
+.fsrch>.ph-i{position:absolute;left:17px;width:18px;height:18px;color:var(--mute);pointer-events:none}
+.fsrch input{width:100%;height:48px;margin:0;padding:0 48px 0 46px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--black);font:500 15px/1 var(--fb);-webkit-appearance:none;appearance:none;transition:border-color .2s,box-shadow .2s}
+.fsrch input::placeholder{color:var(--mute);opacity:1}
+.fsrch input:hover{border-color:rgba(14,11,9,.35)}
+.fsrch input:focus{outline:0;border-color:var(--black);box-shadow:0 0 0 4px rgba(14,11,9,.07)}
+.fsrch input::-webkit-search-cancel-button,.fsrch input::-webkit-search-decoration{-webkit-appearance:none;display:none}
+.fq-x{position:absolute;right:6px;display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--black);cursor:pointer;transition:background .2s}
+.fq-x:hover{background:var(--gray)}
+.fq-x:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.fq-x[hidden]{display:none}
+.fq-x .ph-i{width:16px;height:16px}
+.ftop .ftoggle{flex:none;display:inline-flex;align-items:center;gap:8px;height:48px;margin:0;padding:0 18px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--black);font:700 14.5px/1 var(--fd);white-space:nowrap;cursor:pointer;transition:border-color .2s,background .2s,color .2s}
+.ftop .ftoggle:hover{border-color:var(--black)}
+.ftop .ftoggle:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.ftop .ftoggle .ph-i{width:18px;height:18px}
+.ftop .ftoggle[aria-expanded=true]{background:var(--black);border-color:var(--black);color:var(--white)}
+.ftop .ftoggle[aria-expanded=true] .fbadge{background:var(--gold)}
+.fchips-w{position:relative;margin-top:10px}
+.fchips-w::before,.fchips-w::after{content:"";position:absolute;top:0;bottom:2px;z-index:1;width:40px;pointer-events:none;opacity:0;transition:opacity .2s}
+.fchips-w::before{left:0;background:linear-gradient(90deg,var(--fbg),rgba(255,255,255,0))}
+.fchips-w::after{right:0;background:linear-gradient(270deg,var(--fbg),rgba(255,255,255,0))}
+.fchips-w.f-l::before,.fchips-w.f-r::after{opacity:1}
+.fchips-w .fchips{scroll-behavior:smooth;scroll-padding:0 24px}
+.fchips-w .fchip{min-height:40px;padding:0 15px;gap:7px;font-size:14px}
+.fchips-w .fchip:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.fsum{display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px;margin:0 0 clamp(16px,2.4vw,24px);font:500 15px/1.4 var(--fd);color:var(--mute)}
+.fsum[hidden]{display:none}
+.fsum p{margin:0;min-width:0;overflow-wrap:anywhere}
+.fsum b{color:var(--black);font-weight:700}
+.fsum .clear{min-height:40px;padding:0 4px;font:700 14px var(--fd);color:var(--black);text-underline-offset:3px}
+@media (pointer:coarse){.fchips-w .fchip{min-height:44px}.fsum .clear{min-height:44px}}
+@media (prefers-reduced-motion:reduce){.fchips-w .fchips{scroll-behavior:auto}}
+@media (max-width:767px){
+  .filters{padding:10px 0!important}
+  .ftop{gap:8px}
+  .fsrch{max-width:none}
+  .fsrch input,.ftop .ftoggle{height:46px}
+  .fsrch input{font-size:16px}
+  .ftog-l>span{display:none}
+  .ftop .ftoggle{padding:0 15px}
+  .fchips-w{margin:8px calc(var(--px) * -1) 0}
+  .fchips-w .fchips{padding:0 var(--px) 2px}
+  .fchips-w .fchip{padding:0 13px;font-size:13.5px}
+}
+@media (max-width:380px){
+  .ftog-l{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .ftop .ftoggle{width:46px;padding:0;justify-content:center;position:relative}
+  .ftop .ftoggle .fbadge{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;font-size:11px}
+}
