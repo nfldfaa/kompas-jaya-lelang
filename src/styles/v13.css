@@ -1994,3 +1994,24 @@ html[data-dash]:not([data-dash=light]) .dbtn.ghost.dbtn-del{color:#FF8F85}
   .ftop .ftoggle{width:46px;padding:0;justify-content:center;position:relative}
   .ftop .ftoggle .fbadge{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;font-size:11px}
 }
+
+/* ===================== round 25 — toolbar spans the content, count sits beside owner chips ===================== */
+.filters{padding:18px 0 14px!important}
+.fsrch{max-width:none}
+.ftop{gap:12px}
+.fbot{display:flex;align-items:center;gap:16px;margin-top:12px}
+.fbot .fchips-w{flex:1;min-width:0;margin:0}
+.fsum{flex:none;max-width:42%;margin:0;gap:10px;flex-wrap:nowrap;font-size:14.5px}
+.fsum p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
+.fsum q{quotes:"\201C" "\201D";color:var(--black)}
+.fsum-dot{width:4px;height:4px;border-radius:50%;background:var(--line);flex:none}
+.fsum .clear{min-height:36px;padding:0 2px}
+.cat-wrap .cat-sec{padding-top:clamp(28px,3.4vw,40px)}
+@media (max-width:767px){
+  .filters{padding:12px 0 10px!important}
+  .ftop{gap:8px}
+  .fbot{display:block;margin-top:8px}
+  .fbot .fchips-w{margin:0 calc(var(--px) * -1)}
+  .fsum{max-width:none;margin-top:6px;font-size:14px}
+  .fsum .clear{min-height:44px}
+}
