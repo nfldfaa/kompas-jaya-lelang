@@ -2021,3 +2021,28 @@ html[data-dash]:not([data-dash=light]) .dbtn.ghost.dbtn-del{color:#FF8F85}
   .fbot{display:block}
   .fsum{max-width:none;margin-top:8px}
 }
+
+/* round 27: buttons without an arrow are centred; compact confirm dialog; inline field errors */
+.btn:not(:has(.ar)),#okb,#rvOk,.flt-go{padding:0 24px;justify-content:center;text-align:center}
+.btn-danger,html[data-dash] .modal-card .btn-danger{background:#B3261E;color:#fff;border-color:transparent}
+.btn-danger:hover,html[data-dash] .modal-card .btn-danger:hover{background:#951F18}
+.modal[data-kind=modal-cf]{align-items:center}
+.modal-card.modal-cf{width:min(460px,100%);padding:clamp(22px,3vw,30px)}
+.modal-cf h3{font:700 21px/1.3 var(--fd);letter-spacing:-.015em;margin:0;overflow-wrap:anywhere;text-wrap:balance}
+.modal-cf .mute{margin-top:10px;font-size:14.5px;line-height:1.55}
+.modal-cf .acts{margin-top:24px;gap:10px}
+.modal-cf .acts .btn{min-width:112px;min-height:46px}
+.modal-card.modal-rv{width:min(640px,100%)}
+.ferr{display:flex;align-items:flex-start;gap:6px;margin:6px 0 0;font:600 12.5px/1.4 var(--fb);color:#B3261E}
+.ferr::before{content:"!";flex:none;display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:currentColor;color:#fff;font:800 11px/1 var(--fd);margin-top:1px}
+html[data-dash]:not([data-dash=light]) .ferr{color:#FF8F85}
+html[data-dash]:not([data-dash=light]) .ferr::before{color:#1A1612}
+.fld [aria-invalid=true],.db .fld [aria-invalid=true]{border-color:#B3261E!important;box-shadow:0 0 0 3px rgba(179,38,30,.14)!important}
+html[data-dash]:not([data-dash=light]) .fld [aria-invalid=true]{border-color:#FF8F85!important;box-shadow:0 0 0 3px rgba(255,143,133,.16)!important}
+@media (max-width:560px){
+  .modal[data-kind=modal-cf]{align-items:flex-end;padding:12px}
+  .modal-cf h3{font-size:19px}
+  .modal-cf .acts{flex-wrap:nowrap}
+  .modal-cf .acts .btn{flex:1;min-width:0}
+  .modal-rv .acts .btn{flex:1 1 100%}
+}
