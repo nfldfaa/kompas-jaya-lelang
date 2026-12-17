@@ -728,38 +728,53 @@ function pageList() {
     </div>
   </section>
   <div class="cat-wrap">
-    <div class="filters" id="filters"><div class="wrap" id="filtersIn"></div></div>
-    <section class="cat-sec"><div class="wrap" id="results" aria-live="polite"></div></section>
+    <div class="filters" id="filters"><div class="wrap" id="filtersIn">
+      <div class="ftop">
+        <form class="fsrch" role="search" id="fsrch" onsubmit="return false">
+          <label class="vh" for="fq">Cari aset menurut nama, kota, atau pemilik</label>${I("magnifying-glass")}
+          <input id="fq" type="search" placeholder="Cari aset atau kota" autocomplete="off" enterkeyhint="search" spellcheck="false" value="${esc(LS.q)}">
+          <button type="button" class="fq-x" id="fqx" aria-label="Hapus kata kunci" ${LS.q ? "" : "hidden"}>${I("x")}</button>
+        </form>
+        <button class="ftoggle" type="button" id="ftog" aria-haspopup="dialog" aria-expanded="false"></button>
+      </div>
+      <div class="fchips-w"><div class="fchips" id="fchips" role="group" aria-label="Pemilik aset"></div></div>
+    </div></div>
+    <section class="cat-sec"><div class="wrap"><div class="fsum" id="fsum" aria-live="polite" hidden></div><div id="results"></div></div></section>
   </div>
   ${ctaSection()}`;
 }
 function renderFilters() {
   const all = allAssets();
   const owners = [...new Set(all.map(a => a.owner))].sort((a, b) => a === "Lainnya" ? 1 : b === "Lainnya" ? -1 : a.localeCompare(b));
-  const cats = [...new Set(all.map(a => a.category))].sort();
-  const provs = [...new Set(all.map(a => a.province).filter(Boolean))].sort();
   const cnt = o => all.filter(a => a.owner === o).length;
-  const opt = (v, cur, label) => `<option value="${esc(v)}" ${v === cur ? "selected" : ""}>${esc(label ?? v)}</option>`;
-  $("#filtersIn").innerHTML = `
-    <div class="fchips" role="group" aria-label="Filter Bank atau PT">
-      <button class="fchip" type="button" data-owner="all" aria-pressed="${LS.owner === "all"}">Semua <small>${all.length}</small></button>
-      ${owners.map(o => `<button class="fchip" type="button" data-owner="${esc(o)}" aria-pressed="${LS.owner === o}">${esc(o)} <small>${cnt(o)}</small></button>`).join("")}
-    </div>
-    <div class="fbar2">
-    <button class="fchip ftoggle" type="button" id="ftog" aria-haspopup="dialog" aria-expanded="false">${I("funnel")}Filter &amp; urutkan${fpActive(LS) ? `<span class="fbadge" aria-label="${fpActive(LS)} filter aktif">${fpActive(LS)}</span>` : ""}</button>
-    ${LS.q ? `<span class="chip fq">Kata kunci: ${esc(LS.q)}</span>` : ""}
-    ${LS.owner !== "all" || fpActive(LS) || LS.q ? `<button class="clear" type="button" id="fclear">Reset filter</button>` : ""}
-    <span class="fcount" id="fcount" aria-live="polite"></span>
-    </div>
-    </div>`;
+  const chips = $("#fchips"), n = fpActive(LS);
+  chips.innerHTML = `<button class="fchip" type="button" data-owner="all" aria-pressed="${LS.owner === "all"}">Semua <small>${all.length}</small></button>
+      ${owners.map(o => `<button class="fchip" type="button" data-owner="${esc(o)}" aria-pressed="${LS.owner === o}">${esc(o)} <small>${cnt(o)}</small></button>`).join("")}`;
+  const t = $("#ftog");
+  t.innerHTML = `${I("funnel")}<span class="ftog-l">Filter <span>&amp; urutkan</span></span>${n ? `<span class="fbadge" aria-hidden="true">${n}</span>` : ""}`;
+  t.setAttribute("aria-label", n ? `Filter dan urutkan, ${n} aktif` : "Filter dan urutkan");
+  const on = $("#fchips [aria-pressed=true]");
+  if (on && chips.scrollWidth > chips.clientWidth) chips.scrollLeft = Math.max(0, on.offsetLeft - chips.offsetLeft - 24);
+  fchipsEdge();
+}
+const fchipsEdge = () => { const c = $("#fchips"); if (!c) return; const w = c.parentElement; w.classList.toggle("f-l", c.scrollLeft > 4); w.classList.toggle("f-r", c.scrollLeft + c.clientWidth < c.scrollWidth - 4); };
+const toResults = () => { const f = $("#filters"), r = $("#fsum") && $("#fsum").parentElement; if (!f || !r) return; const gap = r.getBoundingClientRect().top - f.getBoundingClientRect().bottom - 12; if (gap < 0) scrollBy({ top: gap, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
+const fBusy = () => LS.owner !== "all" || fpActive(LS) > 0 || !!LS.q.trim();
+function fSummary(n) {
+  const el = $("#fsum"); if (!el) return;
+  if (!fBusy()) { el.hidden = true; el.innerHTML = ""; return; }
+  const q = LS.q.trim().replace(/\s+/g, " ");
+  el.hidden = false;
+  el.innerHTML = `<p><b>${n}</b> aset ditemukan${q ? ` untuk “${esc(q)}”` : ""}</p><button class="clear" type="button" id="fclear">Reset</button>`;
 }
 const fpActive = st => [st.cat, st.prov, st.stat, st.sort !== "near"].filter(Boolean).length;
-const matchAssets = st => { const q = (st.q || "").toLowerCase(); return allAssets().filter(a => (st.owner === "all" || a.owner === st.owner) && (!st.cat || a.category === st.cat) && (!st.prov || a.province === st.prov) && (!st.stat || status(a).k === st.stat) && (!q || [a.title, a.name, a.address, a.city, a.province, a.owner].join(" ").toLowerCase().includes(q))); };
+const fNorm = v => String(v || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+const matchAssets = st => { const words = fNorm(st.q).split(/\s+/).filter(Boolean); return allAssets().filter(a => { if (!((st.owner === "all" || a.owner === st.owner) && (!st.cat || a.category === st.cat) && (!st.prov || a.province === st.prov) && (!st.stat || status(a).k === st.stat))) return false; if (!words.length) return true; const hay = fNorm([a.title, a.name, a.address, a.city, a.province, a.owner, a.category, a.code].join(" ")); return words.every(w => hay.includes(w)); }); };
 function renderResults() {
   let list = matchAssets(LS);
-  $("#fcount").innerHTML = `<b>${list.length}</b> aset ditemukan`;
+  fSummary(list.length);
   const box = $("#results");
-  if (!list.length) { box.innerHTML = `<div class="noresult fadein"><h3>Tidak ada aset yang cocok.</h3><p>Coba ubah atau reset filter.</p></div>`; return; }
+  if (!list.length) { box.innerHTML = `<div class="noresult fadein"><h3>Tidak ada aset yang cocok.</h3><p>${LS.q.trim() ? "Periksa ejaan atau coba kata lain, misalnya nama kota." : "Coba ubah atau reset filter."}</p></div>`; return; }
   let html = "";
   const more = n => n > LS.shown ? `<div class="loadmore"><button class="btn btn-ghost on-light" type="button" id="more">Muat lebih banyak (${n - LS.shown})</button></div>` : "";
   if (LS.sort === "latest") {
@@ -781,12 +796,20 @@ function renderResults() {
 }
 function bindList() {
   renderFilters(); renderResults();
+  const qi = $("#fq"), qx = $("#fqx");
+  let qt;
+  const setQ = (v, now) => { clearTimeout(qt); qx.hidden = !v; const go = () => { if (LS.q === v) return; LS.q = v; LS.shown = 12; renderResults(); toResults(); }; now ? go() : (qt = setTimeout(go, 180)); };
+  qi.addEventListener("input", () => setQ(qi.value));
+  qi.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); setQ(qi.value, true); qi.blur(); } else if (e.key === "Escape" && qi.value) { e.preventDefault(); qi.value = ""; setQ("", true); } });
+  qx.addEventListener("click", () => { qi.value = ""; setQ("", true); qi.focus(); });
+  $("#fchips").addEventListener("scroll", fchipsEdge, { passive: true });
+  addEventListener("resize", fchipsEdge, { passive: true });
   $("#filters").addEventListener("click", e => {
     const b = e.target.closest("[data-owner]");
-    if (b) { LS.owner = b.dataset.owner; LS.shown = 12; renderFilters(); renderResults(); return; }
-    if (e.target.id === "fclear") { Object.assign(LS, { owner: "all", cat: "", prov: "", stat: "", sort: "near", q: "", shown: 12 }); renderFilters(); renderResults(); }
+    if (b) { LS.owner = b.dataset.owner; LS.shown = 12; renderFilters(); renderResults(); toResults(); return; }
     if (e.target.closest("#ftog")) fpOpen();
   });
+  $("#fsum").addEventListener("click", e => { if (!e.target.closest("#fclear")) return; clearTimeout(qt); Object.assign(LS, { owner: "all", cat: "", prov: "", stat: "", sort: "near", q: "", shown: 12 }); qi.value = ""; qx.hidden = true; renderFilters(); renderResults(); toResults(); qi.focus({ preventScroll: true }); });
   $("#results").addEventListener("click", e => { if (e.target.closest("#more")) { LS.shown += 12; renderResults(); } });
 }
 
@@ -832,7 +855,7 @@ function fpOpen() {
   el.addEventListener("click", e => {
     if (e.target.closest("[data-fpx]")) return fpClose();
     if (e.target.closest("#fltReset")) { Object.assign(FP.d, { cat: "", prov: "", stat: "", sort: "near" }); $("#fltBody").innerHTML = fpBody(); fpSync(); $("#fltGo").focus(); return; }
-    if (e.target.closest("#fltGo")) { Object.assign(LS, { cat: FP.d.cat, prov: FP.d.prov, stat: FP.d.stat, sort: FP.d.sort, shown: 12 }); fpClose(); renderFilters(); renderResults(); const t = $("#ftog"); t && t.focus({ preventScroll: true }); }
+    if (e.target.closest("#fltGo")) { Object.assign(LS, { cat: FP.d.cat, prov: FP.d.prov, stat: FP.d.stat, sort: FP.d.sort, shown: 12 }); fpClose(); renderFilters(); renderResults(); toResults(); const t = $("#ftog"); t && t.focus({ preventScroll: true }); }
   });
   el.addEventListener("change", e => { const m = /^flt-(\w+)$/.exec(e.target.name || ""); if (!m) return; FP.d[m[1]] = e.target.value; fpSync(); });
   /* drag the sheet's header down to close it on phones */
